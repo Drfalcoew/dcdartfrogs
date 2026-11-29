@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Kit, site } from '../../data/site';
-import { kitPhotos } from '../../data/photos';
+import { kitPhotos, twentyGallonPhotos } from '../../data/photos';
 
 type ProductJsonLdProps = {
   kit: Kit;
@@ -8,10 +8,8 @@ type ProductJsonLdProps = {
 
 export const ProductJsonLd: React.FC<ProductJsonLdProps> = ({ kit }) => {
   useEffect(() => {
-    const images =
-      kit.id === '10'
-        ? kitPhotos.map((photo) => `${site.url}${photo.src}`)
-        : undefined;
+    const photos = kit.id === '20' ? twentyGallonPhotos : kitPhotos;
+    const images = photos.map((photo) => `${site.url}${photo.src}`);
 
     const script = document.createElement('script');
     script.type = 'application/ld+json';

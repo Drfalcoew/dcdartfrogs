@@ -6,7 +6,7 @@ import { getKit, KitId, kits, site } from '../../data/site';
 
 const topics = [
   { id: '10', label: 'Order the 10-gallon kit — $29' },
-  { id: '20', label: 'Order the 20-gallon kit — $39' },
+  { id: '20', label: `Order the 20-gallon kit — ${kits[1].priceLabel}` },
   { id: 'fit', label: 'Will it fit my tank?' },
   { id: 'other', label: 'Something else' },
 ];
@@ -39,7 +39,7 @@ export const Contact: React.FC = () => {
     <>
       <Seo
         title="Order a kit — DC Dart Frogs"
-        description="Order a 10-gallon prototype kit for $29 or a 20-gallon prototype kit for $39."
+        description={`Order a 10-gallon prototype kit for ${kits[0].priceLabel} or a 20-gallon prototype kit for ${kits[1].priceLabel}.`}
         path="/contact"
       />
       <Section className="page-intro">

@@ -2,13 +2,14 @@ import React from 'react';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { KitChoices } from '../../components/shop/KitChoices';
+import { kits } from '../../data/site';
 
 export const Shop: React.FC = () => {
   return (
     <>
       <Seo
-        title="Kits — $29 and $39 | DC Dart Frogs"
-        description="10-gallon prototype conversion kit $29. 20-gallon prototype conversion kit $39. The glass tank is not included."
+        title={`Kits — ${kits[0].priceLabel} and ${kits[1].priceLabel} | DC Dart Frogs`}
+        description={`10-gallon prototype conversion kit ${kits[0].priceLabel}. 20-gallon prototype conversion kit ${kits[1].priceLabel}. The glass tank is not included.`}
         path="/shop"
       />
       <Section className="page-intro">

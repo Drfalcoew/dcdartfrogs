@@ -65,7 +65,31 @@ export const roomPhotos: RoomPhoto[] = [
   },
 ];
 
-export const kitPhotos = [
+export const twentyGallonPhotos: RoomPhoto[] = [
+  {
+    src: '/images/products/20g-setup-open.webp',
+    alt: 'Planted 20-gallon conversion with one glass door open, black printed front, and mesh vents',
+    caption: '20-gallon, set up, one door open. Same front as the 10-gallon, scaled up.',
+    width: 768,
+    height: 1024,
+  },
+  {
+    src: '/images/products/20g-setup-closed.webp',
+    alt: 'Planted 20-gallon conversion with both doors closed',
+    caption: 'Same 20-gallon, doors closed.',
+    width: 768,
+    height: 1024,
+  },
+  {
+    src: '/images/products/20g-setup-side.webp',
+    alt: 'Planted 20-gallon conversion with a misting line along the top',
+    caption: 'Misting line and plants are not part of the kit.',
+    width: 768,
+    height: 1024,
+  },
+];
+
+export const kitPhotos: RoomPhoto[] = [
   {
     src: '/images/products/10g-vertical-kit-front.webp',
     alt: 'Black printed front on a vertical 10-gallon aquarium, doors closed, sitting on a glass patio table',

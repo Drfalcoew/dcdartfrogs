@@ -13,7 +13,7 @@ export const About: React.FC = () => {
     <>
       <Seo
         title="About — DC Dart Frogs"
-        description="Drew prints 10-gallon and 20-gallon aquarium conversion kits in California. $29 and $39. The tank is not included."
+        description={`Drew prints 10-gallon and 20-gallon aquarium conversion kits in California. ${kits[0].priceLabel} and ${kits[1].priceLabel}. The tank is not included.`}
         path="/about"
       />
       <Section className="page-intro">

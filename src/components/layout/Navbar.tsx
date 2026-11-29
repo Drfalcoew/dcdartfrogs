@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { kits } from '../../data/site';
 
 const links = [
-  { to: '/10-gallon', label: `10-gallon ${kits[0].priceLabel}` },
-  { to: '/20-gallon', label: `20-gallon ${kits[1].priceLabel}` },
-  { to: '/contact', label: 'Order' },
+  { to: '/10-gallon', label: '10-gallon' },
+  { to: '/20-gallon', label: '20-gallon' },
+  { to: '/guides', label: 'Guides' },
+  { to: '/about', label: 'About' },
 ];
 
 export const Navbar: React.FC = () => {
@@ -23,7 +23,7 @@ export const Navbar: React.FC = () => {
       </a>
       <div className="site-header-inner">
         <Link to="/" className="wordmark">
-          DC Dart Frogs
+          DCDartFrogs
         </Link>
 
         <button
@@ -31,9 +31,12 @@ export const Navbar: React.FC = () => {
           type="button"
           aria-expanded={open}
           aria-controls="site-nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? 'Close' : 'Menu'}
+          <span className="nav-bar" />
+          <span className="nav-bar" />
+          <span className="nav-bar" />
         </button>
 
         <nav id="site-nav" className={open ? 'nav nav-open' : 'nav'} aria-label="Primary">
@@ -45,7 +48,7 @@ export const Navbar: React.FC = () => {
         </nav>
 
         <Link className="btn btn-primary header-buy" to="/#kits">
-          Kits
+          Shop kits
         </Link>
       </div>
     </header>

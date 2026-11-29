@@ -23,7 +23,7 @@ export const NotFound: React.FC = () => {
             <Link to="/10-gallon">10-gallon kit — $29</Link>
           </li>
           <li>
-            <Link to="/20-gallon">20-gallon kit — $39</Link>
+            <Link to="/20-gallon">20-gallon kit — $44</Link>
           </li>
           <li>
             <Link to="/guides">Guides</Link>
