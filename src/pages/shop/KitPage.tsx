@@ -40,7 +40,6 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
             <div className="product-frame">
               <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
             </div>
-            <p className="caption">{photo.caption}</p>
             <div className="thumbs" aria-label="Kit photos">
               {photos.map((item, index) => (
                 <button
@@ -126,9 +125,9 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
           <div className="prose">
             <h2>What this size is</h2>
             <p>
-              Same parts as the <Link to="/10-gallon">10-gallon kit</Link>, printed larger: frame,
-              two doors, vents, and hinges. The photos are this size, planted and running. The
-              glass, plants, light, and misting line are not included.
+              Same printed front as the <Link to="/10-gallon">10-gallon kit</Link>, made larger for
+              a standard 20-gallon. The photos are two of those tanks side by side, planted and
+              running. The glass, plants, light, and misting line are not included.
             </p>
           </div>
         </Section>

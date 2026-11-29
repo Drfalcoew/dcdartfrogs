@@ -14,10 +14,7 @@ export const Gallery: React.FC = () => {
       <Section className="page-intro">
         <p className="kicker">Photos</p>
         <h1>Frogs and planted tanks.</h1>
-        <p className="lede">
-          These are the photographs in the site files. Species are named only when the animal is
-          in the frame.
-        </p>
+        <p className="lede">Frogs and planted tanks from the files on this site.</p>
       </Section>
       <Section>
         <div className="photo-grid">
@@ -30,7 +27,6 @@ export const Gallery: React.FC = () => {
                 height={photo.height}
                 loading="lazy"
               />
-              <figcaption>{photo.caption}</figcaption>
             </figure>
           ))}
         </div>

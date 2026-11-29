@@ -69,7 +69,7 @@ export const twentyGallonPhotos: RoomPhoto[] = [
   {
     src: '/images/products/20g-setup-open.webp',
     alt: 'Planted 20-gallon conversion with one glass door open, black printed front, and mesh vents',
-    caption: '20-gallon, set up, one door open. Same front as the 10-gallon, scaled up.',
+    caption: 'Two planted 20-gallon tanks side by side. The near door is open.',
     width: 768,
     height: 1024,
   },

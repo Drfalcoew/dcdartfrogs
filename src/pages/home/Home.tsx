@@ -52,10 +52,6 @@ export const Home: React.FC = () => {
               width={hero.width}
               height={hero.height}
             />
-            <Link className="hero-callout" to="/20-gallon">
-              <span>20-gallon, set up</span>
-              <strong>{kits[1].priceLabel}</strong>
-            </Link>
           </div>
         </div>
       </Section>

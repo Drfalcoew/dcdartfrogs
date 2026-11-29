@@ -30,14 +30,12 @@ export const About: React.FC = () => {
           </div>
           <figure className="figure">
             <img src={kit.src} alt={kit.alt} width={kit.width} height={kit.height} />
-            <figcaption>10-gallon kit.</figcaption>
           </figure>
         </div>
       </Section>
       <Section>
         <figure className="figure figure-narrow">
           <img src={frog.src} alt={frog.alt} width={frog.width} height={frog.height} />
-          <figcaption>{frog.caption}</figcaption>
         </figure>
       </Section>
     </>
