@@ -48,8 +48,8 @@ export const Contact: React.FC = () => {
             <p className="kicker">Order</p>
             <h1>Order a kit.</h1>
             <p className="lede">
-              10-gallon is {kits[0].priceLabel}. 20-gallon is {kits[1].priceLabel}. Printed in{' '}
-              {site.location}. The tank is not included.
+              10-gallon is {kits[0].priceLabel}. 20-gallon is {kits[1].priceLabel}. Petco Imagitarium
+              tanks only. Printed in {site.location}. The tank is not included.
             </p>
             <p className="fine">This opens your email app with the order filled in. This site does not keep a copy.</p>
           </div>

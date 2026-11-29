@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
               <Link to="/about">About</Link>
             </li>
           </ul>
-          <p>The tank is not included. A shipping price is not listed on this site.</p>
+          <p>Petco Imagitarium tanks only. The tank is not included. Shipping is calculated at Stripe.</p>
         </div>
       </div>
       <div className="wrap footer-meta">

@@ -11,7 +11,7 @@ const conversionProduct = {
   eyebrow: 'The kit',
   title: '10-gallon prototype kit',
   description:
-    '10-gallon prototype kit, $29. Printed front for a standard aquarium stood on end. The tank is not included.',
+    '10-gallon prototype kit, $29. Fits a Petco Imagitarium 10-gallon only. The tank is not included.',
   image: '/images/products/10g-vertical-kit-front.webp',
   imageAlt: 'Ten-gallon vertical aquarium conversion kit on a patio table',
   route: '/10-gallon',
@@ -24,7 +24,7 @@ export const guideArticles: GuideRecord[] = [
     category: 'VIVARIUM BUILD',
     title: 'How to Convert a 10-Gallon Aquarium for Dart Frogs',
     description:
-      'A practical overview of turning a standard glass aquarium into a secure, front-opening vertical vivarium.',
+      'How the DC Dart Frogs front goes on a Petco Imagitarium 10-gallon. Other brands will not fit.',
     readingTime: '8 min read',
     updated: 'July 2026',
     heroImage: '/images/products/10g-vertical-kit-main.webp',
@@ -38,10 +38,9 @@ export const guideArticles: GuideRecord[] = [
         content: (
           <>
             <p>
-              A standard 10-gallon aquarium is inexpensive, widely available,
-              and large enough for several compact vivarium designs. Turning it
-              upright creates more usable height while keeping its footprint
-              small.
+              The DC Dart Frogs 10-gallon kit is made for a Petco Imagitarium 10-gallon stood on
+              end. It will not fit Aqueon or any other brand. Standing that tank upright gives more
+              height in a small footprint.
             </p>
 
             <p>
@@ -52,11 +51,11 @@ export const guideArticles: GuideRecord[] = [
             </p>
 
             <div className="guide-callout">
-              <strong>The aquarium itself is not the conversion kit.</strong>
+              <strong>The DC Dart Frogs kit fits Petco Imagitarium tanks only.</strong>
               <p>
-                The kit provides the front hardware. The glass aquarium,
-                silicone, drainage layer, substrate, lighting, plants, and
-                interior materials are separate.
+                It will not fit Aqueon or other brands. The kit is the printed front. The glass
+                aquarium, silicone, drainage layer, substrate, lighting, plants, and interior
+                materials are separate.
               </p>
             </div>
           </>
@@ -68,9 +67,8 @@ export const guideArticles: GuideRecord[] = [
         content: (
           <>
             <p>
-              “Ten gallon” describes approximate capacity, not a guaranteed
-              exterior dimension. Manufacturers can use slightly different rim
-              profiles, glass thicknesses, and opening dimensions.
+              The DC Dart Frogs 10-gallon kit is made for the Petco Imagitarium 10-gallon. A
+              different brand with the same gallon rating will not fit.
             </p>
 
             <ul>

@@ -63,7 +63,10 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
             <p>{kit.summary}</p>
             <div className="notice">
               <strong>The aquarium is not included.</strong>
-              <p>You supply the glass tank and stand it vertically. This price is the printed front.</p>
+              <p>
+                Petco Imagitarium only. Other brands will not fit. You supply that tank and stand it
+                vertically. This price is the printed front.
+              </p>
             </div>
             {hasCheckout ? (
               <a className="btn btn-primary btn-buy" href={kit.stripeUrl}>
@@ -82,7 +85,7 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
             <dl className="spec">
               <div>
                 <dt>Fit</dt>
-                <dd>Standard {kit.id}-gallon aquarium</dd>
+                <dd>Petco Imagitarium {kit.id}-gallon only</dd>
               </div>
               <div>
                 <dt>Orientation</dt>
@@ -111,7 +114,7 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
             <div>
               <h2>Before you order</h2>
               <ul className="plain-list">
-                <li>Measure the opening. Ten-gallon tanks are not all the same size.</li>
+                <li>Petco Imagitarium 10-gallon only. Aqueon and other brands will not fit.</li>
                 <li>Aquarium, silicone, substrate, lighting, and plants are not included.</li>
                 <li>
                   <Link to="/guides/10-gallon-aquarium-conversion">How the conversion goes together</Link>

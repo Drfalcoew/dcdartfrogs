@@ -23,9 +23,10 @@ export const Home: React.FC = () => {
             <p className="kicker">Printed by a keeper</p>
             <h1>Dart frog fronts. Two sizes.</h1>
             <p className="lede">
-              A printed door for a standard aquarium stood on end. 10-gallon {kits[0].priceLabel}.
-              20-gallon {kits[1].priceLabel}. Same front, scaled to the tank. {site.owner} prints
-              them in {site.location}. The glass is not included.
+              A printed door for a Petco Imagitarium aquarium, stood on end. 10-gallon{' '}
+              {kits[0].priceLabel}. 20-gallon {kits[1].priceLabel}. Same front, scaled to that tank.
+              These do not fit other brands. {site.owner} prints them in {site.location}. The glass
+              is not included.
             </p>
             <div className="hero-actions">
               <a className="btn btn-primary" href={kits[0].stripeUrl}>
@@ -40,7 +41,7 @@ export const Home: React.FC = () => {
               <span aria-hidden="true">·</span>
               <span>California</span>
               <span aria-hidden="true">·</span>
-              <span>Tank not included</span>
+              <span>Imagitarium only</span>
             </p>
           </div>
 
@@ -59,7 +60,7 @@ export const Home: React.FC = () => {
       <Section>
         <div className="section-head">
           <p className="kicker">The kits</p>
-          <h2>Same front. Pick the aquarium.</h2>
+          <h2>Imagitarium only. 10 or 20 gallon.</h2>
         </div>
         <KitChoices />
       </Section>
@@ -69,7 +70,7 @@ export const Home: React.FC = () => {
           <div>
             <p className="kicker">Checkout</p>
             <h2>Pay on Stripe. Shipping is calculated there.</h2>
-            <p>The listing is the printed front only. You bring the glass tank.</p>
+            <p>Petco Imagitarium tanks only. You are buying the printed front. You bring the glass.</p>
           </div>
           <div className="hero-actions">
             <a className="btn btn-primary" href={kits[0].stripeUrl}>

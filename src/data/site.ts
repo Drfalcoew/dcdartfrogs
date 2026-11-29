@@ -17,7 +17,7 @@ export const site = {
   owner: 'Drew',
   location: 'California',
   description:
-    'Prototype aquarium conversion kits for dart frog keepers. 10-gallon $29, 20-gallon $44. Printed to order in California. The glass tank is not included.',
+    'Prototype conversion kits for Petco Imagitarium aquariums. 10-gallon $29, 20-gallon $44. Other brands will not fit. Printed to order in California. The tank is not included.',
 };
 
 export const kits: Kit[] = [
@@ -29,7 +29,7 @@ export const kits: Kit[] = [
     priceLabel: '$29',
     stripeUrl: 'https://buy.stripe.com/9B64gycIJ71D6my9km5ZC03',
     summary:
-      'Printed front for a standard 10-gallon aquarium stood on end. Doors and vents. The tank is not included.',
+      'Printed front for a Petco Imagitarium 10-gallon, stood on end. Other brands will not fit. The tank is not included.',
   },
   {
     id: '20',
@@ -39,7 +39,7 @@ export const kits: Kit[] = [
     priceLabel: '$44',
     stripeUrl: 'https://buy.stripe.com/aFabJ05gh5XzfX80NQ5ZC04',
     summary:
-      'The same printed front as the 10-gallon, scaled up for a standard 20-gallon aquarium. The tank is not included.',
+      'The same printed front, scaled for a Petco Imagitarium 20-gallon. Other brands will not fit. The tank is not included.',
   },
 ];
 

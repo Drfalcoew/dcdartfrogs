@@ -13,7 +13,7 @@ export const About: React.FC = () => {
     <>
       <Seo
         title="About — DC Dart Frogs"
-        description={`Drew prints 10-gallon and 20-gallon aquarium conversion kits in California. ${kits[0].priceLabel} and ${kits[1].priceLabel}. The tank is not included.`}
+        description={`Drew prints conversion kits for Petco Imagitarium aquariums only. 10-gallon ${kits[0].priceLabel}, 20-gallon ${kits[1].priceLabel}. Other brands will not fit.`}
         path="/about"
       />
       <Section className="page-intro">
@@ -22,10 +22,10 @@ export const About: React.FC = () => {
             <p className="kicker">{site.location}</p>
             <h1>Two prototype kits, printed here.</h1>
             <p className="lede">
-              {site.owner} designs the fronts and prints them in {site.location}. For sale:{' '}
-              <Link to="/10-gallon">{kits[0].name}</Link> ({kits[0].priceLabel}) and{' '}
-              <Link to="/20-gallon">{kits[1].name}</Link> ({kits[1].priceLabel}). The glass tank
-              is not included. This site does not sell frogs.
+              {site.owner} designs the fronts and prints them in {site.location}. They fit Petco
+              Imagitarium aquariums only. For sale: <Link to="/10-gallon">{kits[0].name}</Link> (
+              {kits[0].priceLabel}) and <Link to="/20-gallon">{kits[1].name}</Link> (
+              {kits[1].priceLabel}). The glass tank is not included. This site does not sell frogs.
             </p>
           </div>
           <figure className="figure">
