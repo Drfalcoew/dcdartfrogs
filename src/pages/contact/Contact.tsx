@@ -1,120 +1,91 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
-import { Button } from '../../components/ui/Button';
+import { site } from '../../data/site';
+
+const topics = [
+  { id: 'kit-fit', label: 'Will the kit fit my tank?' },
+  { id: 'order', label: 'An order' },
+  { id: 'fruit-fly-insert', label: 'Fruit fly insert' },
+  { id: 'horizontal-kit', label: 'Horizontal kit' },
+  { id: 'accessory', label: 'A printed part that is not listed' },
+  { id: 'other', label: 'Something else' },
+];
 
 export const Contact: React.FC = () => {
-  const [status, setStatus] = useState<'idle' | 'submitted'>('idle');
+  const [params] = useSearchParams();
+  const requested = params.get('subject') ?? '';
+  const initial = topics.some((topic) => topic.id === requested) ? requested : 'other';
+  const [notice, setNotice] = useState('');
 
-  const handleSubmit: React.FormEventHandler<HTMLFormElement> = (e) => {
-    e.preventDefault();
-    // connect backend later
-    setStatus('submitted');
+  const onSubmit: React.FormEventHandler<HTMLFormElement> = (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const topicId = String(data.get('topic') ?? 'other');
+    const topic = topics.find((item) => item.id === topicId)?.label ?? 'Question';
+    const message = String(data.get('message') ?? '').trim();
+    const subject = encodeURIComponent(`DC Dart Frogs — ${topic}`);
+    const body = encodeURIComponent(`Name: ${name}\nReply to: ${email}\nTopic: ${topic}\n\n${message}`);
+    window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+    setNotice('If your email app did not open, copy the address above and send it yourself. This page does not store the message.');
   };
 
   return (
     <>
-      <Section className="contact-hero">
-        <div className="contact-grid">
-
-          <div className="contact-copy">
-
-            <span className="hero-eyebrow">
-              QUESTIONS • CUSTOM BUILDS • PRODUCT IDEAS
-            </span>
-
-            <h1>
-              Let's Build
-              <br />
-              Something Better.
-            </h1>
-
-            <p className="hero-description">
-              Whether you have questions about a conversion kit,
-              need help with a vivarium build,
-              have an idea for a new 3D printed product,
-              or just want to talk dart frogs—
-              I'd love to hear from you.
+      <Seo
+        title="Contact Drew — DC Dart Frogs"
+        description={`Email ${site.email} about kit fit, an order, or a part that is not listed. DC Dart Frogs is in California.`}
+        path="/contact"
+      />
+      <Section className="page-intro">
+        <div className="split align-start">
+          <div>
+            <p className="kicker">Contact</p>
+            <h1>Email Drew.</h1>
+            <p className="lede">
+              Fit questions, orders, and parts that are not on the site. He prints in{' '}
+              {site.location}. No phone number is published.
             </p>
-
-            <div className="contact-highlights">
-
-              <div>
-                <strong>Custom Prints</strong>
-                <span>Need something unique?</span>
-              </div>
-
-              <div>
-                <strong>Build Questions</strong>
-                <span>Happy to help.</span>
-              </div>
-
-              <div>
-                <strong>Usually replies within 24 hours</strong>
-                <span>No support ticket nonsense.</span>
-              </div>
-
-            </div>
-
+            <p className="email-block">
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+            <p className="fine">
+              There is no published reply-time promise. The form opens your email app. It does not
+              send mail by itself, and this website does not keep a copy.
+            </p>
           </div>
 
-          <div className="card">
-
-            {status === 'submitted' ? (
-
-              <div className="contact-success">
-
-                <h2>Message Sent.</h2>
-
-                <p>
-                  Thanks for reaching out! I'll get back to you as soon as I can.
-                </p>
-
-              </div>
-
-            ) : (
-
-              <form
-                className="contact-form"
-                onSubmit={handleSubmit}
-              >
-
-                <label>
-                  Name
-                  <input
-                    type="text"
-                    placeholder="Your name"
-                    required
-                  />
-                </label>
-
-                <label>
-                  Email
-                  <input
-                    type="email"
-                    placeholder="you@example.com"
-                    required
-                  />
-                </label>
-
-                <label>
-                  Message
-                  <textarea
-                    rows={6}
-                    placeholder="Tell me what you're building..."
-                    required
-                  />
-                </label>
-
-                <Button type="submit">
-                  Send Message
-                </Button>
-
-              </form>
-
-            )}
-
-          </div>
-
+          <form className="form" onSubmit={onSubmit}>
+            <label>
+              Name
+              <input name="name" type="text" autoComplete="name" required />
+            </label>
+            <label>
+              Your email
+              <input name="email" type="email" autoComplete="email" required />
+            </label>
+            <label>
+              Topic
+              <select name="topic" defaultValue={initial}>
+                {topics.map((topic) => (
+                  <option key={topic.id} value={topic.id}>
+                    {topic.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Message
+              <textarea name="message" rows={6} required />
+            </label>
+            <button className="btn btn-primary" type="submit">
+              Open email
+            </button>
+            {notice ? <p className="fine">{notice}</p> : null}
+          </form>
         </div>
       </Section>
     </>

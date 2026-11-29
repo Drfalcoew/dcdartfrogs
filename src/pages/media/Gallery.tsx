@@ -1,33 +1,40 @@
-// src/pages/Media/Gallery.tsx
 import React from 'react';
+import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
-import { Card } from '../../components/ui/Card';
+import { roomPhotos } from '../../data/photos';
 
 export const Gallery: React.FC = () => {
-  // Build array of image paths from /public/images/
-  const images = Array.from({ length: 6 }, (_, i) => `/images/gallery_${i}.webp`);
-
   return (
-    <Section>
-      <h1>Gallery</h1>
-      <p className="section-subtitle">
-        A peek into some of the vivariums, frogs, and builds from the DCDartFrogs ecosystem.
-      </p>
-
-      <div className="grid-3">
-        {images.map((src, idx) => (
-          <Card key={idx}>
-            <div className="gallery-image-wrapper">
+    <>
+      <Seo
+        title="Photos — DC Dart Frogs"
+        description="Frog and vivarium photos used on the DC Dart Frogs site. Captions describe what is visible."
+        path="/gallery"
+      />
+      <Section className="page-intro">
+        <p className="kicker">Photos</p>
+        <h1>Frogs and planted tanks.</h1>
+        <p className="lede">
+          These are the photographs in the site files. Species are named only when the animal is
+          in the frame.
+        </p>
+      </Section>
+      <Section>
+        <div className="photo-grid">
+          {roomPhotos.map((photo) => (
+            <figure key={photo.src} className="figure">
               <img
-                src={src}
-                alt={`Vivarium ${idx + 1}`}
+                src={photo.src}
+                alt={photo.alt}
+                width={photo.width}
+                height={photo.height}
                 loading="lazy"
-                className="gallery-image"
               />
-            </div>
-          </Card>
-        ))}
-      </div>
-    </Section>
+              <figcaption>{photo.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </Section>
+    </>
   );
 };

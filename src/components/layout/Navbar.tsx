@@ -1,62 +1,57 @@
-// src/components/layout/Navbar.tsx
-import React, { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { site } from '../../data/site';
+
+const links = [
+  { to: '/conversion-kits', label: 'Kit' },
+  { to: '/fruit-fly-tools', label: 'Fruit flies' },
+  { to: '/guides', label: 'Guides' },
+  { to: '/gallery', label: 'Photos' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
+];
 
 export const Navbar: React.FC = () => {
   const [open, setOpen] = useState(false);
+  const location = useLocation();
 
-  const closeMenu = () => setOpen(false);
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
 
   return (
-    <header className="navbar">
-      <div className="navbar-inner">
-        <Link to="/" className="navbar-logo" onClick={closeMenu}>
-          DCDartFrogs
+    <header className="site-header">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <div className="site-header-inner">
+        <Link to="/" className="wordmark">
+          DC Dart Frogs
         </Link>
 
         <button
-          className="navbar-toggle"
+          className="nav-toggle"
           type="button"
-          aria-label="Toggle navigation"
           aria-expanded={open}
-          onClick={() => setOpen((prev) => !prev)}
+          aria-controls="site-nav"
+          onClick={() => setOpen((value) => !value)}
         >
-          <span className="navbar-toggle-bar" />
-          <span className="navbar-toggle-bar" />
+          {open ? 'Close' : 'Menu'}
         </button>
 
-        <nav
-          className={`navbar-links ${open ? 'navbar-links-open' : ''}`}
-          aria-label="Primary navigation"
-        >
-
-          <NavLink to="/conversion-kits" onClick={closeMenu}>
-            10-Gallon kit
-          </NavLink>
-
-          <NavLink to="/fruit-fly-tools" onClick={closeMenu}>
-            Fruit Fly Tools
-          </NavLink>
-
-          <NavLink to="/builds" onClick={closeMenu}>
-            Builds
-          </NavLink>
-
-          <NavLink to="/guides" onClick={closeMenu}>
-            Guides
-          </NavLink>
-
-          <NavLink to="/about" onClick={closeMenu}>
-            About
-          </NavLink>
+        <nav id="site-nav" className={open ? 'nav nav-open' : 'nav'} aria-label="Primary">
+          {links.map((link) => (
+            <NavLink key={link.to} to={link.to}>
+              {link.label}
+            </NavLink>
+          ))}
+          <a className="nav-mail" href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
         </nav>
 
-        <Link
-          to="/contact"
-          className="navbar-cta"
-          onClick={closeMenu}
-        >
-          Contact
+        <Link className="btn btn-primary header-buy" to="/conversion-kits#order">
+          Buy the kit
         </Link>
       </div>
     </header>

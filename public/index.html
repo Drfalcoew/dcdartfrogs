@@ -5,48 +5,62 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){ dataLayer.push(arguments); }
-      window.gtag = gtag; // expose for TS/JS
+      window.gtag = gtag;
       gtag('js', new Date());
       gtag('config', 'G-GSKVMN9VP2', { send_page_view: false });
     </script>
     <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="%PUBLIC_URL%/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#1e4a34" />
     <meta
       name="description"
-      content="Web site created using create-react-app"
+      content="DC Dart Frogs prints a front-opening conversion kit for a standard 10-gallon aquarium. For dart frog keepers. $34.99, printed to order in California by Drew."
     />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo_250.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
+    <link rel="canonical" href="https://dcdartfrogs.com/" />
+    <meta property="og:site_name" content="DC Dart Frogs" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="DC Dart Frogs — 10-gallon aquarium conversion kits" />
+    <meta
+      property="og:description"
+      content="Printed hardware so a standard 10-gallon tank can stand on end and open from the front. $34.99, printed to order in California. The tank is not included."
+    />
+    <meta property="og:url" content="https://dcdartfrogs.com/" />
+    <meta property="og:image" content="https://dcdartfrogs.com/images/products/10g-vertical-kit-front.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DC Dart Frogs — 10-gallon aquarium conversion kits" />
+    <meta
+      name="twitter:description"
+      content="Printed hardware so a standard 10-gallon tank can stand on end and open from the front. $34.99, printed to order in California. The tank is not included."
+    />
+    <meta name="twitter:image" content="https://dcdartfrogs.com/images/products/10g-vertical-kit-front.webp" />
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
-
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>DC Dart Frogs</title>
+    <title>DC Dart Frogs — 10-gallon aquarium conversion kits</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Store",
+        "name": "DC Dart Frogs",
+        "url": "https://dcdartfrogs.com",
+        "image": "https://dcdartfrogs.com/images/products/10g-vertical-kit-front.webp",
+        "description": "DC Dart Frogs prints a front-opening conversion kit for a standard 10-gallon aquarium. Designed and printed in California by Drew.",
+        "email": "drfalcoew@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressRegion": "CA",
+          "addressCountry": "US"
+        },
+        "founder": {
+          "@type": "Person",
+          "name": "Drew"
+        }
+      }
+    </script>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>You need to enable JavaScript to run this app. Email drfalcoew@gmail.com.</noscript>
     <div id="root"></div>
-    <!--
-      This HTML file is a template. .
-
-      If you open it directly in the browser, you will see an empty page.
-
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
-
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
   </body>
 </html>

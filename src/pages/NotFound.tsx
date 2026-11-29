@@ -1,0 +1,35 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Seo } from '../components/seo/Seo';
+import { Section } from '../components/ui/Section';
+
+export const NotFound: React.FC = () => {
+  return (
+    <>
+      <Seo
+        title="Page not found — DC Dart Frogs"
+        description="That page is not on the DC Dart Frogs site."
+        path="/404"
+      />
+      <Section className="page-intro">
+        <p className="kicker">404</p>
+        <h1>That page is not on this site.</h1>
+        <p className="lede">The link may be old. These pages are.</p>
+        <ul className="link-list">
+          <li>
+            <Link to="/">Home</Link>
+          </li>
+          <li>
+            <Link to="/conversion-kits">10-gallon kit</Link>
+          </li>
+          <li>
+            <Link to="/guides">Guides</Link>
+          </li>
+          <li>
+            <Link to="/contact">Contact</Link>
+          </li>
+        </ul>
+      </Section>
+    </>
+  );
+};

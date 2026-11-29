@@ -1,39 +1,40 @@
-// src/pages/GuidePage.tsx
-
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Section } from '../../components/ui/Section';
-import { Button } from '../../components/ui/Button';
+import { Seo } from '../../components/seo/Seo';
 import { GuideArticle } from './GuideArticle';
 import { getGuideBySlug } from '../../data/guides';
 
 export const GuidePage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-
   const guide = getGuideBySlug(slug);
 
   if (!guide) {
     return (
-      <main className="guide-not-found">
-        <Section>
-          <div className="guide-not-found-inner">
-            <p className="section-eyebrow">GUIDE NOT FOUND</p>
-
-            <h1>That Guide Isn’t Here Yet.</h1>
-
-            <p>
-              The link may be outdated, or the guide may still be under
-              development.
-            </p>
-
-            <Link to="/guides">
-              <Button>Return to Guides</Button>
-            </Link>
-          </div>
+      <>
+        <Seo
+          title="Guide not found — DC Dart Frogs"
+          description="That guide is not on the DC Dart Frogs site."
+          path={`/guides/${slug ?? ''}`}
+        />
+        <Section className="page-intro">
+          <h1>That guide is not here.</h1>
+          <p>
+            <Link to="/guides">Back to the guides</Link>
+          </p>
         </Section>
-      </main>
+      </>
     );
   }
 
-  return <GuideArticle {...guide} />;
+  return (
+    <>
+      <Seo
+        title={`${guide.title} — DC Dart Frogs`}
+        description={guide.description}
+        path={`/guides/${guide.slug}`}
+      />
+      <GuideArticle {...guide} />
+    </>
+  );
 };

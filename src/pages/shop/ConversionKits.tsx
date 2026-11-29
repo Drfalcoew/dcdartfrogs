@@ -1,264 +1,134 @@
-// src/pages/shop/ConversionKits.tsx
-
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Seo } from '../../components/seo/Seo';
+import { ProductJsonLd } from '../../components/seo/ProductJsonLd';
 import { Section } from '../../components/ui/Section';
-import { Button } from '../../components/ui/Button';
-
-const STRIPE_PAYMENT_LINK =
-  'https://buy.stripe.com/5kQ00i101fy93amcwy5ZC02';
-
-const productImages = [
-  {
-    src: '/images/products/10g-vertical-kit-main.webp',
-    alt: 'DCDartFrogs 10-gallon vertical aquarium conversion kit',
-  },
-  {
-    src: '/images/products/10g-vertical-kit-front.webp',
-    alt: 'Front view of the assembled 10-gallon vertical conversion kit',
-  },
-  {
-    src: '/images/products/10g-vertical-kit-open.webp',
-    alt: 'Conversion kit doors shown open',
-  },
-  {
-    src: '/images/products/10g-vertical-kit-parts.webp',
-    alt: 'Printed components included with the conversion kit',
-  },
-];
-
-const includedItems = [
-  'Printed lower door frame',
-  'Printed upper ventilation panel',
-  'Two front-opening doors',
-  'Door hinges and latching components',
-  'Ventilation screen sections',
-  'Assembly and installation instructions',
-];
-
-const compatibilityItems = [
-  'Designed for a standard 10-gallon glass aquarium',
-  'Aquarium must be positioned vertically',
-  'Measure your aquarium before ordering',
-  'Aquarium, substrate, lighting, and plants are not included',
-];
+import { kitCompatibility, kitIncludes, site } from '../../data/site';
+import { kitPhotos } from '../../data/photos';
 
 export const ConversionKits: React.FC = () => {
-  const [selectedImage, setSelectedImage] = useState(productImages[0]);
+  const [selected, setSelected] = useState(0);
+  const photo = kitPhotos[selected];
 
-  const handlePurchase = () => {
-    if (STRIPE_PAYMENT_LINK.includes('REPLACE_WITH')) {
-      window.alert(
-        'Add your Stripe Payment Link to STRIPE_PAYMENT_LINK before accepting orders.',
-      );
+  const buy = () => {
+    if (site.kit.stripeUrl.includes('REPLACE_WITH')) {
+      window.alert('The Stripe payment link is not set.');
       return;
     }
-
-    window.location.assign(STRIPE_PAYMENT_LINK);
+    window.location.assign(site.kit.stripeUrl);
   };
 
   return (
-    <main className="product-page">
-      <Section className="product-hero">
-        <div className="product-layout">
-          <div className="product-gallery">
-            <div className="product-main-image">
-              <img
-                src={selectedImage.src}
-                alt={selectedImage.alt}
-                draggable="false"
-              />
+    <>
+      <Seo
+        title={`${site.kit.name} — ${site.kit.priceLabel} | DC Dart Frogs`}
+        description="Printed front hardware for a standard 10-gallon aquarium stood vertically. $34.99, printed to order in California. The glass tank is not included."
+        path="/conversion-kits"
+      />
+      <ProductJsonLd />
+
+      <Section className="product">
+        <div className="product-grid">
+          <div>
+            <div className="product-frame">
+              <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
             </div>
-
-            <div
-              className="product-thumbnails"
-              aria-label="Product images"
-            >
-              {productImages.map((image) => {
-                const isSelected = image.src === selectedImage.src;
-
-                return (
-                  <button
-                    key={image.src}
-                    type="button"
-                    className={`product-thumbnail ${
-                      isSelected ? 'product-thumbnail-active' : ''
-                    }`}
-                    onClick={() => setSelectedImage(image)}
-                    aria-label={`View ${image.alt}`}
-                    aria-pressed={isSelected}
-                  >
-                    <img src={image.src} alt="" />
-                  </button>
-                );
-              })}
+            <p className="caption">{photo.caption}</p>
+            <div className="thumbs" aria-label="Kit photos">
+              {kitPhotos.map((item, index) => (
+                <button
+                  key={item.src}
+                  type="button"
+                  className={index === selected ? 'thumb thumb-active' : 'thumb'}
+                  onClick={() => setSelected(index)}
+                  aria-label={item.caption}
+                  aria-pressed={index === selected}
+                >
+                  <img src={item.src} alt="" width={item.width} height={item.height} />
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="product-purchase-panel">
-            <p className="product-eyebrow">
-              AQUARIUM CONVERSION KIT
+          <div id="order" className="order">
+            <p className="kicker">Aquarium conversion kit</p>
+            <h1>{site.kit.name}</h1>
+            <p className="price">{site.kit.priceLabel}</p>
+            <p>
+              Printed parts that close the front of a standard 10-gallon aquarium after you stand
+              the tank on end. Doors for feeding and maintenance, vents at the top and bottom.
             </p>
-
-            <h1>10-Gallon Vertical Conversion Kit</h1>
-
-            <p className="product-summary">
-              Convert a standard 10-gallon aquarium into a clean,
-              front-opening vertical vivarium using components designed
-              specifically for dart frog keepers.
-            </p>
-
-            <div className="product-rating-line">
-              <span>Keeper-designed</span>
-              <span aria-hidden="true">•</span>
-              <span>Printed in California</span>
-              <span aria-hidden="true">•</span>
-              <span>Made to order</span>
-            </div>
-
-            <div className="product-price-block">
-              <span className="product-price">$34.99</span>
-              <span className="product-shipping">
-                Shipping calculated at checkout
-              </span>
-            </div>
-
-            <div className="product-notice">
+            <div className="notice">
               <strong>The aquarium is not included.</strong>
-              <span>
-                This listing includes the conversion components only. No glass included.
-              </span>
+              <p>You buy the glass tank yourself. This checkout is only the printed front.</p>
             </div>
-
-            <div className="product-purchase-actions">
-              <Button onClick={handlePurchase}>
-                Buy the Conversion Kit
-              </Button>
-
-              <p className="product-payment-note">
-                Secure checkout powered by Stripe
-              </p>
-            </div>
-
-            <div className="product-quick-details">
+            <button type="button" className="btn btn-primary btn-buy" onClick={buy}>
+              Buy the kit — {site.kit.priceLabel}
+            </button>
+            <p className="fine">
+              Checkout is Stripe’s page. Shipping is calculated there. This site does not show a
+              shipping price.
+            </p>
+            <dl className="spec">
               <div>
-                <span>Fit</span>
-                <strong>Standard 10-gallon aquarium</strong>
+                <dt>Fit</dt>
+                <dd>Standard 10-gallon aquarium</dd>
               </div>
-
               <div>
-                <span>Orientation</span>
-                <strong>Vertical</strong>
+                <dt>Orientation</dt>
+                <dd>Vertical</dd>
               </div>
-
               <div>
-                <span>Production</span>
-                <strong>Printed to order</strong>
+                <dt>Production</dt>
+                <dd>Printed to order in {site.location}</dd>
               </div>
-            </div>
+            </dl>
           </div>
         </div>
       </Section>
 
-      <Section className="product-information">
-        <div className="product-information-grid">
-          <article className="product-info-card">
-            <p className="product-info-number">01</p>
-            <h2>What It Does</h2>
-            <p>
-              A standard aquarium is inexpensive and easy to find, but it
-              was not designed for front access. This kit creates a
-              purpose-built front opening while preserving useful upper
-              ventilation.
-            </p>
-          </article>
-
-          <article className="product-info-card">
-            <p className="product-info-number">02</p>
-            <h2>Why Vertical?</h2>
-            <p>
-              Positioning a 10-gallon aquarium vertically provides more
-              climbing height for plants, hardscape, and arboreal use while
-              keeping the footprint compact.
-            </p>
-          </article>
-
-          <article className="product-info-card">
-            <p className="product-info-number">03</p>
-            <h2>Built in a Frog Room</h2>
-            <p>
-              The design comes from real vivarium use—not from a generic
-              novelty-print catalog. Each revision is tested around humidity,
-              feeding, maintenance, and daily access.
-            </p>
-          </article>
-        </div>
-      </Section>
-
-      <Section className="product-details-section">
-        <div className="product-details-grid">
-          <div className="product-details-copy">
-            <p className="section-eyebrow">IN THE BOX</p>
-            <h2>Everything Needed for the Conversion Hardware</h2>
-
-            <ul className="product-check-list">
-              {includedItems.map((item) => (
+      <Section>
+        <div className="split">
+          <div>
+            <h2>In the box</h2>
+            <ul className="plain-list">
+              {kitIncludes.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
-
-          <div className="product-details-copy">
-            <p className="section-eyebrow">CHECK BEFORE ORDERING</p>
-            <h2>Compatibility and Requirements</h2>
-
-            <ul className="product-check-list">
-              {compatibilityItems.map((item) => (
+          <div>
+            <h2>Before you order</h2>
+            <ul className="plain-list">
+              {kitCompatibility.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </div>
-        </div>
-      </Section>
-
-      <Section className="product-measurement-section">
-        <div className="product-measurement-panel">
-          <div>
-            <p className="section-eyebrow">MEASURE BEFORE ORDERING</p>
-            <h2>Confirm Your Aquarium Dimensions</h2>
             <p>
-              Aquarium dimensions can vary slightly by manufacturer. Measure
-              the outside width and glass opening before ordering so we can
-              confirm compatibility.
+              “Ten gallon” is a capacity, not a guaranteed opening size. Measure the outside width
+              and height of the opening, and check for a plastic rim.{' '}
+              <Link to="/contact?subject=kit-fit">Ask about fit</Link> if the brand is unusual.
             </p>
           </div>
-
-          <a href="/contact" className="btn btn-secondary">
-            Ask About Fitment
-          </a>
         </div>
       </Section>
 
-      <Section className="product-final-cta">
-        <div className="product-final-cta-inner">
-          <div>
-            <p className="funnel-eyebrow">FIRST DCDARTFROGS KIT</p>
-            <h2>Build Upward.</h2>
-            <p>
-              Turn an ordinary 10-gallon aquarium into a compact,
-              front-opening vivarium without fabricating every component
-              yourself.
-            </p>
-          </div>
-
-          <div className="product-final-actions">
-            <Button onClick={handlePurchase}>
-              Order the 10-Gallon Kit — $34.99
-            </Button>
-
-            <span>Made to order in California</span>
-          </div>
-        </div>
+      <Section className="band">
+        <h2>Ordering facts</h2>
+        <ul className="plain-list">
+          <li>Price is {site.kit.priceLabel} for the printed kit.</li>
+          <li>Printed to order in {site.location}. No lead time is published.</li>
+          <li>Shipping cost is calculated at Stripe checkout. There is no separate shipping page.</li>
+          <li>No returns policy is published.</li>
+          <li>This is plastic hardware, not a live animal. There is no live-arrival guarantee.</li>
+        </ul>
+        <p>
+          Installation notes are in the{' '}
+          <Link to="/guides/10-gallon-aquarium-conversion">10-gallon conversion guide</Link>.
+          Silicone has to cure before plants or frogs go in.
+        </p>
       </Section>
-    </main>
+
+    </>
   );
 };

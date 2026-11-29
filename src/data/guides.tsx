@@ -8,25 +8,25 @@ export type GuideRecord = GuideArticleProps & {
 };
 
 const conversionProduct = {
-  eyebrow: 'BUILDING A 10-GALLON VIVARIUM?',
-  title: 'Start With a Purpose-Built Front.',
+  eyebrow: 'The kit',
+  title: '10-gallon vertical conversion',
   description:
-    'Our vertical conversion kit turns a standard 10-gallon aquarium into a clean, front-opening enclosure for dart frog builds.',
-  image: '/images/products/10g-vertical-kit-main.webp',
-  imageAlt: 'Ten-gallon vertical aquarium conversion kit',
-  route: '/shop/conversion-kits',
-  buttonText: 'View the 10-Gallon Kit',
+    'Printed front hardware for a standard 10-gallon aquarium stood on end. The tank is not included.',
+  image: '/images/products/10g-vertical-kit-front.webp',
+  imageAlt: 'Ten-gallon vertical aquarium conversion kit on a patio table',
+  route: '/conversion-kits',
+  buttonText: 'View the 10-gallon kit',
 };
 
 const fruitFlyProduct = {
-  eyebrow: 'FRUIT FLY TOOL IN DEVELOPMENT',
-  title: 'A Reusable Alternative to Loose Climbing Material.',
+  eyebrow: 'Not for sale',
+  title: 'Fruit fly culture insert',
   description:
-    'We are testing a removable fruit fly culture insert intended to replace disposable coffee filters and excelsior.',
-  image: '/images/products/fruit-fly-insert-prototype.webp',
-  imageAlt: 'Reusable fruit fly culture insert prototype',
-  route: '/shop/fruit-fly-tools',
-  buttonText: 'See the Prototype',
+    'A reusable climbing piece is in testing as a replacement for coffee filters and excelsior. No price yet.',
+  image: '',
+  imageAlt: 'A photo of the fruit fly insert in a real culture cup is not on the site yet.',
+  route: '/fruit-fly-tools',
+  buttonText: 'See where it stands',
 };
 
 export const guideArticles: GuideRecord[] = [
@@ -218,9 +218,6 @@ export const guideArticles: GuideRecord[] = [
       'A straightforward system for keeping dependable fruit fly cultures available for dart frogs.',
     readingTime: '7 min read',
     updated: 'July 2026',
-    heroImage: '/images/products/fruit-fly-insert-testing.webp',
-    heroImageAlt:
-      'Fruit fly culture containing media and climbing material',
     relatedProduct: fruitFlyProduct,
     sections: [
       {
