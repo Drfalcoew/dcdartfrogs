@@ -9,24 +9,13 @@ export type GuideRecord = GuideArticleProps & {
 
 const conversionProduct = {
   eyebrow: 'The kit',
-  title: '10-gallon vertical conversion',
+  title: '10-gallon prototype kit',
   description:
-    'Printed front hardware for a standard 10-gallon aquarium stood on end. The tank is not included.',
+    '10-gallon prototype kit, $29. Printed front for a standard aquarium stood on end. The tank is not included.',
   image: '/images/products/10g-vertical-kit-front.webp',
   imageAlt: 'Ten-gallon vertical aquarium conversion kit on a patio table',
-  route: '/conversion-kits',
-  buttonText: 'View the 10-gallon kit',
-};
-
-const fruitFlyProduct = {
-  eyebrow: 'Not for sale',
-  title: 'Fruit fly culture insert',
-  description:
-    'A reusable climbing piece is in testing as a replacement for coffee filters and excelsior. No price yet.',
-  image: '',
-  imageAlt: 'A photo of the fruit fly insert in a real culture cup is not on the site yet.',
-  route: '/fruit-fly-tools',
-  buttonText: 'See where it stands',
+  route: '/10-gallon',
+  buttonText: '10-gallon kit — $29',
 };
 
 export const guideArticles: GuideRecord[] = [
@@ -204,168 +193,6 @@ export const guideArticles: GuideRecord[] = [
               <li>Plants remain stable and begin rooting.</li>
               <li>Humidity rises and falls rather than remaining saturated.</li>
             </ul>
-          </>
-        ),
-      },
-    ],
-  },
-
-  {
-    slug: 'fruit-fly-cultures',
-    category: 'FEEDING',
-    title: 'How to Start and Maintain Fruit Fly Cultures',
-    description:
-      'A straightforward system for keeping dependable fruit fly cultures available for dart frogs.',
-    readingTime: '7 min read',
-    updated: 'July 2026',
-    relatedProduct: fruitFlyProduct,
-    sections: [
-      {
-        id: 'why-culture-flies',
-        title: 'Why Keep Your Own Cultures',
-        content: (
-          <>
-            <p>
-              Dart frogs need consistently available food that is small enough
-              to swallow. Flightless fruit flies are popular because they are
-              easy to produce in large numbers and can be dusted with powdered
-              supplements before feeding.
-            </p>
-
-            <p>
-              Relying on one culture is risky. Cultures can crash, dry out,
-              mold, overheat, or become contaminated. A staggered group of
-              cultures creates redundancy.
-            </p>
-          </>
-        ),
-      },
-      {
-        id: 'basic-components',
-        title: 'The Basic Components',
-        content: (
-          <>
-            <p>A typical culture requires:</p>
-
-            <ul>
-              <li>A ventilated culture cup and lid</li>
-              <li>Prepared fruit fly media</li>
-              <li>Water in the amount required by the media recipe</li>
-              <li>Climbing material above the media</li>
-              <li>A healthy starter population of flightless flies</li>
-              <li>A stable, moderate storage temperature</li>
-            </ul>
-
-            <p>
-              Coffee filters and excelsior are common climbing materials. The
-              goal is to provide dry surface area where adult flies can stand,
-              mate, and move away from wet media.
-            </p>
-          </>
-        ),
-      },
-      {
-        id: 'prepare-media',
-        title: 'Prepare the Media',
-        content: (
-          <>
-            <p>
-              Follow the ratio supplied with your chosen culture media. Too much
-              water can produce soupy media and drowning; too little can dry out
-              before the culture completes its cycle.
-            </p>
-
-            <ol>
-              <li>Add the measured dry media to the clean cup.</li>
-              <li>Add the measured water.</li>
-              <li>Mix or allow it to absorb as directed.</li>
-              <li>Let hot mixtures cool before adding flies.</li>
-              <li>Add climbing material without packing it into the media.</li>
-            </ol>
-          </>
-        ),
-      },
-      {
-        id: 'seed-the-culture',
-        title: 'Seed the Culture',
-        content: (
-          <>
-            <p>
-              Add a healthy number of adult flies from a productive culture.
-              Starting with too few flies can delay production, while dumping
-              excessive old media or debris into the new cup increases the
-              chance of contamination.
-            </p>
-
-            <p>
-              Tap flies into the new cup, replace the ventilated lid promptly,
-              and label the cup with the culture date and fly type.
-            </p>
-          </>
-        ),
-      },
-      {
-        id: 'temperature-and-storage',
-        title: 'Temperature and Storage',
-        content: (
-          <>
-            <p>
-              Fruit fly cultures generally perform best in a stable indoor
-              location away from direct sun. Excess heat can crash cultures
-              quickly, while cooler conditions usually slow development.
-            </p>
-
-            <ul>
-              <li>Do not place cultures in direct window light.</li>
-              <li>Keep them away from hot electronics and heating vents.</li>
-              <li>Allow ventilation around the cups.</li>
-              <li>Avoid sealing cultures inside an airtight cabinet.</li>
-            </ul>
-          </>
-        ),
-      },
-      {
-        id: 'stagger-cultures',
-        title: 'Stagger New Cultures',
-        content: (
-          <>
-            <p>
-              Create new cultures on a regular schedule instead of waiting for
-              the previous culture to fail. The exact interval depends on the
-              number of frogs, temperature, fly species, and culture size.
-            </p>
-
-            <p>
-              Label every cup. Once several cultures are active, guessing their
-              age becomes surprisingly difficult.
-            </p>
-
-            <div className="guide-callout">
-              <strong>Never keep only one active culture.</strong>
-              <p>
-                Maintain cultures of different ages so one failed cup does not
-                interrupt feeding.
-              </p>
-            </div>
-          </>
-        ),
-      },
-      {
-        id: 'when-to-discard',
-        title: 'When to Discard a Culture',
-        content: (
-          <>
-            <p>
-              Retire cultures that have stopped producing, dried completely,
-              liquefied, developed severe contamination, or become heavily
-              infested with unwanted organisms.
-            </p>
-
-            <p>
-              Do not repeatedly seed clean cultures from a visibly unhealthy
-              culture. Use your strongest productive culture as the source for
-              the next generation.
-            </p>
           </>
         ),
       },

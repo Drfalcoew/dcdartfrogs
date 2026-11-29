@@ -1,31 +1,36 @@
 import { useEffect } from 'react';
-import { site } from '../../data/site';
+import { Kit, site } from '../../data/site';
+import { kitPhotos } from '../../data/photos';
 
-export const ProductJsonLd: React.FC = () => {
+type ProductJsonLdProps = {
+  kit: Kit;
+};
+
+export const ProductJsonLd: React.FC<ProductJsonLdProps> = ({ kit }) => {
   useEffect(() => {
+    const images =
+      kit.id === '10'
+        ? kitPhotos.map((photo) => `${site.url}${photo.src}`)
+        : undefined;
+
     const script = document.createElement('script');
     script.type = 'application/ld+json';
-    script.id = 'product-jsonld';
+    script.id = `product-jsonld-${kit.id}`;
     script.text = JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'Product',
-      name: site.kit.name,
-      description:
-        'Printed front hardware that turns a standard 10-gallon glass aquarium, stood vertically, into a front-opening vivarium. The aquarium is not included.',
-      image: [
-        `${site.url}/images/products/10g-vertical-kit-front.webp`,
-        `${site.url}/images/products/10g-vertical-kit-open.webp`,
-        `${site.url}/images/products/10g-vertical-kit-main.webp`,
-      ],
+      name: kit.name,
+      description: kit.summary,
+      ...(images ? { image: images } : {}),
       brand: {
         '@type': 'Brand',
         name: site.name,
       },
       offers: {
         '@type': 'Offer',
-        url: `${site.url}/conversion-kits`,
+        url: `${site.url}/${kit.slug}`,
         priceCurrency: 'USD',
-        price: site.kit.price,
+        price: kit.price,
         availability: 'https://schema.org/InStock',
         itemCondition: 'https://schema.org/NewCondition',
       },
@@ -34,7 +39,7 @@ export const ProductJsonLd: React.FC = () => {
     return () => {
       script.remove();
     };
-  }, []);
+  }, [kit]);
 
   return null;
 };

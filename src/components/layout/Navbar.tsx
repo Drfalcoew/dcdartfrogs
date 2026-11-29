@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { site } from '../../data/site';
+import { kits } from '../../data/site';
 
 const links = [
-  { to: '/conversion-kits', label: 'Kit' },
-  { to: '/fruit-fly-tools', label: 'Fruit flies' },
-  { to: '/guides', label: 'Guides' },
-  { to: '/gallery', label: 'Photos' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/10-gallon', label: `10-gallon ${kits[0].priceLabel}` },
+  { to: '/20-gallon', label: `20-gallon ${kits[1].priceLabel}` },
+  { to: '/contact', label: 'Order' },
 ];
 
 export const Navbar: React.FC = () => {
@@ -45,13 +42,10 @@ export const Navbar: React.FC = () => {
               {link.label}
             </NavLink>
           ))}
-          <a className="nav-mail" href={`mailto:${site.email}`}>
-            {site.email}
-          </a>
         </nav>
 
-        <Link className="btn btn-primary header-buy" to="/conversion-kits#order">
-          Buy the kit
+        <Link className="btn btn-primary header-buy" to="/#kits">
+          Kits
         </Link>
       </div>
     </header>

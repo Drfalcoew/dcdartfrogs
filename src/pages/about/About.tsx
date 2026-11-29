@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
-import { site } from '../../data/site';
+import { kits, site } from '../../data/site';
 import { kitPhotos, roomPhotos } from '../../data/photos';
 
 export const About: React.FC = () => {
@@ -12,53 +12,29 @@ export const About: React.FC = () => {
   return (
     <>
       <Seo
-        title="About Drew — DC Dart Frogs"
-        description="DC Dart Frogs is Drew’s small shop in California. He prints a 10-gallon aquarium conversion kit for dart frog keepers."
+        title="About — DC Dart Frogs"
+        description="Drew prints 10-gallon and 20-gallon aquarium conversion kits in California. $29 and $39. The tank is not included."
         path="/about"
       />
       <Section className="page-intro">
         <div className="split align-start">
           <div>
             <p className="kicker">{site.location}</p>
-            <h1>Drew prints the parts he wanted for his own tanks.</h1>
+            <h1>Two prototype kits, printed here.</h1>
             <p className="lede">
-              DC Dart Frogs is a small shop. The product for sale is a conversion kit for a
-              standard 10-gallon aquarium. {site.owner} designs it, prints it in {site.location},
-              and uses the same kind of front on tanks he keeps.
-            </p>
-            <p>
-              A fruit fly culture insert is still a prototype. Other accessories are not listed.
-              This site does not sell frogs.
-            </p>
-            <p>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
+              {site.owner} designs the fronts and prints them in {site.location}. For sale:{' '}
+              <Link to="/10-gallon">{kits[0].name}</Link> ({kits[0].priceLabel}) and{' '}
+              <Link to="/20-gallon">{kits[1].name}</Link> ({kits[1].priceLabel}). The glass tank
+              is not included. This site does not sell frogs.
             </p>
           </div>
           <figure className="figure">
             <img src={kit.src} alt={kit.alt} width={kit.width} height={kit.height} />
-            <figcaption>The kit that is for sale.</figcaption>
+            <figcaption>10-gallon kit.</figcaption>
           </figure>
         </div>
       </Section>
-
       <Section>
-        <div className="prose">
-          <h2>How it started</h2>
-          <p>
-            Standard aquariums are easy to find and awkward to use as dart frog tanks. The opening
-            is on top. Feeding, pruning, and checking the frogs means working over them. Drew
-            started printing a front so a 10-gallon tank could stand upright and open like a door.
-          </p>
-          <p>
-            That front is the {site.kit.priceLabel} kit. There is no published count of tanks
-            printed, customers, or hours spent on it.
-          </p>
-          <p>
-            <Link to="/conversion-kits">See the kit</Link>
-            {' · '}
-            <Link to="/gallery">Photos</Link>
-          </p>
-        </div>
         <figure className="figure figure-narrow">
           <img src={frog.src} alt={frog.alt} width={frog.width} height={frog.height} />
           <figcaption>{frog.caption}</figcaption>

@@ -15,15 +15,15 @@ export const Guides: React.FC = () => {
     <>
       <Seo
         title="Dart frog care guides — DC Dart Frogs"
-        description="Practical notes on converting a 10-gallon aquarium, fruit fly cultures, plants, humidity, lighting, and vivarium maintenance."
+        description="Notes on converting a 10-gallon aquarium, plants, humidity, lighting, and vivarium maintenance."
         path="/guides"
       />
       <Section className="page-intro">
         <p className="kicker">Guides</p>
         <h1>Care notes from the frog room.</h1>
         <p className="lede">
-          How Drew sets up tanks, cultures flies, and keeps humidity from turning into a swamp.
-          These are notes, not a promise that every species or room will behave the same way.
+          How a tank goes together. These are notes, not a promise that every room will behave
+          the same way.
         </p>
         <p>
           Start with{' '}

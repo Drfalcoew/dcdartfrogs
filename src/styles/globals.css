@@ -325,6 +325,39 @@ figcaption,
   margin-top: 0.45rem;
 }
 
+.kit-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.kit-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1rem;
+}
+
+.kit-card > img,
+.kit-card .photo-slot {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 4px;
+  margin-bottom: 0.9rem;
+}
+
+.kit-card .photo-slot {
+  min-height: 0;
+}
+
+.kit-card .btn {
+  margin-top: auto;
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -769,7 +802,8 @@ figcaption,
   .footer-grid,
   .facts,
   .photo-grid,
-  .photo-grid-2 {
+  .photo-grid-2,
+  .kit-choices {
     grid-template-columns: 1fr;
   }
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { site } from '../../data/site';
+import { kits, site } from '../../data/site';
 
 export const Footer: React.FC = () => {
   const year = new Date().getFullYear();
@@ -13,36 +13,39 @@ export const Footer: React.FC = () => {
           <p>
             Printed in {site.location} by {site.owner}.
           </p>
-          <p>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
         </div>
         <div>
-          <p className="footer-label">On this site</p>
+          <p className="footer-label">Kits</p>
           <ul className="footer-links">
             <li>
-              <Link to="/conversion-kits">10-gallon kit — {site.kit.priceLabel}</Link>
+              <Link to="/10-gallon">
+                {kits[0].name} — {kits[0].priceLabel}
+              </Link>
             </li>
             <li>
-              <Link to="/shop">What is for sale</Link>
+              <Link to="/20-gallon">
+                {kits[1].name} — {kits[1].priceLabel}
+              </Link>
             </li>
             <li>
-              <Link to="/guides">Care guides</Link>
+              <Link to="/contact">Order</Link>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <p className="footer-label">Also</p>
+          <ul className="footer-links">
+            <li>
+              <Link to="/guides">Care notes</Link>
             </li>
             <li>
               <Link to="/gallery">Photos</Link>
             </li>
             <li>
-              <Link to="/contact">Contact</Link>
+              <Link to="/about">About</Link>
             </li>
           </ul>
-        </div>
-        <div>
-          <p className="footer-label">Ordering</p>
-          <p>
-            One product has a price and a checkout link. Shipping cost is calculated on the Stripe
-            page. A written shipping, returns, or live-arrival policy is not published.
-          </p>
+          <p>The tank is not included. A shipping price is not listed on this site.</p>
         </div>
       </div>
       <div className="wrap footer-meta">

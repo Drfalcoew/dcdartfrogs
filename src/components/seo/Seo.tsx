@@ -27,11 +27,12 @@ export const Seo: React.FC<SeoProps> = ({ title, description, path = '/' }) => {
     upsertMeta('property', 'og:url', url);
     upsertMeta('property', 'og:type', 'website');
     upsertMeta('property', 'og:site_name', site.name);
-    upsertMeta('property', 'og:image', `${site.url}${site.kit.image}`);
+    const image = `${site.url}/images/products/10g-vertical-kit-front.webp`;
+    upsertMeta('property', 'og:image', image);
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
-    upsertMeta('name', 'twitter:image', `${site.url}${site.kit.image}`);
+    upsertMeta('name', 'twitter:image', image);
 
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
