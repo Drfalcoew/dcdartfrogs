@@ -120,18 +120,7 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
             </div>
           </div>
         </Section>
-      ) : (
-        <Section>
-          <div className="prose">
-            <h2>What this size is</h2>
-            <p>
-              Same printed front as the <Link to="/10-gallon">10-gallon kit</Link>, made larger for
-              a standard 20-gallon. The photos are two of those tanks side by side, planted and
-              running. The glass, plants, light, and misting line are not included.
-            </p>
-          </div>
-        </Section>
-      )}
+      ) : null}
     </>
   );
 };
