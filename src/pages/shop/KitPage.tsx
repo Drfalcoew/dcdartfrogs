@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { ProductJsonLd } from '../../components/seo/ProductJsonLd';
 import { Section } from '../../components/ui/Section';
 import { Kit, kitIncludes, site } from '../../data/site';
 import { kitPhotos, twentyGallonPhotos } from '../../data/photos';
+import { trackViewItem } from '../../lib/analytics';
 
 type KitPageProps = {
   kit: Kit;
@@ -16,6 +17,10 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
   const [selected, setSelected] = useState(0);
   const photo = photos[selected];
   const hasCheckout = kit.stripeUrl.length > 0;
+
+  useEffect(() => {
+    trackViewItem(kit, 'Kit page');
+  }, [kit]);
 
   const order = () => {
     if (hasCheckout) {

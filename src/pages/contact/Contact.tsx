@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { getKit, KitId, kits, site } from '../../data/site';
+import { trackLead } from '../../lib/analytics';
 
 const topics = [
   { id: '10', label: 'Order the 10-gallon kit — $29' },
@@ -29,6 +30,7 @@ export const Contact: React.FC = () => {
       topicId === '10' || topicId === '20'
         ? `\nKit: ${getKit(topicId as KitId).name} (${getKit(topicId as KitId).priceLabel})`
         : '';
+    trackLead(topicId);
     const subject = encodeURIComponent(`DC Dart Frogs — ${topic}`);
     const body = encodeURIComponent(`Name: ${name}\nReply to: ${replyTo}${kitNote}\n\n${message}`);
     window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;

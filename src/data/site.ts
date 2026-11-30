@@ -13,6 +13,8 @@ export type Kit = {
 export const site = {
   name: 'DC Dart Frogs',
   url: 'https://dcdartfrogs.com',
+  /** GA4 measurement ID already used on the live site. Leave empty to turn tracking off. */
+  gaMeasurementId: 'G-GSKVMN9VP2',
   email: 'drfalcoew@gmail.com',
   owner: 'Drew',
   location: 'California',

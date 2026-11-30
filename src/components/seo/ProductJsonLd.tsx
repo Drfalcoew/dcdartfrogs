@@ -18,6 +18,7 @@ export const ProductJsonLd: React.FC<ProductJsonLdProps> = ({ kit }) => {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: kit.name,
+      sku: kit.slug,
       description: kit.summary,
       ...(images ? { image: images } : {}),
       brand: {

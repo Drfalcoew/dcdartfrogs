@@ -9,6 +9,7 @@ import { KitPage } from '../pages/shop/KitPage';
 import { Gallery } from '../pages/media/Gallery';
 import { About } from '../pages/about/About';
 import { Contact } from '../pages/contact/Contact';
+import { ThankYou } from '../pages/ThankYou';
 import { NotFound } from '../pages/NotFound';
 import { useScrollToTop } from '../hooks/useScrollToTop';
 import Analytics from '../components/Analytics';
@@ -31,6 +32,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/thank-you" element={<ThankYou />} />
         <Route path="/conversion-kits" element={<Navigate to="/10-gallon" replace />} />
         <Route path="/shop/conversion-kits" element={<Navigate to="/10-gallon" replace />} />
         <Route path="/fruit-fly-tools" element={<Navigate to="/" replace />} />
