@@ -5,6 +5,7 @@ import { Section } from '../../components/ui/Section';
 import { KitChoices } from '../../components/shop/KitChoices';
 import { kits, site } from '../../data/site';
 import { twentyGallonPhotos } from '../../data/photos';
+import { trackSelectItem } from '../../lib/analytics';
 
 const hero = twentyGallonPhotos[0];
 
@@ -32,7 +33,11 @@ export const Home: React.FC = () => {
               <a className="btn btn-primary" href={kits[0].stripeUrl}>
                 Buy the 10-gallon — {kits[0].priceLabel}
               </a>
-              <Link className="btn btn-secondary" to="/20-gallon">
+              <Link
+                className="btn btn-secondary"
+                to="/20-gallon"
+                onClick={() => trackSelectItem(kits[1], 'Home')}
+              >
                 See the 20-gallon — {kits[1].priceLabel}
               </Link>
             </div>
