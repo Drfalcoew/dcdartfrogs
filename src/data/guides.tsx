@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { GuideArticleProps } from '../pages/guides/GuideArticle';
+import { kitPath } from './paths';
 
 export type GuideRecord = GuideArticleProps & {
   slug: string;
@@ -14,7 +15,7 @@ const conversionProduct = {
     '10-gallon prototype kit, $29. Fits a Petco Imagitarium 10-gallon only. The tank is not included.',
   image: '/images/products/10g-vertical-kit-front.webp',
   imageAlt: 'Ten-gallon vertical aquarium conversion kit on a patio table',
-  route: '/10-gallon',
+  route: kitPath('10-gallon'),
   buttonText: '10-gallon kit — $29',
 };
 
@@ -1031,6 +1032,391 @@ export const guideArticles: GuideRecord[] = [
             </p>
           </>
         ),
+      },
+    ],
+  },
+
+  {
+    slug: 'beginner-dart-frogs',
+    category: 'START HERE',
+    title: 'A beginner path into dart frogs',
+    description:
+      'What to finish before the first dart frogs arrive: enclosure, flies, and a seller who will answer questions. This site does not sell frogs.',
+    readingTime: '8 min read',
+    updated: 'December 2026',
+    heroImage: '/images/gallery_3.webp',
+    heroImageAlt: 'Three glass vivariums side by side, the center one densely planted',
+    sections: [
+      {
+        id: 'finish-the-tank-first',
+        title: 'Finish the tank first',
+        content: (
+          <>
+            <p>
+              Dart frogs are a poor impulse purchase. The vivarium should already hold humidity,
+              drain extra water, grow a few plants, and stay closed without gaps. Buying frogs to
+              “motivate” an unfinished tank usually means animals sitting in a temporary box while
+              silicone cures.
+            </p>
+            <p>
+              If you are converting a Petco Imagitarium aquarium, the printed front is only one
+              part. The glass, drainage layer, substrate, leaf litter, lights, and a way to mist
+              still have to exist. Other tank brands will not take these kits.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: 'flies-before-frogs',
+        title: 'Fruit flies before frogs',
+        content: (
+          <>
+            <p>
+              Most dart frogs eat small live insects, and fruit flies are the usual staple. A
+              keeper who cannot keep a culture going will struggle no matter how good the plants
+              look. Start cultures early enough that a failed batch is annoying, not an emergency.
+            </p>
+            <ul>
+              <li>Keep more than one culture in case one crashes.</li>
+              <li>Use a media and container you can repeat.</li>
+              <li>Dust flies on a schedule you can actually follow.</li>
+              <li>Do not release extra flies through the house as a feeding plan.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        id: 'pick-a-species-later',
+        title: 'Pick the species after the setup is real',
+        content: (
+          <>
+            <p>
+              The frogs named on this site are azure, bumblebee, and mint terribilis. They are not
+              interchangeable. Azure frogs want floor space. Leucomelas climb and call. Mint
+              terribilis get large. Read the species notes before you fall for a color.
+            </p>
+            <p>
+              DC Dart Frogs does not sell frogs. When you do buy, buy captive-bred animals and ask
+              what they are eating now.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: 'first-month',
+        title: 'The first month is observation',
+        content: (
+          <>
+            <p>
+              After the frogs arrive, change as little as possible. Confirm they are eating,
+              hiding, and using more than one part of the tank. Resist the urge to rebuild the
+              vivarium because a plant shifted.
+            </p>
+            <div className="guide-callout">
+              <strong>This site sells kits, not a complete frog business.</strong>
+              <p>
+                Use the care notes here as community reading. Husbandry details still depend on
+                the species, the room, and the animals in front of you.
+              </p>
+            </div>
+          </>
+        ),
+      },
+    ],
+    faqs: [
+      {
+        question: 'Should I buy dart frogs before the vivarium is finished?',
+        answer:
+          'No. Finish the enclosure, cure silicone, and keep fruit flies going first. Temporary housing is a last resort, not a plan.',
+      },
+      {
+        question: 'Does DC Dart Frogs sell beginner dart frogs?',
+        answer:
+          'No. The current products are 10-gallon and 20-gallon conversion kits for Petco Imagitarium aquariums.',
+      },
+    ],
+  },
+
+  {
+    slug: 'buying-dart-frogs',
+    category: 'START HERE',
+    title: 'Buying dart frogs from a careful seller',
+    description:
+      'Questions to ask before you buy dart frogs: captive-bred origin, current food, and quarantine. DC Dart Frogs does not sell frogs.',
+    readingTime: '7 min read',
+    updated: 'December 2026',
+    sections: [
+      {
+        id: 'this-site-does-not-sell-frogs',
+        title: 'This site does not sell frogs',
+        content: (
+          <>
+            <p>
+              DC Dart Frogs currently sells conversion kits for Petco Imagitarium aquariums. The
+              frog photos on this site are not listings. If you want animals, you will buy them
+              from a breeder or another seller, not from the kit checkout.
+            </p>
+            <p>
+              That is useful to say plainly. A conversion front does not come with frogs, flies,
+              or a guarantee that a given species will thrive in that tank.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: 'captive-bred',
+        title: 'Ask for captive-bred animals',
+        content: (
+          <>
+            <p>
+              Captive-bred dart frogs are the responsible default. They are usually started on
+              fruit flies, they are less likely to arrive with wild parasites, and buying them
+              does not pull animals out of the forest.
+            </p>
+            <ul>
+              <li>Ask whether the frogs were bred by the seller or sourced from another breeder.</li>
+              <li>Ask how old they are and what they eat this week.</li>
+              <li>Ask whether the group was raised together.</li>
+              <li>Walk away from vague “wild” or “farm-raised” wording you cannot pin down.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        id: 'shipping-and-pickup',
+        title: 'Shipping, pickup, and the first hours',
+        content: (
+          <>
+            <p>
+              Live-animal shipping is weather-sensitive. A careful seller will talk about heat,
+              cold, and delays instead of promising that every box is routine. Local pickup still
+              needs a secure container and a tank that is already running.
+            </p>
+            <p>
+              Quarantine new frogs away from an established collection. Watch feeding and waste
+              before those animals share tools, plants, or a room with everyone else.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: 'red-flags',
+        title: 'Red flags',
+        content: (
+          <>
+            <ul>
+              <li>No answer about captive-bred status.</li>
+              <li>Frogs offered with no mention of current food.</li>
+              <li>Pressure to buy before your enclosure is ready.</li>
+              <li>Mixed species or mixed morphs packed as one “starter group.”</li>
+              <li>Prices that only make sense if corners were cut on care.</li>
+            </ul>
+            <div className="guide-warning">
+              <strong>This is not a frog catalog.</strong>
+              <p>
+                If DC Dart Frogs later sells frogs, this page needs the real process: what is
+                offered, how animals are packed, and what is guaranteed. Until then, buy animals
+                from a seller who will answer those questions.
+              </p>
+            </div>
+          </>
+        ),
+      },
+    ],
+    faqs: [
+      {
+        question: 'Can I buy dart frogs from DC Dart Frogs?',
+        answer:
+          'Not from this website. The live shop is conversion kits. Frog sales are not listed.',
+      },
+      {
+        question: 'What should I ask a dart frog seller first?',
+        answer:
+          'Ask whether the frogs are captive-bred, what they are eating, how old they are, and how they will be shipped or picked up.',
+      },
+    ],
+  },
+
+  {
+    slug: 'fruit-fly-cultures',
+    category: 'FEEDING',
+    title: 'Keeping fruit fly cultures for dart frogs',
+    description:
+      'How fruit fly cultures fit dart frog feeding: backup batches, media, and what to do when a culture crashes. This site does not sell fly cultures.',
+    readingTime: '7 min read',
+    updated: 'December 2026',
+    sections: [
+      {
+        id: 'why-cultures-matter',
+        title: 'Why cultures matter',
+        content: (
+          <>
+            <p>
+              Dart frogs eat often, and the usual captive staple is fruit flies. Buying a cup of
+              flies every few days works until a store is closed or a shipment is late. A home
+              culture is how most keepers stay ahead of that.
+            </p>
+            <p>
+              DC Dart Frogs does not currently sell fruit fly cultures or fly tools. Older URLs
+              for those products now point back to the guides or the home page.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: 'melanogaster-and-hydei',
+        title: 'Melanogaster and hydei',
+        content: (
+          <>
+            <p>
+              Drosophila melanogaster is the smaller fly used for froglets and smaller species.
+              Drosophila hydei is larger and slower to produce. Many keepers culture both once
+              frogs can take the bigger insect.
+            </p>
+            <p>
+              Flightless or wingless lines are easier to feed in a vivarium. Match the fly size
+              to the frog in front of you, not to a generic chart.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: 'keep-backups',
+        title: 'Keep backup cultures',
+        content: (
+          <>
+            <p>
+              One culture is a single point of failure. Mites, heat, dried media, or a missed
+              transfer can wipe it out. Stagger start dates so a young culture is coming on while
+              an older one is producing.
+            </p>
+            <ul>
+              <li>Label the start date on every cup.</li>
+              <li>Keep cultures out of direct sun and away from the hottest shelf in the room.</li>
+              <li>Retire a culture when production drops instead of hoping it recovers.</li>
+              <li>Do not mix a mite-infested cup into a clean one.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        id: 'feeding-out',
+        title: 'Feeding flies out',
+        content: (
+          <>
+            <p>
+              Collect the portion you will dust and feed, then close the culture. Dumping an
+              entire cup into a vivarium leaves uneaten flies, media smell, and a mess in the
+              leaf litter.
+            </p>
+            <p>
+              Dust lightly, feed promptly, and watch whether the frogs actually hunt. A tank full
+              of leftover flies is not proof the animals ate.
+            </p>
+          </>
+        ),
+      },
+    ],
+    faqs: [
+      {
+        question: 'Does DC Dart Frogs sell fruit fly cultures?',
+        answer:
+          'No. This site currently sells conversion kits only. Plan on keeping or buying cultures from a feeder supplier.',
+      },
+      {
+        question: 'How many fruit fly cultures should a beginner keep?',
+        answer:
+          'More than one. A backup culture is what keeps a crash from becoming a missed feeding.',
+      },
+    ],
+  },
+
+  {
+    slug: '20-gallon-aquarium-conversion',
+    category: 'VIVARIUM BUILD',
+    title: 'How the 20-gallon conversion kit fits',
+    description:
+      'How the DC Dart Frogs 20-gallon front goes on a Petco Imagitarium 20-gallon. Other brands will not fit. The tank is not included.',
+    readingTime: '6 min read',
+    updated: 'December 2026',
+    heroImage: '/images/products/20g-setup-closed.webp',
+    heroImageAlt: 'Planted 20-gallon conversion with both doors closed',
+    relatedProduct: {
+      eyebrow: 'The kit',
+      title: '20-gallon prototype kit',
+      description:
+        '20-gallon prototype kit, $44. Fits a Petco Imagitarium 20-gallon only. The tank is not included.',
+      image: '/images/products/20g-setup-open.webp',
+      imageAlt: 'Planted 20-gallon conversion with one glass door open',
+      route: kitPath('20-gallon'),
+      buttonText: '20-gallon kit — $44',
+    },
+    sections: [
+      {
+        id: 'what-is-different',
+        title: 'What is different from the 10-gallon',
+        content: (
+          <>
+            <p>
+              The 20-gallon kit is the same idea as the 10-gallon front, scaled to a Petco
+              Imagitarium 20-gallon stood on end. It is $44. Other brands will not fit. The tank
+              is not included.
+            </p>
+            <p>
+              The photos on the 20-gallon page show two planted 20-gallon tanks side by side, not
+              one tank with a double-wide door. Misting line, plants, and frogs in those photos
+              are not part of the kit.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: 'confirm-the-tank',
+        title: 'Confirm the tank before you order',
+        content: (
+          <>
+            <p>
+              A 20-gallon label is not enough. Petco Imagitarium is the fit this front was made
+              for. An Aqueon or store-brand 20-gallon can share a gallon rating and still miss
+              the opening.
+            </p>
+            <ul>
+              <li>Confirm the brand on the tank, not just the size printed on a receipt.</li>
+              <li>Stand the empty aquarium on end and check the opening you will close.</li>
+              <li>Ask before ordering if the rim or glass thickness looks unusual.</li>
+            </ul>
+          </>
+        ),
+      },
+      {
+        id: 'build-notes',
+        title: 'Build notes for the larger tank',
+        content: (
+          <>
+            <p>
+              Extra volume is useful, and it also means more water, more substrate, and more
+              glass to heat or cool. Run the converted tank empty. Watch drainage, door gaps,
+              and temperature after the lights have been on.
+            </p>
+            <p>
+              The 10-gallon conversion guide covers the shared install sequence: clean glass, dry
+              fit, silicone, cure, then build the interior. Follow the instructions that ship
+              with the kit.
+            </p>
+          </>
+        ),
+      },
+    ],
+    faqs: [
+      {
+        question: 'Will the 20-gallon kit fit any 20-gallon aquarium?',
+        answer:
+          'No. It is made for a Petco Imagitarium 20-gallon. Other brands will not fit.',
+      },
+      {
+        question: 'Is the planted tank in the photos included?',
+        answer:
+          'No. The kit is the printed front. Glass, plants, misting, and livestock are separate.',
       },
     ],
   },

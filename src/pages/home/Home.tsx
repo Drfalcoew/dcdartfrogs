@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
+import { JsonLd } from '../../components/seo/JsonLd';
 import { Section } from '../../components/ui/Section';
 import { KitChoices } from '../../components/shop/KitChoices';
 import { kits, site } from '../../data/site';
+import { kitPath } from '../../data/paths';
 import { twentyGallonPhotos } from '../../data/photos';
 import { trackSelectItem } from '../../lib/analytics';
 
@@ -16,6 +18,33 @@ export const Home: React.FC = () => {
         title="DC Dart Frogs — 10-gallon and 20-gallon conversion kits"
         description={site.description}
         path="/"
+      />
+      <JsonLd
+        id="home-org-jsonld"
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'OnlineStore',
+              name: site.name,
+              url: site.url,
+              image: `${site.url}/images/products/10g-vertical-kit-front.webp`,
+              description: site.description,
+              founder: { '@type': 'Person', name: site.owner },
+              areaServed: 'US',
+              address: {
+                '@type': 'PostalAddress',
+                addressRegion: 'CA',
+                addressCountry: 'US',
+              },
+            },
+            {
+              '@type': 'WebSite',
+              name: site.name,
+              url: site.url,
+            },
+          ],
+        }}
       />
 
       <Section className="hero">
@@ -35,7 +64,7 @@ export const Home: React.FC = () => {
               </a>
               <Link
                 className="btn btn-secondary"
-                to="/20-gallon"
+                to={kitPath(kits[1].slug)}
                 onClick={() => trackSelectItem(kits[1], 'Home')}
               >
                 See the 20-gallon — {kits[1].priceLabel}
@@ -68,6 +97,31 @@ export const Home: React.FC = () => {
           <h2>Imagitarium only. 10 or 20 gallon.</h2>
         </div>
         <KitChoices />
+      </Section>
+
+      <Section>
+        <div className="section-head">
+          <p className="kicker">Notes</p>
+          <h2>Care notes for the frog room.</h2>
+          <p>
+            This site does not sell frogs. The guides and species pages are here for keepers who
+            want a tank that actually works.
+          </p>
+        </div>
+        <ul className="link-list">
+          <li>
+            <Link to="/guides/beginner-dart-frogs">Beginner path into dart frogs</Link>
+          </li>
+          <li>
+            <Link to="/guides/dart-frog-vivarium-setup">Vivarium setup</Link>
+          </li>
+          <li>
+            <Link to="/species">Species notes</Link>
+          </li>
+          <li>
+            <Link to="/community">Community forum coming later</Link>
+          </li>
+        </ul>
       </Section>
 
       <Section className="band band-dark">

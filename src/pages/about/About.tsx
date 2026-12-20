@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { kits, site } from '../../data/site';
+import { kitPath } from '../../data/paths';
 import { kitPhotos, roomPhotos } from '../../data/photos';
 
 export const About: React.FC = () => {
@@ -23,8 +24,8 @@ export const About: React.FC = () => {
             <h1>Two prototype kits, printed here.</h1>
             <p className="lede">
               {site.owner} designs the fronts and prints them in {site.location}. They fit Petco
-              Imagitarium aquariums only. For sale: <Link to="/10-gallon">{kits[0].name}</Link> (
-              {kits[0].priceLabel}) and <Link to="/20-gallon">{kits[1].name}</Link> (
+              Imagitarium aquariums only. For sale: <Link to={kitPath(kits[0].slug)}>{kits[0].name}</Link> (
+              {kits[0].priceLabel}) and <Link to={kitPath(kits[1].slug)}>{kits[1].name}</Link> (
               {kits[1].priceLabel}). The glass tank is not included. This site does not sell frogs.
             </p>
           </div>

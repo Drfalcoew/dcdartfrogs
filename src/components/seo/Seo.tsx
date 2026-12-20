@@ -5,6 +5,9 @@ type SeoProps = {
   title: string;
   description: string;
   path?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  robots?: string;
 };
 
 function upsertMeta(attribute: 'name' | 'property', key: string, content: string) {
@@ -17,22 +20,39 @@ function upsertMeta(attribute: 'name' | 'property', key: string, content: string
   el.setAttribute('content', content);
 }
 
-export const Seo: React.FC<SeoProps> = ({ title, description, path = '/' }) => {
+export const canonicalUrl = (path = '/'): string => {
+  if (!path || path === '/') {
+    return `${site.url}/`;
+  }
+  return `${site.url}${path.startsWith('/') ? path : `/${path}`}`;
+};
+
+export const Seo: React.FC<SeoProps> = ({
+  title,
+  description,
+  path = '/',
+  image = '/images/products/10g-vertical-kit-front.webp',
+  type = 'website',
+  robots = 'index,follow',
+}) => {
   useEffect(() => {
     document.title = title;
-    const url = new URL(path, site.url).href;
+    const url = canonicalUrl(path);
+    const imageUrl = image.startsWith('http') ? image : `${site.url}${image}`;
+
     upsertMeta('name', 'description', description);
+    upsertMeta('name', 'robots', robots);
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:url', url);
-    upsertMeta('property', 'og:type', 'website');
+    upsertMeta('property', 'og:type', type);
     upsertMeta('property', 'og:site_name', site.name);
-    const image = `${site.url}/images/products/10g-vertical-kit-front.webp`;
-    upsertMeta('property', 'og:image', image);
+    upsertMeta('property', 'og:image', imageUrl);
+    upsertMeta('property', 'og:locale', 'en_US');
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
-    upsertMeta('name', 'twitter:image', image);
+    upsertMeta('name', 'twitter:image', imageUrl);
 
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -41,7 +61,7 @@ export const Seo: React.FC<SeoProps> = ({ title, description, path = '/' }) => {
       document.head.appendChild(canonical);
     }
     canonical.setAttribute('href', url);
-  }, [title, description, path]);
+  }, [title, description, path, image, type, robots]);
 
   return null;
 };

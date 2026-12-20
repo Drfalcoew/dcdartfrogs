@@ -565,11 +565,40 @@ figcaption,
   font-weight: 650;
 }
 
-.photo-grid {
+.photo-grid,
+.species-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   margin-bottom: 1rem;
+}
+
+.species-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.species-card {
+  background: white;
+  border: 1px solid #e6e9e7;
+  border-radius: 22px;
+  padding: 1rem;
+}
+
+.species-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 0.9rem;
+}
+
+.species-card h2 {
+  font-size: 1.35rem;
+}
+
+.species-card h2 a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .photo-grid-2 {
@@ -936,6 +965,7 @@ figcaption,
   .facts,
   .photo-grid,
   .photo-grid-2,
+  .species-grid,
   .kit-choices,
   .funnel {
     grid-template-columns: 1fr;

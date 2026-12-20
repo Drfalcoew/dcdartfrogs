@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Seo } from '../components/seo/Seo';
 import { Section } from '../components/ui/Section';
+import { kitPath } from '../data/paths';
 
 export const NotFound: React.FC = () => {
   return (
@@ -10,6 +11,7 @@ export const NotFound: React.FC = () => {
         title="Page not found — DC Dart Frogs"
         description="That page is not on the DC Dart Frogs site."
         path="/404"
+        robots="noindex,follow"
       />
       <Section className="page-intro">
         <p className="kicker">404</p>
@@ -20,13 +22,16 @@ export const NotFound: React.FC = () => {
             <Link to="/">Home</Link>
           </li>
           <li>
-            <Link to="/10-gallon">10-gallon kit — $29</Link>
+            <Link to={kitPath('10-gallon')}>10-gallon kit — $29</Link>
           </li>
           <li>
-            <Link to="/20-gallon">20-gallon kit — $44</Link>
+            <Link to={kitPath('20-gallon')}>20-gallon kit — $44</Link>
           </li>
           <li>
             <Link to="/guides">Guides</Link>
+          </li>
+          <li>
+            <Link to="/species">Species notes</Link>
           </li>
           <li>
             <Link to="/contact">Contact</Link>
