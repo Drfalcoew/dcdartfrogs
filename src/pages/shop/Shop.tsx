@@ -104,7 +104,7 @@ export const Shop: React.FC = () => {
             <Link to="/species">Species notes</Link>
           </li>
           <li>
-            <Link to="/marketplace">Member marketplace</Link>
+            <Link to="/?c=for-sale">Member listings</Link>
           </li>
         </ul>
       </Section>

@@ -13,11 +13,14 @@ import {
   setVerifiedBreeder,
   startConversation,
   unblockUser,
+  fetchFotwWinner,
+  fetchFrogRoom,
 } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
 import { formatPrice, formatWhen } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
-import { Feedback, Listing, Profile } from '../../lib/community/types';
+import { Feedback, FrogRoomFrog, FrogRoomVivarium, Listing, Profile } from '../../lib/community/types';
+import { FrogRoom } from '../../components/community/FrogRoom';
 import { useAuth } from '../../context/AuthContext';
 
 export const ProfilePage: React.FC = () => {
@@ -29,6 +32,16 @@ export const ProfilePage: React.FC = () => {
   const [feedback, setFeedback] = useState<Feedback[]>([]);
   const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState('');
+  const [frogs, setFrogs] = useState<FrogRoomFrog[]>([]);
+  const [vivariums, setVivariums] = useState<FrogRoomVivarium[]>([]);
+  const [crowned, setCrowned] = useState(false);
+
+  const loadRoom = (ownerId: string) =>
+    Promise.all([fetchFrogRoom(ownerId), fetchFotwWinner().catch(() => null)]).then(([room, winner]) => {
+      setFrogs(room.frogs);
+      setVivariums(room.vivariums);
+      setCrowned(Boolean(winner && winner.owner_id === ownerId && winner.vote_count > 0));
+    });
 
   useEffect(() => {
     if (!isCommunityConfigured || !username) {
@@ -46,6 +59,7 @@ export const ProfilePage: React.FC = () => {
         ]);
         setListings(sellerListings);
         setFeedback(notes);
+        await loadRoom(next.id).catch(() => undefined);
         if (user) {
           const ids = await fetchBlockedIds(user.id);
           setBlocked(ids.has(next.id));
@@ -99,6 +113,7 @@ export const ProfilePage: React.FC = () => {
           {profile.region ? ` · ${profile.region}` : ''} · Joined {formatWhen(profile.joined_at)}
         </p>
         {profile.verified_breeder ? <p className="badge">Verified breeder</p> : null}
+        {crowned ? <p className="crown-badge">Frog of the Week</p> : null}
         {profile.avatar_url ? <img className="profile-avatar" src={profile.avatar_url} alt="" /> : null}
         {profile.bio ? <p>{profile.bio}</p> : null}
         {error ? <p className="form-error">{error}</p> : null}
@@ -145,6 +160,16 @@ export const ProfilePage: React.FC = () => {
           ) : null}
         </div>
         {user && user.id !== profile.id ? <ReportForm targetType="user" targetId={profile.id} /> : null}
+      </Section>
+      <Section>
+        <FrogRoom
+          ownerId={profile.id}
+          isOwner={user?.id === profile.id}
+          frogs={frogs}
+          vivariums={vivariums}
+          crowned={crowned}
+          onChange={() => void loadRoom(profile.id)}
+        />
       </Section>
       <Section>
         <h2>Listings</h2>

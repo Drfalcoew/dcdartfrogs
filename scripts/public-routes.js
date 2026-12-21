@@ -27,9 +27,6 @@ const forumCategorySlugs = [
 
 const publicRoutes = [
   '/',
-  '/forum',
-  ...forumCategorySlugs.map((slug) => `/forum/c/${slug}`),
-  '/marketplace',
   '/shop',
   '/shop/10-gallon',
   '/shop/20-gallon',
@@ -48,6 +45,9 @@ const publicRoutes = [
 
 const prerenderRoutes = [
   ...publicRoutes,
+  '/forum',
+  ...forumCategorySlugs.map((slug) => `/forum/c/${slug}`),
+  '/marketplace',
   '/10-gallon',
   '/20-gallon',
   '/community',

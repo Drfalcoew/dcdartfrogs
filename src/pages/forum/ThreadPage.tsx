@@ -85,7 +85,7 @@ export const ThreadPage: React.FC = () => {
         <Seo title="Thread not found — DC Dart Frogs" description="That thread is not available." path={`/forum/t/${threadId}`} robots="noindex,follow" />
         <h1>That thread is not here.</h1>
         {error ? <p className="form-error">{error}</p> : null}
-        <Link to="/forum">Back to the forum</Link>
+        <Link to="/">Back to the wall</Link>
       </Section>
     );
   }
@@ -114,9 +114,9 @@ export const ThreadPage: React.FC = () => {
       />
       <Section className="page-intro">
         <p className="crumbs">
-          <Link to="/forum">Forum</Link>
+          <Link to="/">Home</Link>
           <span>/</span>
-          {thread.category ? <Link to={`/forum/c/${thread.category.slug}`}>{thread.category.name}</Link> : null}
+          {thread.category ? <Link to={`/?c=${thread.category.slug}`}>{thread.category.name}</Link> : null}
         </p>
         <h1>{thread.title}</h1>
         <MemberChip profile={thread.author} />
@@ -166,7 +166,7 @@ export const ThreadPage: React.FC = () => {
               className="btn btn-secondary"
               onClick={() =>
                 void moderateThread(thread.id, { deleted_at: new Date().toISOString() }).then(() => {
-                  window.location.assign('/forum');
+                  window.location.assign('/');
                 })
               }
             >

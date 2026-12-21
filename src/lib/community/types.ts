@@ -71,7 +71,19 @@ export type Listing = {
   status: 'active' | 'pending' | 'sold';
   deleted_at: string | null;
   created_at: string;
+  like_count?: number;
+  comment_count?: number;
   seller?: Profile | null;
+};
+
+export type ListingComment = {
+  id: string;
+  listing_id: string;
+  author_id: string;
+  body: string;
+  deleted_at: string | null;
+  created_at: string;
+  author?: Profile | null;
 };
 
 export type Conversation = {
@@ -94,7 +106,18 @@ export type Message = {
 export type Report = {
   id: string;
   reporter_id: string;
-  target_type: 'thread' | 'post' | 'listing' | 'user' | 'message' | 'wall_post' | 'wall_comment';
+  target_type:
+    | 'thread'
+    | 'post'
+    | 'listing'
+    | 'user'
+    | 'message'
+    | 'wall_post'
+    | 'wall_comment'
+    | 'frog'
+    | 'vivarium'
+    | 'fotw_entry'
+    | 'listing_comment';
   target_id: string;
   reason: string;
   details: string | null;
@@ -128,6 +151,54 @@ export type FeedItem =
   | { kind: 'wall'; id: string; created_at: string; post: WallPost }
   | { kind: 'thread'; id: string; created_at: string; thread: Thread }
   | { kind: 'listing'; id: string; created_at: string; listing: Listing };
+
+export type FrogRoomFrog = {
+  id: string;
+  owner_id: string;
+  nickname: string;
+  species: string;
+  morph: string | null;
+  photo_url: string | null;
+  acquired_on: string | null;
+  breeder: string | null;
+  notes: string | null;
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export type FrogRoomVivarium = {
+  id: string;
+  owner_id: string;
+  name: string;
+  size_label: string | null;
+  photo_url: string | null;
+  notes: string | null;
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export type FotwEntry = {
+  id: string;
+  frog_id: string;
+  owner_id: string;
+  week_start: string;
+  photo_url: string;
+  caption: string | null;
+  created_at: string;
+  nickname: string;
+  species: string;
+  morph: string | null;
+  vote_count: number;
+};
+
+export type FotwWinner = {
+  entry_id: string;
+  frog_id: string;
+  owner_id: string;
+  photo_url: string;
+  caption: string | null;
+  vote_count: number;
+};
 
 export type Feedback = {
   id: string;

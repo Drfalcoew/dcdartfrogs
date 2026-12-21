@@ -1,6 +1,6 @@
 # DC Dart Frogs
 
-Dart frog community hub at [dcdartfrogs.com](https://dcdartfrogs.com): a home wall, forum, buy-and-sell marketplace, free member messages, care notes, and the conversion-kit shop.
+Dart frog community hub at [dcdartfrogs.com](https://dcdartfrogs.com): the home wall is the feed for posts, discussions, and for-sale listings. Guides, species notes, and the kit shop stay on their own pages.
 
 The kit shop lives at `/shop`. Old kit URLs `/10-gallon` and `/20-gallon` redirect there. The shop still does not sell frogs. Member marketplace sales are between the buyer and the seller.
 
@@ -30,7 +30,11 @@ The static site is the `build/` folder. The build writes a rendered `index.html`
 Use the **free** Supabase plan only. No Edge Functions, no paid add-ons.
 
 1. Create a free project at [https://supabase.com](https://supabase.com).
-2. Open **SQL Editor**, paste the contents of `supabase/migrations/20261221000000_community_hub.sql`, and run it. Then run `supabase/migrations/20261221120000_community_wall.sql` the same way. Or, with the CLI linked to the project: `supabase db push`. The wall migration adds wall posts, comments, likes, and the `onboarded_at` profile flag. Apply it before members use the home wall.
+2. Open **SQL Editor** and run these migrations in order, or use `supabase db push`:
+   - `supabase/migrations/20261221000000_community_hub.sql`
+   - `supabase/migrations/20261221120000_community_wall.sql`
+   - `supabase/migrations/20261221140000_frog_room.sql`
+   The frog room migration adds My Frog Room, Frog of the Week entries and votes, and computes the weekly winner on read. Apply it before merging the matching site deploy.
 3. In **Authentication → Providers**, keep Email enabled. Turn on **Google** after you create a Google OAuth client. Authorized redirect URI in Google is the Supabase callback shown on that provider page (`https://<project-ref>.supabase.co/auth/v1/callback`).
 4. In **Authentication → URL configuration**:
    - Site URL: `https://dcdartfrogs.com`

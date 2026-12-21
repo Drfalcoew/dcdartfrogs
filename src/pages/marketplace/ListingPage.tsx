@@ -59,7 +59,7 @@ export const ListingPage: React.FC = () => {
       <Section className="page-intro">
         <Seo title="Listing not found — DC Dart Frogs" description="That listing is not available." path={`/marketplace/${listingId}`} robots="noindex,follow" />
         <h1>That listing is not here.</h1>
-        <Link to="/marketplace">Back to the marketplace</Link>
+        <Link to="/?c=for-sale">Back to for sale</Link>
       </Section>
     );
   }
@@ -178,7 +178,7 @@ export const ListingPage: React.FC = () => {
               className="btn btn-secondary"
               onClick={() =>
                 void updateListing(listing.id, { deleted_at: new Date().toISOString() }).then(() =>
-                  navigate('/marketplace'),
+                  navigate('/?c=for-sale'),
                 )
               }
             >

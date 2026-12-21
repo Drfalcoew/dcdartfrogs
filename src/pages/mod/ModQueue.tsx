@@ -19,6 +19,9 @@ const targetHref = (report: Report): string => {
       return `/marketplace/${report.target_id}`;
     case 'wall_post':
     case 'wall_comment':
+    case 'frog':
+    case 'vivarium':
+    case 'fotw_entry':
       return '/';
     case 'user':
       return `/mod`;

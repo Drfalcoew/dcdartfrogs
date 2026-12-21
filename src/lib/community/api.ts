@@ -6,6 +6,7 @@ import {
   Feedback,
   ForumCategory,
   Listing,
+  ListingComment,
   Message,
   Post,
   Profile,
@@ -13,6 +14,10 @@ import {
   Thread,
   WallComment,
   WallPost,
+  FrogRoomFrog,
+  FrogRoomVivarium,
+  FotwEntry,
+  FotwWinner,
 } from './types';
 
 const PROFILE_FIELDS =
@@ -106,6 +111,7 @@ export const fetchThreads = async (options: {
   query?: string;
   page?: number;
   limit?: number;
+  sort?: 'latest' | 'top' | 'unanswered';
 }): Promise<{ threads: Thread[]; count: number }> => {
   if (!supabase) {
     return { threads: [], count: 0 };
@@ -121,8 +127,16 @@ export const fetchThreads = async (options: {
     })
     .is('deleted_at', null)
     .order('pinned', { ascending: false })
-    .order('last_activity_at', { ascending: false })
     .range(from, to);
+
+  if (options.sort === 'top') {
+    request = request.order('like_count', { ascending: false }).order('last_activity_at', { ascending: false });
+  } else {
+    request = request.order('last_activity_at', { ascending: false });
+  }
+  if (options.sort === 'unanswered') {
+    request = request.eq('reply_count', 0);
+  }
 
   if (options.categoryId) {
     request = request.eq('category_id', options.categoryId);
@@ -162,6 +176,23 @@ export const fetchThread = async (id: string): Promise<Thread | null> => {
     author: asProfile(thread.author),
     category: (thread.category as ForumCategory | null) ?? null,
   };
+};
+
+export const fetchLatestPosts = async (threadId: string, limit = 2): Promise<Post[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('posts')
+    .select(`*, author:profiles!posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .eq('thread_id', threadId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) {
+    throw error;
+  }
+  return ((data as Post[]) ?? [])
+    .map((post) => ({ ...post, author: asProfile(post.author) }))
+    .reverse();
 };
 
 export const fetchPosts = async (threadId: string, page = 1): Promise<{ posts: Post[]; count: number }> => {
@@ -798,4 +829,257 @@ export const fetchLikedWallPostIds = async (userId: string, postIds: string[]): 
     throw error;
   }
   return new Set((data ?? []).map((row) => row.post_id as string));
+};
+
+export const fetchFrogRoom = async (
+  ownerId: string,
+): Promise<{ frogs: FrogRoomFrog[]; vivariums: FrogRoomVivarium[] }> => {
+  const client = requireSupabase();
+  const [frogs, vivariums] = await Promise.all([
+    client
+      .from('frog_room_frogs')
+      .select('*')
+      .eq('owner_id', ownerId)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false }),
+    client
+      .from('frog_room_vivariums')
+      .select('*')
+      .eq('owner_id', ownerId)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false }),
+  ]);
+  if (frogs.error) {
+    throw frogs.error;
+  }
+  if (vivariums.error) {
+    throw vivariums.error;
+  }
+  return {
+    frogs: (frogs.data as FrogRoomFrog[]) ?? [],
+    vivariums: (vivariums.data as FrogRoomVivarium[]) ?? [],
+  };
+};
+
+export const createFrog = async (
+  input: Omit<FrogRoomFrog, 'id' | 'deleted_at' | 'created_at'>,
+): Promise<FrogRoomFrog> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from('frog_room_frogs').insert(input).select('*').single();
+  if (error) {
+    throw error;
+  }
+  return data as FrogRoomFrog;
+};
+
+export const createVivarium = async (
+  input: Omit<FrogRoomVivarium, 'id' | 'deleted_at' | 'created_at'>,
+): Promise<FrogRoomVivarium> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from('frog_room_vivariums').insert(input).select('*').single();
+  if (error) {
+    throw error;
+  }
+  return data as FrogRoomVivarium;
+};
+
+export const softDeleteFrog = async (id: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('frog_room_frogs').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+  if (error) {
+    throw error;
+  }
+};
+
+export const softDeleteVivarium = async (id: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client
+    .from('frog_room_vivariums')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchFotwEntries = async (): Promise<FotwEntry[]> => {
+  if (!supabase) {
+    return [];
+  }
+  const { data, error } = await supabase
+    .from('fotw_current_entries')
+    .select('*')
+    .order('vote_count', { ascending: false })
+    .order('created_at', { ascending: true });
+  if (error) {
+    throw error;
+  }
+  return ((data as FotwEntry[]) ?? []).map((entry) => ({
+    ...entry,
+    vote_count: Number(entry.vote_count) || 0,
+  }));
+};
+
+export const fetchFotwWinner = async (): Promise<FotwWinner | null> => {
+  if (!supabase) {
+    return null;
+  }
+  const { data, error } = await supabase.from('fotw_last_winner').select('*').maybeSingle();
+  if (error) {
+    throw error;
+  }
+  if (!data) {
+    return null;
+  }
+  return { ...(data as FotwWinner), vote_count: Number((data as FotwWinner).vote_count) || 0 };
+};
+
+export const fetchMyFotwVote = async (userId: string, weekStart: string): Promise<string | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('fotw_votes')
+    .select('entry_id')
+    .eq('voter_id', userId)
+    .eq('week_start', weekStart)
+    .maybeSingle();
+  if (error) {
+    throw error;
+  }
+  return (data?.entry_id as string | undefined) ?? null;
+};
+
+export const enterFotw = async (input: {
+  frogId: string;
+  ownerId: string;
+  photoUrl: string;
+  caption?: string;
+}): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('fotw_entries').insert({
+    frog_id: input.frogId,
+    owner_id: input.ownerId,
+    photo_url: input.photoUrl,
+    caption: input.caption ?? null,
+    week_start: '1970-01-01',
+  });
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchListingComments = async (listingId: string, limit = 20): Promise<ListingComment[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('listing_comments')
+    .select(`*, author:profiles!listing_comments_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .eq('listing_id', listingId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) {
+    throw error;
+  }
+  return ((data as ListingComment[]) ?? [])
+    .map((comment) => ({ ...comment, author: asProfile(comment.author) }))
+    .reverse();
+};
+
+export const createListingComment = async (input: {
+  listingId: string;
+  authorId: string;
+  body: string;
+}): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('listing_comments').insert({
+    listing_id: input.listingId,
+    author_id: input.authorId,
+    body: input.body,
+  });
+  if (error) {
+    throw error;
+  }
+};
+
+export const deleteListingComment = async (id: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client
+    .from('listing_comments')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) {
+    throw error;
+  }
+};
+
+export const toggleListingLike = async (listingId: string, userId: string, liked: boolean): Promise<void> => {
+  const client = requireSupabase();
+  if (liked) {
+    const { error } = await client.from('listing_likes').delete().eq('listing_id', listingId).eq('user_id', userId);
+    if (error) {
+      throw error;
+    }
+    return;
+  }
+  const { error } = await client.from('listing_likes').insert({ listing_id: listingId, user_id: userId });
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchLikedListingIds = async (userId: string, listingIds: string[]): Promise<Set<string>> => {
+  if (!listingIds.length) {
+    return new Set();
+  }
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('listing_likes')
+    .select('listing_id')
+    .eq('user_id', userId)
+    .in('listing_id', listingIds);
+  if (error) {
+    throw error;
+  }
+  return new Set((data ?? []).map((row) => row.listing_id as string));
+};
+
+export const toggleListingSave = async (listingId: string, userId: string, saved: boolean): Promise<void> => {
+  const client = requireSupabase();
+  if (saved) {
+    const { error } = await client.from('listing_saves').delete().eq('listing_id', listingId).eq('user_id', userId);
+    if (error) {
+      throw error;
+    }
+    return;
+  }
+  const { error } = await client.from('listing_saves').insert({ listing_id: listingId, user_id: userId });
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchSavedListingIds = async (userId: string, listingIds: string[]): Promise<Set<string>> => {
+  if (!listingIds.length) {
+    return new Set();
+  }
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('listing_saves')
+    .select('listing_id')
+    .eq('user_id', userId)
+    .in('listing_id', listingIds);
+  if (error) {
+    throw error;
+  }
+  return new Set((data ?? []).map((row) => row.listing_id as string));
+};
+
+export const voteFotw = async (entryId: string, voterId: string, weekStart: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('fotw_votes').upsert(
+    { entry_id: entryId, voter_id: voterId, week_start: weekStart },
+    { onConflict: 'voter_id,week_start' },
+  );
+  if (error) {
+    throw error;
+  }
 };

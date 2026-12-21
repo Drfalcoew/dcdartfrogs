@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { Layout } from '../components/layout/Layout';
 import { Home } from '../pages/home/Home';
 import { Guides } from '../pages/guides/Guides';
@@ -15,11 +15,8 @@ import { SpeciesIndex } from '../pages/species/SpeciesIndex';
 import { SpeciesPage } from '../pages/species/SpeciesPage';
 import { Community } from '../pages/community/Community';
 import { Privacy } from '../pages/privacy/Privacy';
-import { ForumIndex } from '../pages/forum/ForumIndex';
-import { ForumCategory } from '../pages/forum/ForumCategory';
 import { NewThread } from '../pages/forum/NewThread';
 import { ThreadPage } from '../pages/forum/ThreadPage';
-import { Marketplace } from '../pages/marketplace/Marketplace';
 import { NewListing } from '../pages/marketplace/NewListing';
 import { ListingPage } from '../pages/marketplace/ListingPage';
 import { Login } from '../pages/auth/Login';
@@ -37,6 +34,11 @@ import Analytics from '../components/Analytics';
 import { getKit } from '../data/site';
 import { kitPath, shopListingPath } from '../data/paths';
 
+const ForumCategoryRedirect: React.FC = () => {
+  const { slug = '' } = useParams();
+  return <Navigate to={slug ? `/?c=${slug}` : '/'} replace />;
+};
+
 const AppRoutes: React.FC = () => {
   useScrollToTop();
 
@@ -45,11 +47,11 @@ const AppRoutes: React.FC = () => {
       <Analytics />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/forum" element={<ForumIndex />} />
+        <Route path="/forum" element={<Navigate to="/" replace />} />
         <Route path="/forum/new" element={<NewThread />} />
-        <Route path="/forum/c/:slug" element={<ForumCategory />} />
+        <Route path="/forum/c/:slug" element={<ForumCategoryRedirect />} />
         <Route path="/forum/t/:threadId" element={<ThreadPage />} />
-        <Route path="/marketplace" element={<Marketplace />} />
+        <Route path="/marketplace" element={<Navigate to="/?c=for-sale" replace />} />
         <Route path="/marketplace/new" element={<NewListing />} />
         <Route path="/marketplace/:listingId" element={<ListingPage />} />
         <Route path="/login" element={<Login />} />

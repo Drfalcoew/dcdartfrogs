@@ -22,7 +22,7 @@ export const NotFound: React.FC = () => {
             <Link to="/">Home</Link>
           </li>
           <li>
-            <Link to="/marketplace">Marketplace</Link>
+            <Link to="/?c=for-sale">For sale</Link>
           </li>
           <li>
             <Link to={kitPath('10-gallon')}>10-gallon kit — $29</Link>
