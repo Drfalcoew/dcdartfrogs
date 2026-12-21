@@ -1,0 +1,87 @@
+name: Deploy to AWS S3
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-west-1
+
+      - name: Deploy to AWS S3
+        run: |
+          set -euo pipefail
+          HTML_CACHE="no-cache"
+          ASSET_CACHE="max-age=31536000, immutable"
+          BUCKET="dcdartfrogs.com"
+
+          # HTML, sitemap, and other non-hashed files must revalidate after a deploy.
+          # Hashed CRA files under build/static/ are uploaded in the next sync.
+          aws s3 sync build/ "s3://${BUCKET}" \
+            --delete \
+            --region us-west-1 \
+            --exclude "static/*" \
+            --exclude "static/*/*" \
+            --exclude "static/*/*/*" \
+            --exclude "static/*/*/*/*" \
+            --cache-control "${HTML_CACHE}"
+
+          # Content-hashed JS/CSS can stay in cache until the filename changes.
+          aws s3 sync build/static/ "s3://${BUCKET}/static/" \
+            --delete \
+            --region us-west-1 \
+            --cache-control "${ASSET_CACHE}"
+
+          # sync skips objects whose size already matches, so rewrite cache
+          # headers on HTML, sitemap, and hashed assets even when the bytes did not change.
+          aws s3 cp build/ "s3://${BUCKET}/" \
+            --recursive \
+            --region us-west-1 \
+            --exclude "*" \
+            --include "*.html" \
+            --include "*/*.html" \
+            --include "*/*/*.html" \
+            --cache-control "${HTML_CACHE}" \
+            --content-type "text/html; charset=utf-8" \
+            --metadata-directive REPLACE
+          aws s3 cp build/sitemap.xml "s3://${BUCKET}/sitemap.xml" \
+            --region us-west-1 \
+            --cache-control "${HTML_CACHE}" \
+            --content-type "application/xml" \
+            --metadata-directive REPLACE
+          aws s3 cp build/static/ "s3://${BUCKET}/static/" \
+            --recursive \
+            --region us-west-1 \
+            --cache-control "${ASSET_CACHE}" \
+            --metadata-directive REPLACE
+
+      - name: Invalidate CloudFront
+        run: |
+          set -euo pipefail
+          aws cloudfront create-invalidation \
+            --distribution-id E7V4MAWDY211L \
+            --paths "/*"
