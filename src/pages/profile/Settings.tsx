@@ -9,6 +9,7 @@ import { updateOwnProfile } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
 import { errorMessage } from '../../lib/community/errors';
 import { needsOnboarding } from '../../lib/community/feed';
+import { consumeReturnTo } from '../../lib/community/returnTo';
 import { normalizeUsername, usernameError } from '../../lib/community/username';
 import { useAuth } from '../../context/AuthContext';
 
@@ -90,7 +91,7 @@ export const Settings: React.FC = () => {
               .then(() => refreshProfile())
               .then(() => {
                 if (completingSetup) {
-                  navigate('/');
+                  navigate(consumeReturnTo('/'));
                   return;
                 }
                 setNotice('Profile saved.');

@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { consumeReturnTo, rememberReturnTo } from '../../lib/community/returnTo';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { OpeningSoon } from '../../components/community/OpeningSoon';
@@ -8,10 +9,22 @@ import { errorMessage } from '../../lib/community/errors';
 
 export const Login: React.FC = () => {
   const { configured, user, signInWithEmail, signInWithGoogle } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   const [email, setEmail] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const next = params.get('next');
+    if (next) {
+      rememberReturnTo(next);
+    }
+    if (user) {
+      navigate(consumeReturnTo('/'), { replace: true });
+    }
+  }, [navigate, params, user]);
 
   if (!configured) {
     return (
