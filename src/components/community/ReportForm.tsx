@@ -8,9 +8,10 @@ import { Report } from '../../lib/community/types';
 type ReportFormProps = {
   targetType: Report['target_type'];
   targetId: string;
+  trigger?: 'button' | 'menu';
 };
 
-export const ReportForm: React.FC<ReportFormProps> = ({ targetType, targetId }) => {
+export const ReportForm: React.FC<ReportFormProps> = ({ targetType, targetId, trigger = 'button' }) => {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('Spam');
@@ -48,7 +49,11 @@ export const ReportForm: React.FC<ReportFormProps> = ({ targetType, targetId }) 
     <div className="report-form">
       {notice ? <p className="fine">{notice}</p> : null}
       {!open ? (
-        <button type="button" className="btn btn-text" onClick={() => setOpen(true)}>
+        <button
+          type="button"
+          className={trigger === 'menu' ? 'card-menu-item' : 'btn btn-text'}
+          onClick={() => setOpen(true)}
+        >
           Report
         </button>
       ) : (

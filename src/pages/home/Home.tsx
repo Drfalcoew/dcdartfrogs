@@ -6,6 +6,7 @@ import { Section } from '../../components/ui/Section';
 import { MemberChip } from '../../components/community/MemberChip';
 import { ImagePicker } from '../../components/community/ImagePicker';
 import { ReportForm } from '../../components/community/ReportForm';
+import { CardMenu } from '../../components/community/CardMenu';
 import { forumCategories } from '../../data/community';
 import { site } from '../../data/site';
 import { shopHomePath } from '../../data/paths';
@@ -160,11 +161,20 @@ export const Home: React.FC = () => {
                       required
                     />
                   </label>
-                  <ImagePicker userId={user.id} bucket="forum" maxFiles={4} urls={photos} onChange={setPhotos} />
                   {postError ? <p className="form-error">{postError}</p> : null}
-                  <button className="btn btn-primary" type="submit" disabled={busy || !composer.trim()}>
-                    Post
-                  </button>
+                  <div className="composer-bar">
+                    <ImagePicker
+                      userId={user.id}
+                      bucket="forum"
+                      maxFiles={4}
+                      urls={photos}
+                      onChange={setPhotos}
+                      variant="composer"
+                    />
+                    <button className="btn btn-primary" type="submit" disabled={busy || !composer.trim()}>
+                      Post
+                    </button>
+                  </div>
                 </form>
               ) : (
                 <p>
@@ -352,45 +362,79 @@ const FeedCard: React.FC<FeedCardProps> = ({
   }
 
   const post = item.post;
+  const showSummary = post.like_count > 0 || post.comment_count > 0;
+  const canManagePost = Boolean(onDeletePost || userId);
+
   return (
     <article className="wall-card">
-      <MemberChip profile={post.author} />
-      <p className="fine">{formatWhen(post.created_at)}</p>
+      <div className="wall-card-head">
+        <div>
+          <MemberChip profile={post.author} />
+          <p className="fine">{formatWhen(post.created_at)}</p>
+        </div>
+        {canManagePost ? (
+          <CardMenu>
+            {onDeletePost ? (
+              <button type="button" className="card-menu-item" onClick={onDeletePost}>
+                Delete
+              </button>
+            ) : null}
+            <ReportForm targetType="wall_post" targetId={post.id} trigger="menu" />
+          </CardMenu>
+        ) : null}
+      </div>
       <p className="wall-body">{post.body}</p>
       {post.image_urls.map((url) => (
         <img className="wall-image" key={url} src={url} alt="" />
       ))}
+      {showSummary ? (
+        <p className="wall-summary">
+          {post.like_count > 0 ? <span>{post.like_count} {post.like_count === 1 ? 'like' : 'likes'}</span> : null}
+          {post.comment_count > 0 ? (
+            <span>
+              {post.comment_count} {post.comment_count === 1 ? 'comment' : 'comments'}
+            </span>
+          ) : null}
+        </p>
+      ) : null}
       <div className="wall-actions">
         {onLike ? (
-          <button type="button" className="btn btn-text" onClick={onLike}>
-            {liked ? 'Unlike' : 'Like'} · {post.like_count}
+          <button type="button" className={liked ? 'wall-action wall-action-liked' : 'wall-action'} onClick={onLike}>
+            <ThumbIcon />
+            <span>Like{post.like_count ? ` · ${post.like_count}` : ''}</span>
           </button>
         ) : (
-          <span className="fine">{post.like_count} likes</span>
+          <span className="wall-action wall-action-static">
+            <ThumbIcon />
+            <span>Like{post.like_count ? ` · ${post.like_count}` : ''}</span>
+          </span>
         )}
-        <button type="button" className="btn btn-text" onClick={onOpenComments}>
-          Comments · {post.comment_count}
+        <button type="button" className="wall-action" onClick={onOpenComments}>
+          <CommentIcon />
+          <span>Comment{post.comment_count ? ` · ${post.comment_count}` : ''}</span>
         </button>
-        {onDeletePost ? (
-          <button type="button" className="btn btn-text" onClick={onDeletePost}>
-            Delete
-          </button>
-        ) : null}
       </div>
-      <ReportForm targetType="wall_post" targetId={post.id} />
       {comments ? (
         <div className="wall-comments">
           {comments.map((comment) => (
             <div className="wall-comment" key={comment.id}>
-              <MemberChip profile={comment.author} />
-              <p className="fine">{formatWhen(comment.created_at)}</p>
+              <div className="wall-card-head">
+                <div>
+                  <MemberChip profile={comment.author} />
+                  <p className="fine">{formatWhen(comment.created_at)}</p>
+                </div>
+                {userId ? (
+                  <CardMenu>
+                    {onDeleteComment && (userId === comment.author_id || canModerate) ? (
+                      <button type="button" className="card-menu-item" onClick={() => onDeleteComment(comment)}>
+                        Delete
+                      </button>
+                    ) : null}
+                    <ReportForm targetType="wall_comment" targetId={comment.id} trigger="menu" />
+                  </CardMenu>
+                ) : null}
+              </div>
               <p>{comment.body}</p>
-              {onDeleteComment && userId && (userId === comment.author_id || canModerate) ? (
-                <button type="button" className="btn btn-text" onClick={() => onDeleteComment(comment)}>
-                  Delete
-                </button>
-              ) : null}
-              <ReportForm targetType="wall_comment" targetId={comment.id} />
             </div>
           ))}
           {userId ? (
@@ -408,7 +452,7 @@ const FeedCard: React.FC<FeedCardProps> = ({
                 maxLength={2000}
                 required
               />
-              <button className="btn btn-secondary" type="submit">
+              <button className="wall-comment-submit" type="submit">
                 Comment
               </button>
             </form>
@@ -422,3 +466,21 @@ const FeedCard: React.FC<FeedCardProps> = ({
     </article>
   );
 };
+
+const ThumbIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path
+      fill="currentColor"
+      d="M2 21h4V9H2v12zm20-11.2c0-1-.8-1.8-1.8-1.8h-5.3l.8-3.8.1-.6c0-.4-.2-.8-.4-1.1L14.2 2 8.6 7.6C8.2 8 8 8.5 8 9v10c0 1.1.9 2 2 2h7.5c.8 0 1.5-.5 1.8-1.2l2.5-5.9c.1-.2.2-.5.2-.7v-1.4z"
+    />
+  </svg>
+);
+
+const CommentIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path
+      fill="currentColor"
+      d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"
+    />
+  </svg>
+);

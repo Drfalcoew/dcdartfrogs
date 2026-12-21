@@ -244,11 +244,13 @@ a:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   padding-inline: 0.2rem;
+  box-shadow: none;
 }
 
 .btn-text:hover {
   background: transparent;
   color: var(--ink);
+  transform: none;
 }
 
 .btn-buy,
@@ -1325,12 +1327,208 @@ figcaption,
   margin: 0.6rem 0;
 }
 
-.wall-actions,
-.wall-comment-form {
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.composer-photos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.composer-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: #3c4450;
+  font: inherit;
+  font-weight: 650;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.composer-photo-btn svg {
+  color: var(--green);
+}
+
+.composer-photo-btn:hover:not(:disabled) {
+  background: #eef1ef;
+}
+
+.composer-photo-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.composer-photo-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.composer-thumbs {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  width: 100%;
+}
+
+.composer-thumbs li {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.composer-thumbs img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.thumb-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #111827;
+  color: white;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.composer-bar .btn-primary {
+  margin-left: auto;
+  padding: 0.55rem 1.1rem;
+}
+
+.wall-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.card-menu {
+  position: relative;
+}
+
+.card-menu-toggle,
+.card-menu-item,
+.wall-action,
+.wall-comment-submit {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.card-menu-toggle {
+  color: #5e584f;
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0.15rem 0.4rem;
+  border-radius: 8px;
+}
+
+.card-menu-toggle:hover,
+.card-menu-item:hover,
+.wall-action:hover {
+  background: #eef1ef;
+}
+
+.card-menu-panel {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  min-width: 9rem;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.35rem;
+  box-shadow: 0 10px 24px rgba(3, 7, 24, 0.12);
+}
+
+.card-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+.wall-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.wall-actions {
+  display: flex;
+  margin-top: 0.55rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.wall-action {
+  flex: 1;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.4rem;
+  border-radius: 8px;
+  color: #5e584f;
+  font-weight: 650;
+}
+
+.wall-action-liked {
+  color: var(--green);
+}
+
+.wall-action-static {
+  cursor: default;
+}
+
+.wall-comment-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.wall-comment-submit {
+  color: var(--green-ink);
+  font-weight: 700;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+}
+
+.wall-comment-submit:hover {
+  background: #eef1ef;
 }
 
 .wall-comments {

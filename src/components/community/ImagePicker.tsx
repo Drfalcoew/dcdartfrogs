@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { IMAGE_LIMITS } from '../../data/community';
 import { compressImage } from '../../lib/community/images';
 import { errorMessage } from '../../lib/community/errors';
@@ -10,9 +10,27 @@ type ImagePickerProps = {
   maxFiles: number;
   urls: string[];
   onChange: (urls: string[]) => void;
+  variant?: 'default' | 'composer';
 };
 
-export const ImagePicker: React.FC<ImagePickerProps> = ({ userId, bucket, maxFiles, urls, onChange }) => {
+const PhotoIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path
+      fill="currentColor"
+      d="M4 5h3.2l1.3-2h7l1.3 2H20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm8 3.2A4.3 4.3 0 1 0 16.3 12 4.3 4.3 0 0 0 12 8.2zm0 2A2.3 2.3 0 1 1 9.7 12 2.3 2.3 0 0 1 12 10.2z"
+    />
+  </svg>
+);
+
+export const ImagePicker: React.FC<ImagePickerProps> = ({
+  userId,
+  bucket,
+  maxFiles,
+  urls,
+  onChange,
+  variant = 'default',
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const limits =
@@ -42,6 +60,60 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({ userId, bucket, maxFil
     }
   };
 
+  const thumbs = urls.length ? (
+    <ul className={variant === 'composer' ? 'composer-thumbs' : 'image-picker-list'}>
+      {urls.map((url) => (
+        <li key={url}>
+          <img src={url} alt="" />
+          <button
+            type="button"
+            className={variant === 'composer' ? 'thumb-remove' : 'btn btn-text'}
+            aria-label="Remove photo"
+            onClick={() => onChange(urls.filter((item) => item !== url))}
+          >
+            {variant === 'composer' ? '×' : 'Remove'}
+          </button>
+        </li>
+      ))}
+    </ul>
+  ) : null;
+
+  if (variant === 'composer') {
+    return (
+      <div className="composer-photos">
+        <input
+          ref={inputRef}
+          className="sr-only"
+          type="file"
+          accept="image/*"
+          multiple={maxFiles > 1}
+          disabled={busy || urls.length >= maxFiles}
+          onChange={(event) => {
+            void onFiles(event.target.files);
+            event.target.value = '';
+          }}
+        />
+        <button
+          type="button"
+          className="composer-photo-btn"
+          title={`Add a photo, up to ${maxFiles}`}
+          disabled={busy || urls.length >= maxFiles}
+          onClick={() => inputRef.current?.click()}
+        >
+          <PhotoIcon />
+          <span>{busy ? 'Uploading…' : 'Photo'}</span>
+        </button>
+        {urls.length ? (
+          <span className="composer-photo-count">
+            {urls.length}/{maxFiles}
+          </span>
+        ) : null}
+        {thumbs}
+        {error ? <p className="form-error">{error}</p> : null}
+      </div>
+    );
+  }
+
   return (
     <div className="image-picker">
       <label>
@@ -57,21 +129,8 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({ userId, bucket, maxFil
           }}
         />
       </label>
-      <p className="fine">
-        Photos are resized in the browser before upload. Up to {maxFiles}.
-      </p>
-      {urls.length ? (
-        <ul className="image-picker-list">
-          {urls.map((url) => (
-            <li key={url}>
-              <img src={url} alt="" />
-              <button type="button" className="btn btn-text" onClick={() => onChange(urls.filter((item) => item !== url))}>
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <p className="fine">Photos are resized in the browser before upload. Up to {maxFiles}.</p>
+      {thumbs}
       {busy ? <p className="fine">Uploading…</p> : null}
       {error ? <p className="form-error">{error}</p> : null}
     </div>
