@@ -13,6 +13,8 @@ import { Lightbox } from '../../components/community/Lightbox';
 import { FeedActions } from '../../components/community/FeedActions';
 import { ChipBar } from '../../components/community/ChipBar';
 import { CommentBubble, CommentComposer } from '../../components/community/CommentBubble';
+import { MentionField } from '../../components/community/MentionField';
+import { MentionText } from '../../components/community/MentionText';
 import { forumCategories } from '../../data/community';
 import { site } from '../../data/site';
 import { shopHomePath } from '../../data/paths';
@@ -378,9 +380,10 @@ export const Home: React.FC = () => {
                   ) : null}
                   <label>
                     <span className="sr-only">Wall post</span>
-                    <textarea
+                    <MentionField
+                      multiline
                       value={composer}
-                      onChange={(event) => setComposer(event.target.value)}
+                      onChange={setComposer}
                       placeholder="What's happening in your vivarium?"
                       rows={3}
                       maxLength={4000}
@@ -616,7 +619,9 @@ const FeedCard: React.FC<FeedCardProps> = ({
         <h2>
           <Link to={`/forum/t/${thread.id}`}>{thread.title}</Link>
         </h2>
-        <p className="wall-body">{thread.body}</p>
+        <p className="wall-body">
+          <MentionText text={thread.body} />
+        </p>
         {thread.image_urls[0] ? (
           <button type="button" className="photo-button" onClick={() => onOpenPhoto?.(thread.image_urls[0])}>
             <img className="wall-image" src={thread.image_urls[0]} alt="" loading="lazy" />
@@ -662,7 +667,9 @@ const FeedCard: React.FC<FeedCardProps> = ({
             {listing.state}
           </p>
         </div>
-        <p className="wall-body">{listing.description}</p>
+        <p className="wall-body">
+          <MentionText text={listing.description} />
+        </p>
         <FeedActions
           kind="listing"
           targetId={listing.id}
@@ -702,7 +709,9 @@ const FeedCard: React.FC<FeedCardProps> = ({
           </CardMenu>
         ) : null}
       </div>
-      <p className="wall-body">{post.body}</p>
+      <p className="wall-body">
+        <MentionText text={post.body} />
+      </p>
       {post.image_urls.map((url) => (
         <button type="button" className="photo-button" key={url} onClick={() => onOpenPhoto?.(url)}>
           <img className="wall-image" src={url} alt="" loading="lazy" />

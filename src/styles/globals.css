@@ -90,6 +90,16 @@ a:hover {
   outline-offset: 3px;
 }
 
+input:focus,
+textarea:focus,
+select:focus,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px #c5cdd6;
+}
+
 [id] {
   scroll-margin-top: calc(var(--header) + 0.75rem);
 }
@@ -1374,6 +1384,7 @@ input.sr-only,
   max-width: 100%;
   min-width: 0;
   font: inherit;
+  font-size: 16px;
   padding: 0.7rem 0.75rem;
   border: 1px solid #cfc6ba;
   border-radius: 12px;
@@ -1809,8 +1820,15 @@ input.sr-only,
   border: 0;
   background: transparent;
   font: inherit;
+  font-size: 16px;
   padding: 0.65rem 0;
   outline: none;
+}
+
+.wall-search input:focus,
+.wall-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .wall-search-icon {
@@ -1948,14 +1966,96 @@ input.sr-only,
   padding: 0.15rem 0.2rem 0.15rem 0.85rem;
 }
 
-.comment-composer input {
+.comment-pill:focus-within {
+  background: #e7e9ed;
+  box-shadow: inset 0 0 0 1px #d5d8de;
+}
+
+.comment-composer input,
+.comment-composer .mention-field,
+.comment-composer .mention-field input {
   flex: 1;
   min-width: 0;
   width: 100%;
   border: 0;
   background: transparent;
   padding: 0.45rem 0.35rem 0.45rem 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.comment-composer input:focus,
+.comment-composer input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.mention-field {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.mention-field textarea,
+.wall-composer textarea,
+.form textarea {
+  font-size: 16px;
+}
+
+.mention-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(3, 7, 24, 0.12);
+  max-height: 240px;
+  overflow: auto;
+}
+
+.mention-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: none;
   font: inherit;
+}
+
+.mention-option:hover,
+.mention-option:focus-visible {
+  background: #f0f2f5;
+  outline: none;
+}
+
+.mention-option img,
+.mention-option .member-avatar-fallback {
+  width: 32px;
+  height: 32px;
+}
+
+.mention-option strong,
+.mention-option .fine {
+  display: block;
+}
+
+.mention-link {
+  color: var(--green);
+  font-weight: 750;
+  text-decoration: none;
 }
 
 .comment-send {

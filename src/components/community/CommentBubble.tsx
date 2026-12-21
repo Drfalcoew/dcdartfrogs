@@ -4,6 +4,8 @@ import { Profile } from '../../lib/community/types';
 import { CardMenu } from './CardMenu';
 import { MemberChip } from './MemberChip';
 import { ReportForm } from './ReportForm';
+import { MentionField } from './MentionField';
+import { MentionText } from './MentionText';
 
 type CommentBubbleProps = {
   author?: Profile | null;
@@ -32,7 +34,9 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
       <div className="comment-main">
         <div className="comment-bubble">
           <strong>{author?.display_name ?? 'Member'}</strong>
-          <p>{body}</p>
+          <p>
+            <MentionText text={body} />
+          </p>
           {reportType && reportId ? (
             <div className="comment-menu">
               <CardMenu>
@@ -87,13 +91,12 @@ export const CommentComposer: React.FC<{
         </span>
       )}
       <div className="comment-pill">
-        <input
+        <MentionField
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={onChange}
           placeholder={placeholder}
           maxLength={2000}
           enterKeyHint="send"
-          autoComplete="off"
         />
         <button type="submit" className="comment-send" aria-label="Send comment" disabled={!canSend}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">

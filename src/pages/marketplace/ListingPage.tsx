@@ -4,6 +4,7 @@ import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { OpeningSoon } from '../../components/community/OpeningSoon';
 import { MemberChip } from '../../components/community/MemberChip';
+import { MentionText } from '../../components/community/MentionText';
 import { ReportForm } from '../../components/community/ReportForm';
 import { fetchListing, leaveFeedback, startConversation, updateListing } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
@@ -104,7 +105,9 @@ export const ListingPage: React.FC = () => {
             ))}
           </div>
         ) : null}
-        <div className="post-body">{listing.description}</div>
+        <div className="post-body">
+          <MentionText text={listing.description} />
+        </div>
         <dl className="spec">
           {listing.species ? (
             <div>

@@ -25,6 +25,8 @@ import { errorMessage } from '../../lib/community/errors';
 import { isModeratorRole } from '../../lib/community/username';
 import { Post, Thread } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
+import { MentionField } from '../../components/community/MentionField';
+import { MentionText } from '../../components/community/MentionText';
 
 export const ThreadPage: React.FC = () => {
   const { threadId = '' } = useParams();
@@ -121,7 +123,9 @@ export const ThreadPage: React.FC = () => {
         <h1>{thread.title}</h1>
         <MemberChip profile={thread.author} />
         <p className="fine">{formatWhen(thread.created_at)}</p>
-        <div className="post-body">{thread.body}</div>
+        <div className="post-body">
+          <MentionText text={thread.body} />
+        </div>
         {thread.image_urls.length ? (
           <div className="photo-grid">
             {thread.image_urls.map((url) => (
@@ -183,7 +187,9 @@ export const ThreadPage: React.FC = () => {
             <li key={post.id}>
               <MemberChip profile={post.author} />
               <p className="fine">{formatWhen(post.created_at)}</p>
-              <div className="post-body">{post.body}</div>
+              <div className="post-body">
+                <MentionText text={post.body} />
+              </div>
               {post.image_urls.map((url) => (
                 <img key={url} src={url} alt="" />
               ))}
@@ -220,7 +226,7 @@ export const ThreadPage: React.FC = () => {
           <form className="form" onSubmit={(event) => void submitReply(event)}>
             <label>
               Reply
-              <textarea value={reply} onChange={(event) => setReply(event.target.value)} rows={5} required maxLength={8000} />
+              <MentionField multiline value={reply} onChange={setReply} rows={5} required maxLength={8000} />
             </label>
             <ImagePicker
               userId={user.id}
