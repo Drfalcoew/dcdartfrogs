@@ -1,0 +1,237 @@
+import React, { useState } from 'react';
+import { speciesArticles } from '../../data/species';
+import { createFrog, createVivarium, enterFotw, softDeleteFrog, softDeleteVivarium } from '../../lib/community/api';
+import { errorMessage } from '../../lib/community/errors';
+import { FrogRoomFrog, FrogRoomVivarium } from '../../lib/community/types';
+import { ImagePicker } from './ImagePicker';
+import { ReportForm } from './ReportForm';
+import { Lightbox } from './Lightbox';
+
+type FrogRoomProps = {
+  ownerId: string;
+  isOwner: boolean;
+  frogs: FrogRoomFrog[];
+  vivariums: FrogRoomVivarium[];
+  crowned?: boolean;
+  onChange: () => void;
+};
+
+export const FrogRoom: React.FC<FrogRoomProps> = ({
+  ownerId,
+  isOwner,
+  frogs,
+  vivariums,
+  crowned,
+  onChange,
+}) => {
+  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [nickname, setNickname] = useState('');
+  const [species, setSpecies] = useState(speciesArticles[0]?.name ?? '');
+  const [morph, setMorph] = useState('');
+  const [acquired, setAcquired] = useState('');
+  const [breeder, setBreeder] = useState('');
+  const [frogPhotos, setFrogPhotos] = useState<string[]>([]);
+  const [vivName, setVivName] = useState('');
+  const [vivSize, setVivSize] = useState('');
+  const [vivNotes, setVivNotes] = useState('');
+  const [vivPhotos, setVivPhotos] = useState<string[]>([]);
+  const [error, setError] = useState('');
+
+  const speciesOptions = [
+    ...speciesArticles.map((item) => item.name),
+    'Other / free text',
+  ];
+
+  return (
+    <section className="frog-room">
+      <div className="frog-room-head">
+        <div>
+          <p className="kicker">My Frog Room</p>
+          <h2>
+            {frogs.length} {frogs.length === 1 ? 'frog' : 'frogs'}, {vivariums.length}{' '}
+            {vivariums.length === 1 ? 'viv' : 'vivs'}
+          </h2>
+        </div>
+        {crowned ? <span className="crown-badge">Frog of the Week</span> : null}
+      </div>
+
+      {frogs.length === 0 && vivariums.length === 0 ? (
+        <p className="empty-state">No frogs or vivariums on display yet.</p>
+      ) : null}
+
+      <div className="frog-grid">
+        {frogs.map((frog) => (
+          <article className="frog-card" key={frog.id}>
+            {frog.photo_url ? (
+              <button type="button" className="photo-button" onClick={() => setLightbox(frog.photo_url)}>
+                <img src={frog.photo_url} alt={frog.nickname} loading="lazy" />
+              </button>
+            ) : (
+              <div className="listing-photo-empty">No photo</div>
+            )}
+            <h3>{frog.nickname}</h3>
+            <p className="species-badge">{frog.species}</p>
+            {frog.morph ? <p className="fine">{frog.morph}</p> : null}
+            {frog.breeder ? <p className="fine">Breeder: {frog.breeder}</p> : null}
+            {isOwner ? (
+              <div className="frog-card-actions">
+                {frog.photo_url ? (
+                  <button
+                    type="button"
+                    className="text-action"
+                    onClick={() =>
+                      void enterFotw({ frogId: frog.id, ownerId, photoUrl: frog.photo_url as string })
+                        .then(onChange)
+                        .catch((err) => setError(errorMessage(err)))
+                    }
+                  >
+                    Enter Frog of the Week
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="text-action"
+                  onClick={() => void softDeleteFrog(frog.id).then(onChange)}
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <ReportForm targetType="frog" targetId={frog.id} />
+            )}
+          </article>
+        ))}
+        {vivariums.map((viv) => (
+          <article className="frog-card" key={viv.id}>
+            {viv.photo_url ? (
+              <button type="button" className="photo-button" onClick={() => setLightbox(viv.photo_url)}>
+                <img src={viv.photo_url} alt={viv.name} loading="lazy" />
+              </button>
+            ) : (
+              <div className="listing-photo-empty">No photo</div>
+            )}
+            <h3>{viv.name}</h3>
+            {viv.size_label ? <p className="species-badge">{viv.size_label}</p> : null}
+            {viv.notes ? <p className="fine">{viv.notes}</p> : null}
+            {isOwner ? (
+              <button type="button" className="text-action" onClick={() => void softDeleteVivarium(viv.id).then(onChange)}>
+                Remove
+              </button>
+            ) : (
+              <ReportForm targetType="vivarium" targetId={viv.id} />
+            )}
+          </article>
+        ))}
+      </div>
+
+      {isOwner ? (
+        <div className="frog-room-forms">
+          <form
+            className="form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setError('');
+              void createFrog({
+                owner_id: ownerId,
+                nickname: nickname.trim(),
+                species: species.trim(),
+                morph: morph.trim() || null,
+                photo_url: frogPhotos[0] ?? null,
+                acquired_on: acquired || null,
+                breeder: breeder.trim() || null,
+                notes: null,
+              })
+                .then(() => {
+                  setNickname('');
+                  setMorph('');
+                  setFrogPhotos([]);
+                  onChange();
+                })
+                .catch((err) => setError(errorMessage(err)));
+            }}
+          >
+            <h3>Add a frog</h3>
+            <label>
+              Nickname
+              <input value={nickname} onChange={(event) => setNickname(event.target.value)} required maxLength={40} />
+            </label>
+            <label>
+              Species
+              <select value={species} onChange={(event) => setSpecies(event.target.value)}>
+                {speciesOptions.map((item) => (
+                  <option key={item} value={item === 'Other / free text' ? '' : item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {species === '' ? (
+              <label>
+                Species name
+                <input onChange={(event) => setSpecies(event.target.value)} required />
+              </label>
+            ) : null}
+            <label>
+              Morph
+              <input value={morph} onChange={(event) => setMorph(event.target.value)} />
+            </label>
+            <label>
+              Acquired
+              <input type="date" value={acquired} onChange={(event) => setAcquired(event.target.value)} />
+            </label>
+            <label>
+              Breeder
+              <input value={breeder} onChange={(event) => setBreeder(event.target.value)} />
+            </label>
+            <ImagePicker userId={ownerId} bucket="forum" maxFiles={1} urls={frogPhotos} onChange={setFrogPhotos} variant="composer" />
+            <button className="btn btn-primary" type="submit">
+              Save frog
+            </button>
+          </form>
+          <form
+            className="form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setError('');
+              void createVivarium({
+                owner_id: ownerId,
+                name: vivName.trim(),
+                size_label: vivSize.trim() || null,
+                photo_url: vivPhotos[0] ?? null,
+                notes: vivNotes.trim() || null,
+              })
+                .then(() => {
+                  setVivName('');
+                  setVivSize('');
+                  setVivNotes('');
+                  setVivPhotos([]);
+                  onChange();
+                })
+                .catch((err) => setError(errorMessage(err)));
+            }}
+          >
+            <h3>Add a vivarium</h3>
+            <label>
+              Name
+              <input value={vivName} onChange={(event) => setVivName(event.target.value)} required maxLength={60} />
+            </label>
+            <label>
+              Size
+              <input value={vivSize} onChange={(event) => setVivSize(event.target.value)} placeholder="18x18x24" />
+            </label>
+            <label>
+              Plants and notes
+              <textarea value={vivNotes} onChange={(event) => setVivNotes(event.target.value)} rows={3} />
+            </label>
+            <ImagePicker userId={ownerId} bucket="forum" maxFiles={1} urls={vivPhotos} onChange={setVivPhotos} variant="composer" />
+            <button className="btn btn-primary" type="submit">
+              Save vivarium
+            </button>
+          </form>
+        </div>
+      ) : null}
+      {error ? <p className="form-error">{error}</p> : null}
+      <Lightbox src={lightbox} onClose={() => setLightbox(null)} />
+    </section>
+  );
+};

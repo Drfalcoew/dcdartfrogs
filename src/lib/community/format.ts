@@ -31,6 +31,35 @@ export const formatWhen = (iso: string): string => {
   });
 };
 
+export const formatRelative = (iso: string, now = Date.now()): string => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  const delta = Math.round((now - date.getTime()) / 1000);
+  if (delta < 45) {
+    return 'just now';
+  }
+  if (delta < 3600) {
+    const minutes = Math.max(1, Math.round(delta / 60));
+    return `${minutes}m`;
+  }
+  if (delta < 86400) {
+    return `${Math.round(delta / 3600)}h`;
+  }
+  if (delta < 86400 * 7) {
+    return `${Math.round(delta / 86400)}d`;
+  }
+  return formatWhen(iso);
+};
+
+export const fotwWeekStart = (date = new Date()): string => {
+  const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const day = utc.getUTCDay() || 7;
+  utc.setUTCDate(utc.getUTCDate() - day + 1);
+  return utc.toISOString().slice(0, 10);
+};
+
 export const listingCategoryLabel = (category: string): string => {
   switch (category) {
     case 'frogs':

@@ -31,7 +31,7 @@ export const Seo: React.FC<SeoProps> = ({
   title,
   description,
   path = '/',
-  image = '/images/products/10g-vertical-kit-front.webp',
+  image = '/og-community-v2.png',
   type = 'website',
   robots = 'index,follow',
 }) => {
@@ -48,6 +48,9 @@ export const Seo: React.FC<SeoProps> = ({
     upsertMeta('property', 'og:type', type);
     upsertMeta('property', 'og:site_name', site.name);
     upsertMeta('property', 'og:image', imageUrl);
+    upsertMeta('property', 'og:image:width', image.includes('og-community-v2') ? '1200' : '');
+    upsertMeta('property', 'og:image:height', image.includes('og-community-v2') ? '630' : '');
+    upsertMeta('property', 'og:image:alt', 'DC Dart Frogs community wall, forum, and marketplace');
     upsertMeta('property', 'og:locale', 'en_US');
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', title);

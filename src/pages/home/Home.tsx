@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { JsonLd } from '../../components/seo/JsonLd';
 import { Section } from '../../components/ui/Section';
@@ -7,12 +7,18 @@ import { MemberChip } from '../../components/community/MemberChip';
 import { ImagePicker } from '../../components/community/ImagePicker';
 import { ReportForm } from '../../components/community/ReportForm';
 import { CardMenu } from '../../components/community/CardMenu';
+import { FeedSkeleton } from '../../components/community/Skeleton';
+import { FotwBanner } from '../../components/community/FotwBanner';
+import { Lightbox } from '../../components/community/Lightbox';
+import { FeedActions } from '../../components/community/FeedActions';
 import { forumCategories } from '../../data/community';
 import { site } from '../../data/site';
 import { shopHomePath } from '../../data/paths';
 import {
+  createThread,
   createWallComment,
   createWallPost,
+  fetchCategories,
   deleteWallComment,
   deleteWallPost,
   fetchLikedWallPostIds,
@@ -20,20 +26,41 @@ import {
   fetchThreads,
   fetchWallComments,
   fetchWallPosts,
+  fetchFotwEntries,
+  fetchFotwWinner,
+  fetchMyFotwVote,
   toggleWallLike,
+  voteFotw,
 } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
 import { mergeFeed } from '../../lib/community/feed';
-import { formatPrice, formatWhen } from '../../lib/community/format';
+import { formatPrice, formatRelative, fotwWeekStart } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
 import { isModeratorRole } from '../../lib/community/username';
-import { FeedItem, Listing, Thread, WallComment, WallPost } from '../../lib/community/types';
+import {
+  FeedItem,
+  ForumCategory,
+  FotwEntry,
+  FotwWinner,
+  Listing,
+  Thread,
+  WallComment,
+  WallPost,
+} from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 
 const FEED_STEP = 8;
 
 export const Home: React.FC = () => {
   const { user, profile } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const category = params.get('c') ?? '';
+  const query = params.get('q') ?? '';
+  const [search, setSearch] = useState(query);
+  const [categories, setCategories] = useState<ForumCategory[]>([]);
+  const [composerMode, setComposerMode] = useState<'post' | 'thread'>('post');
+  const [threadTitle, setThreadTitle] = useState('');
+  const [threadCategory, setThreadCategory] = useState('');
   const [posts, setPosts] = useState<WallPost[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
@@ -46,13 +73,28 @@ export const Home: React.FC = () => {
   const [loadError, setLoadError] = useState('');
   const [postError, setPostError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(isCommunityConfigured);
+  const [fotw, setFotw] = useState<FotwEntry[]>([]);
+  const [winner, setWinner] = useState<FotwWinner | null>(null);
+  const [myVote, setMyVote] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<string | null>(null);
   const mod = isModeratorRole(profile?.role);
 
   const loadFeed = async (nextLimit: number) => {
+    if (category && category !== 'for-sale' && categories.length === 0) {
+      return;
+    }
+    const categoryId = categories.find((item) => item.slug === category)?.id;
+    const threadsOnly = Boolean(category && category !== 'for-sale');
+    const listingsOnly = category === 'for-sale';
     const [wallResult, threadResult, listingResult] = await Promise.all([
-      fetchWallPosts(nextLimit).catch(() => [] as WallPost[]),
-      fetchThreads({ page: 1, limit: nextLimit }),
-      fetchListings({ status: 'active', sort: 'newest' }, 1, nextLimit),
+      threadsOnly || listingsOnly ? Promise.resolve([] as WallPost[]) : fetchWallPosts(nextLimit).catch(() => [] as WallPost[]),
+      listingsOnly
+        ? Promise.resolve({ threads: [] as Thread[], count: 0 })
+        : fetchThreads({ page: 1, limit: nextLimit, categoryId, query }),
+      threadsOnly
+        ? Promise.resolve({ listings: [] as Listing[], count: 0 })
+        : fetchListings({ status: 'active', sort: 'newest', query }, 1, nextLimit),
     ]);
     setPosts(wallResult);
     setThreads(threadResult.threads);
@@ -65,6 +107,16 @@ export const Home: React.FC = () => {
         ).catch(() => new Set<string>()),
       );
     }
+    const [entries, lastWinner] = await Promise.all([
+      fetchFotwEntries().catch(() => [] as FotwEntry[]),
+      fetchFotwWinner().catch(() => null),
+    ]);
+    setFotw(entries);
+    setWinner(lastWinner);
+    if (user) {
+      setMyVote(await fetchMyFotwVote(user.id, fotwWeekStart()).catch(() => null));
+    }
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -73,11 +125,32 @@ export const Home: React.FC = () => {
     }
     loadFeed(limit).catch(() => {
       setLoadError('The wall could not be loaded right now. Guides and the shop still work.');
+      setLoading(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [limit, user?.id]);
+  }, [limit, user?.id, category, query, categories]);
 
-  const feed = useMemo(() => mergeFeed(posts, threads, listings).slice(0, limit * 2), [posts, threads, listings, limit]);
+  useEffect(() => {
+    if (!isCommunityConfigured) {
+      return;
+    }
+    fetchCategories()
+      .then((rows) => {
+        setCategories(rows);
+        if (!threadCategory && rows[0]) {
+          setThreadCategory(rows[0].id);
+        }
+      })
+      .catch(() => undefined);
+  }, [threadCategory]);
+
+  const feed = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    const visiblePosts = needle
+      ? posts.filter((post) => post.body.toLowerCase().includes(needle))
+      : posts;
+    return mergeFeed(visiblePosts, threads, listings).slice(0, limit * 2);
+  }, [posts, threads, listings, limit, query]);
   const canLoadMore = posts.length >= limit || threads.length >= limit || listings.length >= limit;
 
   const submitPost = async (event: React.FormEvent) => {
@@ -88,6 +161,20 @@ export const Home: React.FC = () => {
     setBusy(true);
     setPostError('');
     try {
+      if (composerMode === 'thread') {
+        const thread = await createThread({
+          categoryId: threadCategory,
+          authorId: user.id,
+          title: threadTitle.trim(),
+          body: composer.trim(),
+          imageUrls: photos,
+        });
+        setComposer('');
+        setThreadTitle('');
+        setPhotos([]);
+        window.location.assign(`/forum/t/${thread.id}`);
+        return;
+      }
       await createWallPost({ authorId: user.id, body: composer.trim(), imageUrls: photos });
       setComposer('');
       setPhotos([]);
@@ -139,17 +226,115 @@ export const Home: React.FC = () => {
       <Section className="wall-page">
         <div className="wall-layout">
           <div className="wall-main">
-            <p className="kicker">Community wall</p>
+            <p className="kicker">Home</p>
             <h1>What’s happening with the frogs.</h1>
+            <div className="chip-bar" role="tablist" aria-label="Wall filters">
+              <Link className={!category ? 'chip chip-active' : 'chip'} to="/">
+                All
+              </Link>
+              <Link className={category === 'for-sale' ? 'chip chip-active' : 'chip'} to="/?c=for-sale">
+                For sale
+              </Link>
+              {(categories.length ? categories : forumCategories.map((item, index) => ({ ...item, id: item.slug, sort_order: index }))).map(
+                (item) => (
+                  <Link
+                    key={item.slug}
+                    className={category === item.slug ? 'chip chip-active' : 'chip'}
+                    to={`/?c=${item.slug}`}
+                  >
+                    {item.name}
+                  </Link>
+                ),
+              )}
+            </div>
+            <form
+              className="search-row"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const next = new URLSearchParams(params);
+                if (search.trim()) {
+                  next.set('q', search.trim());
+                } else {
+                  next.delete('q');
+                }
+                setParams(next);
+              }}
+            >
+              <label>
+                Search the wall
+                <input value={search} onChange={(event) => setSearch(event.target.value)} />
+              </label>
+              <button className="btn btn-secondary" type="submit">
+                Search
+              </button>
+            </form>
             {!isCommunityConfigured ? (
               <p className="notice">
                 Community accounts are opening soon. Guides, species notes, and the kit shop already work.
               </p>
             ) : null}
 
+            {isCommunityConfigured ? (
+              <FotwBanner
+                entries={fotw}
+                winner={winner}
+                myVote={myVote}
+                canVote={Boolean(user)}
+                onVote={(entryId) => {
+                  if (!user) {
+                    return;
+                  }
+                  setMyVote(entryId);
+                  void voteFotw(entryId, user.id, fotwWeekStart())
+                    .then(() => loadFeed(limit))
+                    .catch((err) => setLoadError(errorMessage(err)));
+                }}
+              />
+            ) : null}
+
             <div className="wall-composer">
               {user ? (
                 <form onSubmit={(event) => void submitPost(event)}>
+                  <div className="sort-tabs">
+                    <button
+                      type="button"
+                      className={composerMode === 'post' ? 'sort-tab sort-tab-active' : 'sort-tab'}
+                      onClick={() => setComposerMode('post')}
+                    >
+                      Wall post
+                    </button>
+                    <button
+                      type="button"
+                      className={composerMode === 'thread' ? 'sort-tab sort-tab-active' : 'sort-tab'}
+                      onClick={() => setComposerMode('thread')}
+                    >
+                      Start a discussion
+                    </button>
+                  </div>
+                  {composerMode === 'thread' ? (
+                    <>
+                      <label>
+                        Title
+                        <input
+                          value={threadTitle}
+                          onChange={(event) => setThreadTitle(event.target.value)}
+                          minLength={4}
+                          maxLength={140}
+                          required
+                        />
+                      </label>
+                      <label>
+                        Category
+                        <select value={threadCategory} onChange={(event) => setThreadCategory(event.target.value)} required>
+                          {categories.map((item) => (
+                            <option key={item.id} value={item.id}>
+                              {item.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </>
+                  ) : null}
                   <label>
                     <span className="sr-only">Wall post</span>
                     <textarea
@@ -171,8 +356,12 @@ export const Home: React.FC = () => {
                       onChange={setPhotos}
                       variant="composer"
                     />
-                    <button className="btn btn-primary" type="submit" disabled={busy || !composer.trim()}>
-                      Post
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      disabled={busy || !composer.trim() || (composerMode === 'thread' && (!threadTitle.trim() || !threadCategory))}
+                    >
+                      {composerMode === 'thread' ? 'Post discussion' : 'Post'}
                     </button>
                   </div>
                 </form>
@@ -184,11 +373,12 @@ export const Home: React.FC = () => {
             </div>
 
             {loadError ? <p className="form-error">{loadError}</p> : null}
-            {isCommunityConfigured && feed.length === 0 && !loadError ? (
-              <p>The wall is quiet. Post a photo, start a thread, or list something for sale.</p>
+            {loading ? <FeedSkeleton /> : null}
+            {isCommunityConfigured && !loading && feed.length === 0 && !loadError ? (
+              <p className="empty-state">The wall is quiet. Post a photo, start a thread, or list something for sale.</p>
             ) : null}
 
-            <div className="wall-feed">
+            <div className="wall-feed" hidden={loading}>
               {feed.map((item) => (
                 <FeedCard
                   key={item.id}
@@ -200,10 +390,30 @@ export const Home: React.FC = () => {
                   canModerate={mod}
                   onLike={
                     item.kind === 'wall' && user
-                      ? () =>
-                          void toggleWallLike(item.post.id, user.id, liked.has(item.post.id)).then(() => loadFeed(limit))
+                      ? () => {
+                          const already = liked.has(item.post.id);
+                          setLiked((current) => {
+                            const next = new Set(current);
+                            if (already) {
+                              next.delete(item.post.id);
+                            } else {
+                              next.add(item.post.id);
+                            }
+                            return next;
+                          });
+                          setPosts((current) =>
+                            current.map((post) =>
+                              post.id === item.post.id
+                                ? { ...post, like_count: Math.max(0, post.like_count + (already ? -1 : 1)) }
+                                : post,
+                            ),
+                          );
+                          void toggleWallLike(item.post.id, user.id, already).catch(() => loadFeed(limit));
+                        }
                       : undefined
                   }
+                  crowned={item.kind === 'wall' && winner?.owner_id === item.post.author_id}
+                  onOpenPhoto={setLightbox}
                   onOpenComments={item.kind === 'wall' ? () => void openThread(item.post.id) : undefined}
                   onDraft={
                     item.kind === 'wall'
@@ -246,27 +456,31 @@ export const Home: React.FC = () => {
                 Load more
               </button>
             ) : null}
+            <Lightbox src={lightbox} onClose={() => setLightbox(null)} />
           </div>
 
           <aside className="wall-sidebar">
             <div className="wall-side-card">
-              <h2>Forum boards</h2>
+              <h2>Filter the wall</h2>
               <ul className="link-list">
-                {forumCategories.map((category) => (
-                  <li key={category.slug}>
-                    <Link to={`/forum/c/${category.slug}`}>{category.name}</Link>
+                <li>
+                  <Link to="/">All</Link>
+                </li>
+                <li>
+                  <Link to="/?c=for-sale">For sale</Link>
+                </li>
+                {forumCategories.map((item) => (
+                  <li key={item.slug}>
+                    <Link to={`/?c=${item.slug}`}>{item.name}</Link>
                   </li>
                 ))}
               </ul>
-              <p>
-                <Link to="/forum">Open the forum</Link>
-              </p>
             </div>
             <div className="wall-side-card">
               <h2>Keep reading</h2>
               <ul className="link-list">
                 <li>
-                  <Link to="/marketplace">Marketplace</Link>
+                  <Link to="/?c=for-sale">For sale</Link>
                 </li>
                 <li>
                   <Link to="/guides">Care guides</Link>
@@ -305,6 +519,8 @@ type FeedCardProps = {
   onComment?: () => void;
   onDeletePost?: () => void;
   onDeleteComment?: (comment: WallComment) => void;
+  crowned?: boolean;
+  onOpenPhoto?: (src: string) => void;
 };
 
 const FeedCard: React.FC<FeedCardProps> = ({
@@ -320,22 +536,42 @@ const FeedCard: React.FC<FeedCardProps> = ({
   onComment,
   onDeletePost,
   onDeleteComment,
+  crowned,
+  onOpenPhoto,
 }) => {
   if (item.kind === 'thread') {
     const thread = item.thread;
     return (
       <article className="wall-card">
-        <p className="kicker">Forum · {thread.category?.name ?? 'Thread'}</p>
+        {thread.category ? (
+          <Link className="chip" to={`/?c=${thread.category.slug}`}>
+            {thread.category.name}
+          </Link>
+        ) : (
+          <p className="kicker">Forum</p>
+        )}
         <MemberChip profile={thread.author} />
-        <p className="fine">{formatWhen(thread.created_at)}</p>
+        <p className="fine">{formatRelative(thread.created_at)}</p>
         <h2>
           <Link to={`/forum/t/${thread.id}`}>{thread.title}</Link>
         </h2>
         <p className="wall-body">{thread.body}</p>
-        {thread.image_urls[0] ? <img className="wall-image" src={thread.image_urls[0]} alt="" /> : null}
-        <p className="fine">
-          {thread.like_count} likes · {thread.reply_count} comments
-        </p>
+        {thread.image_urls[0] ? (
+          <button type="button" className="photo-button" onClick={() => onOpenPhoto?.(thread.image_urls[0])}>
+            <img className="wall-image" src={thread.image_urls[0]} alt="" loading="lazy" />
+          </button>
+        ) : null}
+        <FeedActions
+          kind="thread"
+          targetId={thread.id}
+          userId={userId}
+          likeCount={thread.like_count}
+          commentCount={thread.reply_count}
+          liked={false}
+          viewAllHref={`/forum/t/${thread.id}`}
+          locked={thread.locked}
+          onChanged={() => undefined}
+        />
       </article>
     );
   }
@@ -344,19 +580,35 @@ const FeedCard: React.FC<FeedCardProps> = ({
     const listing = item.listing;
     return (
       <article className="wall-card">
-        <p className="kicker">Marketplace</p>
+        <Link className="chip" to="/?c=for-sale">
+          For sale
+        </Link>
         <MemberChip profile={listing.seller} />
-        <p className="fine">{formatWhen(listing.created_at)}</p>
+        <p className="fine">{formatRelative(listing.created_at)}</p>
         <h2>
           <Link to={`/marketplace/${listing.id}`}>{listing.title}</Link>
         </h2>
-        {listing.photo_urls[0] ? <img className="wall-image" src={listing.photo_urls[0]} alt="" /> : null}
+        {listing.photo_urls[0] ? (
+          <button type="button" className="photo-button" onClick={() => onOpenPhoto?.(listing.photo_urls[0])}>
+            <img className="wall-image" src={listing.photo_urls[0]} alt="" loading="lazy" />
+          </button>
+        ) : null}
         <p className="price-sm">{formatPrice(listing.price_cents)}</p>
         <p className="wall-body">{listing.description}</p>
         <p className="fine">
           {listing.city ? `${listing.city}, ` : ''}
           {listing.state}
         </p>
+        <FeedActions
+          kind="listing"
+          targetId={listing.id}
+          userId={userId}
+          likeCount={listing.like_count ?? 0}
+          commentCount={listing.comment_count ?? 0}
+          liked={false}
+          viewAllHref={`/marketplace/${listing.id}`}
+          onChanged={() => undefined}
+        />
       </article>
     );
   }
@@ -370,7 +622,10 @@ const FeedCard: React.FC<FeedCardProps> = ({
       <div className="wall-card-head">
         <div>
           <MemberChip profile={post.author} />
-          <p className="fine">{formatWhen(post.created_at)}</p>
+          <p className="fine">
+            {formatRelative(post.created_at)}
+            {crowned ? <span className="crown-badge">Frog of the Week</span> : null}
+          </p>
         </div>
         {canManagePost ? (
           <CardMenu>
@@ -385,7 +640,9 @@ const FeedCard: React.FC<FeedCardProps> = ({
       </div>
       <p className="wall-body">{post.body}</p>
       {post.image_urls.map((url) => (
-        <img className="wall-image" key={url} src={url} alt="" />
+        <button type="button" className="photo-button" key={url} onClick={() => onOpenPhoto?.(url)}>
+          <img className="wall-image" src={url} alt="" loading="lazy" />
+        </button>
       ))}
       {showSummary ? (
         <p className="wall-summary">
@@ -421,7 +678,7 @@ const FeedCard: React.FC<FeedCardProps> = ({
               <div className="wall-card-head">
                 <div>
                   <MemberChip profile={comment.author} />
-                  <p className="fine">{formatWhen(comment.created_at)}</p>
+                  <p className="fine">{formatRelative(comment.created_at)}</p>
                 </div>
                 {userId ? (
                   <CardMenu>

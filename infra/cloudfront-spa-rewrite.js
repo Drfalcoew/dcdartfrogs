@@ -20,6 +20,9 @@ function handler(event) {
 
   var spa =
     uri.indexOf('/forum/t/') === 0 ||
+    uri === '/forum' ||
+    uri.indexOf('/forum/c/') === 0 ||
+    uri === '/marketplace' ||
     uri.indexOf('/marketplace/') === 0 ||
     uri.indexOf('/u/') === 0 ||
     uri.indexOf('/messages') === 0 ||

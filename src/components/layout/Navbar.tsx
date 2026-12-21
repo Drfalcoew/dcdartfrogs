@@ -6,8 +6,7 @@ import { fetchUnreadCount } from '../../lib/community/api';
 import { isModeratorRole } from '../../lib/community/username';
 
 const links = [
-  { to: '/', label: 'Community', end: true },
-  { to: '/marketplace', label: 'Marketplace' },
+  { to: '/', label: 'Home', end: true },
   { to: '/guides', label: 'Guides' },
   { to: '/species', label: 'Species' },
   { to: shopHomePath, label: 'Shop' },

@@ -19,10 +19,10 @@ export const Footer: React.FC = () => {
           <p className="footer-label">Community</p>
           <ul className="footer-links">
             <li>
-              <Link to="/forum">Forum</Link>
+              <Link to="/">Home</Link>
             </li>
             <li>
-              <Link to="/marketplace">Marketplace</Link>
+              <Link to="/?c=for-sale">For sale</Link>
             </li>
             <li>
               <Link to="/guidelines">Guidelines</Link>
