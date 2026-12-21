@@ -134,7 +134,9 @@ export type WallPost = {
   comment_count: number;
   deleted_at: string | null;
   created_at: string;
+  category_id?: string | null;
   author?: Profile | null;
+  category?: ForumCategory | null;
 };
 
 export type WallComment = {

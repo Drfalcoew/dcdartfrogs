@@ -6,9 +6,12 @@ import { OpeningSoon } from '../../components/community/OpeningSoon';
 import { MemberChip } from '../../components/community/MemberChip';
 import { MentionText } from '../../components/community/MentionText';
 import { ReportForm } from '../../components/community/ReportForm';
+import { CardMenu } from '../../components/community/CardMenu';
+import { FeedActions } from '../../components/community/FeedActions';
+import { formatRelative } from '../../lib/community/format';
 import { fetchListing, leaveFeedback, startConversation, updateListing } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
-import { formatPrice, formatWhen, listingCategoryLabel } from '../../lib/community/format';
+import { formatPrice } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
 import { isModeratorRole } from '../../lib/community/username';
 import { Listing } from '../../lib/community/types';
@@ -89,15 +92,50 @@ export const ListingPage: React.FC = () => {
         path={`/marketplace/${listing.id}`}
         image={listing.photo_urls[0]}
       />
-      <Section className="page-intro">
-        <p className="kicker">{listingCategoryLabel(listing.category)}</p>
-        <h1>{listing.title}</h1>
-        <p className="price">{formatPrice(listing.price_cents)}</p>
-        <p className="fine">
-          {listing.status.toUpperCase()} · {listing.city ? `${listing.city}, ` : ''}
-          {listing.state} · {formatWhen(listing.created_at)}
-        </p>
-        <MemberChip profile={listing.seller} />
+      <Section className="wall-page">
+        <article className="wall-card post-view">
+        <div className="wall-card-head">
+          <MemberChip profile={listing.seller} meta={formatRelative(listing.created_at)} />
+          <Link className="chip" to="/?c=for-sale">
+            For sale
+          </Link>
+          <CardMenu>
+            {owner || mod
+              ? (['active', 'pending', 'sold'] as const).map((status) => (
+                  <button
+                    key={status}
+                    type="button"
+                    className="card-menu-item"
+                    onClick={() => void updateListing(listing.id, { status }).then(() => reload())}
+                  >
+                    Mark {status}
+                  </button>
+                ))
+              : null}
+            {owner || mod ? (
+              <button
+                type="button"
+                className="card-menu-item"
+                onClick={() =>
+                  void updateListing(listing.id, { deleted_at: new Date().toISOString() }).then(() =>
+                    navigate('/?c=for-sale'),
+                  )
+                }
+              >
+                Delete
+              </button>
+            ) : null}
+            <ReportForm targetType="listing" targetId={listing.id} trigger="menu" />
+          </CardMenu>
+        </div>
+        <h1 className="post-view-title">{listing.title}</h1>
+        <div className="listing-meta">
+          <p className="price-sm">{formatPrice(listing.price_cents)}</p>
+          <p className="fine">
+            {listing.city ? `${listing.city}, ` : ''}
+            {listing.state}
+          </p>
+        </div>
         {listing.photo_urls.length ? (
           <div className="photo-grid">
             {listing.photo_urls.map((url) => (
@@ -164,32 +202,18 @@ export const ListingPage: React.FC = () => {
             </Link>
           ) : null}
         </div>
-        {owner || mod ? (
-          <div className="hero-actions">
-            {(['active', 'pending', 'sold'] as const).map((status) => (
-              <button
-                key={status}
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => void updateListing(listing.id, { status }).then(() => reload())}
-              >
-                Mark {status}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() =>
-                void updateListing(listing.id, { deleted_at: new Date().toISOString() }).then(() =>
-                  navigate('/?c=for-sale'),
-                )
-              }
-            >
-              Remove listing
-            </button>
-          </div>
-        ) : null}
-        <ReportForm targetType="listing" targetId={listing.id} />
+        <FeedActions
+          kind="listing"
+          targetId={listing.id}
+          userId={user?.id}
+          likeCount={listing.like_count ?? 0}
+          commentCount={listing.comment_count ?? 0}
+          liked={false}
+          viewAllHref={`/marketplace/${listing.id}`}
+          defaultOpen
+          onChanged={() => void reload()}
+        />
+        </article>
         {user && listing.status === 'sold' && listing.seller && user.id !== listing.seller_id ? (
           <form
             className="form"

@@ -29,6 +29,7 @@ type FeedActionsProps = {
   saved?: boolean;
   viewAllHref: string;
   locked?: boolean;
+  defaultOpen?: boolean;
   onChanged: () => void;
 };
 
@@ -41,12 +42,13 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
   liked,
   saved,
   locked,
+  defaultOpen,
   onChanged,
 }: FeedActionsProps) => {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const goSignIn = () => navigate(loginHref());
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(defaultOpen));
   const [showAll, setShowAll] = useState(false);
   const [draft, setDraft] = useState('');
   const [posts, setPosts] = useState<Post[]>([]);
@@ -56,6 +58,18 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
   const [localLikes, setLocalLikes] = useState(likeCount);
   const [localSaved, setLocalSaved] = useState(Boolean(saved));
   const [posting, setPosting] = useState(false);
+
+  useEffect(() => {
+    if (!defaultOpen) {
+      return;
+    }
+    void loadComments().catch((err) => {
+      const message = errorMessage(err);
+      setError(message);
+      showToast(message);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultOpen, targetId]);
 
   useEffect(() => {
     if (!userId) {
@@ -133,15 +147,21 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
               });
             }}
           >
-            Like{localLikes ? ` · ${localLikes}` : ''}
+            <ThumbIcon />
+            <span className="wall-action-word">Like</span>
+            {localLikes ? <span className="wall-action-count">{localLikes}</span> : null}
           </button>
         ) : (
           <button type="button" className="wall-action" onClick={goSignIn}>
-            Like{likeCount ? ` · ${likeCount}` : ''}
+            <ThumbIcon />
+            <span className="wall-action-word">Like</span>
+            {likeCount ? <span className="wall-action-count">{likeCount}</span> : null}
           </button>
         )}
         <button type="button" className="wall-action" onClick={() => void toggleComments()}>
-          Comment{commentCount ? ` · ${commentCount}` : ''}
+          <CommentIcon />
+          <span className="wall-action-word">Comment</span>
+          {commentCount ? <span className="wall-action-count">{commentCount}</span> : null}
         </button>
         {kind === 'listing' ? (
           <button
@@ -161,7 +181,7 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
               });
             }}
           >
-            {localSaved ? 'Saved' : 'Save'}
+            <span className="wall-action-word">{localSaved ? 'Saved' : 'Save'}</span>
           </button>
         ) : null}
       </div>
@@ -249,3 +269,18 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
     </div>
   );
 };
+
+const ThumbIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path
+      fill="currentColor"
+      d="M2 21h4V9H2v12zm20-11.2c0-1-.8-1.8-1.8-1.8h-5.3l.8-3.8.1-.6c0-.4-.2-.8-.4-1.1L14.2 2 8.6 7.6C8.2 8 8 8.5 8 9v10c0 1.1.9 2 2 2h7.5c.8 0 1.5-.5 1.8-1.2l2.5-5.9c.1-.2.2-.5.2-.7v-1.4z"
+    />
+  </svg>
+);
+
+const CommentIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z" />
+  </svg>
+);
