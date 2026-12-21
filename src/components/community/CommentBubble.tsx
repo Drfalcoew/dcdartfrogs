@@ -64,15 +64,19 @@ export const CommentComposer: React.FC<{
   name?: string;
   value: string;
   placeholder: string;
+  busy?: boolean;
   onChange: (value: string) => void;
   onSubmit: () => void;
-}> = ({ avatarUrl, name = 'You', value, placeholder, onChange, onSubmit }) => {
+}> = ({ avatarUrl, name = 'You', value, placeholder, busy, onChange, onSubmit }) => {
+  const canSend = Boolean(value.trim()) && !busy;
   return (
     <form
       className="comment-composer"
       onSubmit={(event) => {
         event.preventDefault();
-        onSubmit();
+        if (canSend) {
+          onSubmit();
+        }
       }}
     >
       {avatarUrl ? (
@@ -82,13 +86,21 @@ export const CommentComposer: React.FC<{
           {name.slice(0, 1).toUpperCase()}
         </span>
       )}
-      <input
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        maxLength={2000}
-        required
-      />
+      <div className="comment-pill">
+        <input
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          maxLength={2000}
+          enterKeyHint="send"
+          autoComplete="off"
+        />
+        <button type="submit" className="comment-send" aria-label="Send comment" disabled={!canSend}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="currentColor" d="M3.4 20.6 21 12 3.4 3.4l.1 6.7L15 12 3.5 13.9z" />
+          </svg>
+        </button>
+      </div>
     </form>
   );
 };

@@ -55,6 +55,7 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
   const [localLiked, setLocalLiked] = useState(liked);
   const [localLikes, setLocalLikes] = useState(likeCount);
   const [localSaved, setLocalSaved] = useState(Boolean(saved));
+  const [posting, setPosting] = useState(false);
 
   useEffect(() => {
     if (!userId) {
@@ -205,16 +206,23 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
               name={profile?.display_name}
               value={draft}
               placeholder={kind === 'listing' ? 'Ask a question' : 'Write a reply'}
+              busy={posting}
               onChange={setDraft}
               onSubmit={() => {
                 const body = draft.trim();
-                if (!body) {
+                if (!body || posting) {
                   return;
                 }
+                setPosting(true);
+                setError('');
                 const action =
                   kind === 'thread'
-                    ? createPost({ threadId: targetId, authorId: userId, body, imageUrls: [] })
-                    : createListingComment({ listingId: targetId, authorId: userId, body });
+                    ? createPost({ threadId: targetId, authorId: userId, body, imageUrls: [] }).then((post) => {
+                        setPosts((current) => [...current, { ...post, author: profile }]);
+                      })
+                    : createListingComment({ listingId: targetId, authorId: userId, body }).then((comment) => {
+                        setComments((current) => [...current, comment]);
+                      });
                 void action
                   .then(async () => {
                     setDraft('');
@@ -226,7 +234,8 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
                     const message = errorMessage(err, 'Could not post that comment.');
                     setError(message);
                     showToast(message);
-                  });
+                  })
+                  .finally(() => setPosting(false));
               }}
             />
           ) : (

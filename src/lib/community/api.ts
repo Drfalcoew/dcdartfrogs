@@ -777,16 +777,22 @@ export const createWallComment = async (input: {
   postId: string;
   authorId: string;
   body: string;
-}): Promise<void> => {
+}): Promise<WallComment> => {
   const client = requireSupabase();
-  const { error } = await client.from('wall_comments').insert({
-    post_id: input.postId,
-    author_id: input.authorId,
-    body: input.body,
-  });
+  const { data, error } = await client
+    .from('wall_comments')
+    .insert({
+      post_id: input.postId,
+      author_id: input.authorId,
+      body: input.body,
+    })
+    .select(`*, author:profiles!wall_comments_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .single();
   if (error) {
     throw error;
   }
+  const comment = data as WallComment;
+  return { ...comment, author: asProfile(comment.author) };
 };
 
 export const deleteWallComment = async (commentId: string): Promise<void> => {
@@ -988,16 +994,22 @@ export const createListingComment = async (input: {
   listingId: string;
   authorId: string;
   body: string;
-}): Promise<void> => {
+}): Promise<ListingComment> => {
   const client = requireSupabase();
-  const { error } = await client.from('listing_comments').insert({
-    listing_id: input.listingId,
-    author_id: input.authorId,
-    body: input.body,
-  });
+  const { data, error } = await client
+    .from('listing_comments')
+    .insert({
+      listing_id: input.listingId,
+      author_id: input.authorId,
+      body: input.body,
+    })
+    .select(`*, author:profiles!listing_comments_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .single();
   if (error) {
     throw error;
   }
+  const comment = data as ListingComment;
+  return { ...comment, author: asProfile(comment.author) };
 };
 
 export const deleteListingComment = async (id: string): Promise<void> => {

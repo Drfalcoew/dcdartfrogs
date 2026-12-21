@@ -23,13 +23,13 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
 }
 
 body,
 #root {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
 }
 
@@ -133,6 +133,7 @@ a:hover {
   top: 0;
   z-index: 20;
   width: 100%;
+  max-width: 100%;
   background: #030712;
   border-bottom: 1px solid #262a34;
 }
@@ -1307,6 +1308,19 @@ figcaption,
   border: 0;
 }
 
+input.sr-only,
+.wall-composer input.sr-only {
+  position: absolute;
+  width: 1px;
+  max-width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
 .wall-page {
   padding-top: 1.5rem;
 }
@@ -1344,11 +1358,21 @@ figcaption,
   margin: 0 0 1rem;
 }
 
-.wall-composer input,
+.wall-composer,
+.wall-composer form,
+.fotw-banner,
+.fotw-row {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.wall-composer input:not(.sr-only),
 .wall-composer select,
 .wall-composer textarea,
 .wall-comment-form input {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   font: inherit;
   padding: 0.7rem 0.75rem;
   border: 1px solid #cfc6ba;
@@ -1405,11 +1429,14 @@ figcaption,
 }
 
 .composer-photos {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .composer-photo-btn {
@@ -1909,15 +1936,46 @@ figcaption,
   gap: 0.5rem;
   align-items: center;
   margin-top: 0.5rem;
+  max-width: 100%;
+}
+
+.comment-pill {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background: #f0f2f5;
+  border-radius: 999px;
+  padding: 0.15rem 0.2rem 0.15rem 0.85rem;
 }
 
 .comment-composer input {
+  flex: 1;
+  min-width: 0;
   width: 100%;
   border: 0;
-  background: #f0f2f5;
-  border-radius: 999px;
-  padding: 0.55rem 0.85rem;
+  background: transparent;
+  padding: 0.45rem 0.35rem 0.45rem 0;
   font: inherit;
+}
+
+.comment-send {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.comment-send:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .wall-card-head .chip {
@@ -1934,8 +1992,10 @@ figcaption,
 
 .sort-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
   margin-bottom: 0.85rem;
+  max-width: 100%;
 }
 
 .sort-tab {
@@ -2160,6 +2220,7 @@ figcaption,
     right: 0;
     bottom: 0;
     width: 100%;
+    max-width: 100%;
     z-index: 25;
     background: #030712;
     border-top: 1px solid #262a34;
