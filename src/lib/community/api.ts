@@ -1,0 +1,647 @@
+import { PAGE_SIZE } from '../../data/community';
+import { requireSupabase, supabase } from '../supabase';
+import { dollarsToCentsBound, ListingFilters, listingSortColumn } from './filters';
+import {
+  Conversation,
+  Feedback,
+  ForumCategory,
+  Listing,
+  Message,
+  Post,
+  Profile,
+  Report,
+  Thread,
+} from './types';
+
+const PROFILE_FIELDS =
+  'id, username, display_name, avatar_url, region, bio, joined_at, role, verified_breeder';
+
+const asProfile = (value: unknown): Profile | null => {
+  if (!value || typeof value !== 'object') {
+    return null;
+  }
+  return value as Profile;
+};
+
+export const fetchProfileById = async (id: string): Promise<Profile | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from('profiles').select(PROFILE_FIELDS).eq('id', id).maybeSingle();
+  if (error) {
+    throw error;
+  }
+  return (data as Profile | null) ?? null;
+};
+
+export const fetchProfileByUsername = async (username: string): Promise<Profile | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('profiles')
+    .select(PROFILE_FIELDS)
+    .eq('username', username.toLowerCase())
+    .maybeSingle();
+  if (error) {
+    throw error;
+  }
+  return (data as Profile | null) ?? null;
+};
+
+export const updateOwnProfile = async (
+  id: string,
+  patch: Partial<Pick<Profile, 'username' | 'display_name' | 'avatar_url' | 'region' | 'bio'>>,
+): Promise<Profile> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from('profiles').update(patch).eq('id', id).select(PROFILE_FIELDS).single();
+  if (error) {
+    throw error;
+  }
+  return data as Profile;
+};
+
+export const fetchCategories = async (): Promise<ForumCategory[]> => {
+  if (!supabase) {
+    return [];
+  }
+  const { data, error } = await supabase.from('forum_categories').select('*').order('sort_order');
+  if (error) {
+    throw error;
+  }
+  return (data as ForumCategory[]) ?? [];
+};
+
+export const fetchThreads = async (options: {
+  categoryId?: string;
+  query?: string;
+  page?: number;
+}): Promise<{ threads: Thread[]; count: number }> => {
+  if (!supabase) {
+    return { threads: [], count: 0 };
+  }
+  const page = options.page ?? 1;
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+  let request = supabase
+    .from('threads')
+    .select(`*, author:profiles!threads_author_id_fkey(${PROFILE_FIELDS}), category:forum_categories(*)`, {
+      count: 'exact',
+    })
+    .is('deleted_at', null)
+    .order('pinned', { ascending: false })
+    .order('last_activity_at', { ascending: false })
+    .range(from, to);
+
+  if (options.categoryId) {
+    request = request.eq('category_id', options.categoryId);
+  }
+  if (options.query?.trim()) {
+    request = request.textSearch('search_vector', options.query.trim(), { type: 'plain', config: 'english' });
+  }
+
+  const { data, error, count } = await request;
+  if (error) {
+    throw error;
+  }
+  const threads = ((data as Thread[]) ?? []).map((thread) => ({
+    ...thread,
+    author: asProfile(thread.author),
+    category: (thread.category as ForumCategory | null) ?? null,
+  }));
+  return { threads, count: count ?? threads.length };
+};
+
+export const fetchThread = async (id: string): Promise<Thread | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('threads')
+    .select(`*, author:profiles!threads_author_id_fkey(${PROFILE_FIELDS}), category:forum_categories(*)`)
+    .eq('id', id)
+    .maybeSingle();
+  if (error) {
+    throw error;
+  }
+  if (!data) {
+    return null;
+  }
+  const thread = data as Thread;
+  return {
+    ...thread,
+    author: asProfile(thread.author),
+    category: (thread.category as ForumCategory | null) ?? null,
+  };
+};
+
+export const fetchPosts = async (threadId: string, page = 1): Promise<{ posts: Post[]; count: number }> => {
+  const client = requireSupabase();
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+  const { data, error, count } = await client
+    .from('posts')
+    .select(`*, author:profiles!posts_author_id_fkey(${PROFILE_FIELDS})`, { count: 'exact' })
+    .eq('thread_id', threadId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: true })
+    .range(from, to);
+  if (error) {
+    throw error;
+  }
+  const posts = ((data as Post[]) ?? []).map((post) => ({ ...post, author: asProfile(post.author) }));
+  return { posts, count: count ?? posts.length };
+};
+
+export const createThread = async (input: {
+  categoryId: string;
+  authorId: string;
+  title: string;
+  body: string;
+  imageUrls: string[];
+}): Promise<Thread> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('threads')
+    .insert({
+      category_id: input.categoryId,
+      author_id: input.authorId,
+      title: input.title,
+      body: input.body,
+      image_urls: input.imageUrls,
+    })
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as Thread;
+};
+
+export const createPost = async (input: {
+  threadId: string;
+  authorId: string;
+  body: string;
+  imageUrls: string[];
+}): Promise<Post> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('posts')
+    .insert({
+      thread_id: input.threadId,
+      author_id: input.authorId,
+      body: input.body,
+      image_urls: input.imageUrls,
+    })
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as Post;
+};
+
+export const toggleThreadLike = async (threadId: string, userId: string, liked: boolean): Promise<void> => {
+  const client = requireSupabase();
+  if (liked) {
+    const { error } = await client.from('thread_likes').delete().eq('thread_id', threadId).eq('user_id', userId);
+    if (error) {
+      throw error;
+    }
+    return;
+  }
+  const { error } = await client.from('thread_likes').insert({ thread_id: threadId, user_id: userId });
+  if (error) {
+    throw error;
+  }
+};
+
+export const togglePostLike = async (postId: string, userId: string, liked: boolean): Promise<void> => {
+  const client = requireSupabase();
+  if (liked) {
+    const { error } = await client.from('post_likes').delete().eq('post_id', postId).eq('user_id', userId);
+    if (error) {
+      throw error;
+    }
+    return;
+  }
+  const { error } = await client.from('post_likes').insert({ post_id: postId, user_id: userId });
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchLikedThreadIds = async (userId: string, threadIds: string[]): Promise<Set<string>> => {
+  if (!threadIds.length) {
+    return new Set();
+  }
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('thread_likes')
+    .select('thread_id')
+    .eq('user_id', userId)
+    .in('thread_id', threadIds);
+  if (error) {
+    throw error;
+  }
+  return new Set((data ?? []).map((row) => row.thread_id as string));
+};
+
+export const fetchLikedPostIds = async (userId: string, postIds: string[]): Promise<Set<string>> => {
+  if (!postIds.length) {
+    return new Set();
+  }
+  const client = requireSupabase();
+  const { data, error } = await client.from('post_likes').select('post_id').eq('user_id', userId).in('post_id', postIds);
+  if (error) {
+    throw error;
+  }
+  return new Set((data ?? []).map((row) => row.post_id as string));
+};
+
+export const moderateThread = async (
+  threadId: string,
+  patch: Partial<Pick<Thread, 'pinned' | 'locked' | 'deleted_at'>>,
+): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('threads').update(patch).eq('id', threadId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const moderatePost = async (postId: string, deletedAt: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('posts').update({ deleted_at: deletedAt }).eq('id', postId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchListings = async (
+  filters: ListingFilters,
+  page = 1,
+): Promise<{ listings: Listing[]; count: number }> => {
+  if (!supabase) {
+    return { listings: [], count: 0 };
+  }
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+  const sort = listingSortColumn(filters.sort);
+  let request = supabase
+    .from('listings')
+    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS})`, { count: 'exact' })
+    .is('deleted_at', null)
+    .order(sort.column, { ascending: sort.ascending })
+    .range(from, to);
+
+  const status = filters.status ?? 'active';
+  if (status !== 'all') {
+    request = request.eq('status', status);
+  }
+  if (filters.category) {
+    request = request.eq('category', filters.category);
+  }
+  if (filters.state) {
+    request = request.eq('state', filters.state);
+  }
+  if (filters.species?.trim()) {
+    request = request.ilike('species', `%${filters.species.trim()}%`);
+  }
+  const min = dollarsToCentsBound(filters.minPrice);
+  const max = dollarsToCentsBound(filters.maxPrice);
+  if (min !== null) {
+    request = request.gte('price_cents', min);
+  }
+  if (max !== null) {
+    request = request.lte('price_cents', max);
+  }
+  if (filters.query?.trim()) {
+    request = request.textSearch('search_vector', filters.query.trim(), { type: 'plain', config: 'english' });
+  }
+
+  const { data, error, count } = await request;
+  if (error) {
+    throw error;
+  }
+  const listings = ((data as Listing[]) ?? []).map((listing) => ({
+    ...listing,
+    seller: asProfile(listing.seller),
+  }));
+  return { listings, count: count ?? listings.length };
+};
+
+export const fetchListing = async (id: string): Promise<Listing | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('listings')
+    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS})`)
+    .eq('id', id)
+    .maybeSingle();
+  if (error) {
+    throw error;
+  }
+  if (!data) {
+    return null;
+  }
+  const listing = data as Listing;
+  return { ...listing, seller: asProfile(listing.seller) };
+};
+
+export const fetchSellerListings = async (sellerId: string): Promise<Listing[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('listings')
+    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS})`)
+    .eq('seller_id', sellerId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false });
+  if (error) {
+    throw error;
+  }
+  return ((data as Listing[]) ?? []).map((listing) => ({ ...listing, seller: asProfile(listing.seller) }));
+};
+
+export const createListing = async (
+  input: Omit<Listing, 'id' | 'created_at' | 'deleted_at' | 'seller' | 'status'> & { status?: Listing['status'] },
+): Promise<Listing> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('listings')
+    .insert({
+      seller_id: input.seller_id,
+      title: input.title,
+      description: input.description,
+      category: input.category,
+      species: input.species,
+      morph: input.morph,
+      sex: input.sex,
+      age: input.age,
+      quantity: input.quantity,
+      price_cents: input.price_cents,
+      photo_urls: input.photo_urls,
+      state: input.state,
+      city: input.city,
+      shipping: input.shipping,
+      local_pickup: input.local_pickup,
+      status: 'active',
+    })
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as Listing;
+};
+
+export const updateListing = async (id: string, patch: Partial<Listing>): Promise<void> => {
+  const client = requireSupabase();
+  const { seller: _seller, ...rest } = patch;
+  const { error } = await client.from('listings').update(rest).eq('id', id);
+  if (error) {
+    throw error;
+  }
+};
+
+export const startConversation = async (otherId: string, listingId?: string | null): Promise<string> => {
+  const client = requireSupabase();
+  const { data, error } = await client.rpc('start_conversation', {
+    other_id: otherId,
+    about_listing: listingId ?? null,
+  });
+  if (error) {
+    throw error;
+  }
+  return data as string;
+};
+
+export const fetchConversations = async (userId: string): Promise<Conversation[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('conversations')
+    .select('*')
+    .or(`user_low.eq.${userId},user_high.eq.${userId}`)
+    .order('last_message_at', { ascending: false });
+  if (error) {
+    throw error;
+  }
+  return (data as Conversation[]) ?? [];
+};
+
+export const fetchConversation = async (id: string): Promise<Conversation | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from('conversations').select('*').eq('id', id).maybeSingle();
+  if (error) {
+    throw error;
+  }
+  return (data as Conversation | null) ?? null;
+};
+
+export const fetchMessages = async (conversationId: string): Promise<Message[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('messages')
+    .select('*')
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: true });
+  if (error) {
+    throw error;
+  }
+  return (data as Message[]) ?? [];
+};
+
+export const sendMessage = async (conversationId: string, senderId: string, body: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('messages').insert({
+    conversation_id: conversationId,
+    sender_id: senderId,
+    body,
+  });
+  if (error) {
+    throw error;
+  }
+};
+
+export const markConversationRead = async (conversationId: string, userId: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('conversation_reads').upsert({
+    conversation_id: conversationId,
+    user_id: userId,
+    last_read_at: new Date().toISOString(),
+  });
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchUnreadCount = async (userId: string): Promise<number> => {
+  if (!supabase) {
+    return 0;
+  }
+  const conversations = await fetchConversations(userId);
+  if (!conversations.length) {
+    return 0;
+  }
+  const ids = conversations.map((item) => item.id);
+  const { data: reads, error: readError } = await supabase
+    .from('conversation_reads')
+    .select('conversation_id, last_read_at')
+    .eq('user_id', userId)
+    .in('conversation_id', ids);
+  if (readError) {
+    throw readError;
+  }
+  const readMap = new Map((reads ?? []).map((row) => [row.conversation_id as string, row.last_read_at as string]));
+  let unread = 0;
+  for (const conversation of conversations) {
+    const since = readMap.get(conversation.id) ?? '1970-01-01T00:00:00Z';
+    const { count, error } = await supabase
+      .from('messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('conversation_id', conversation.id)
+      .neq('sender_id', userId)
+      .gt('created_at', since);
+    if (error) {
+      throw error;
+    }
+    unread += count ?? 0;
+  }
+  return unread;
+};
+
+export const createReport = async (input: {
+  reporterId: string;
+  targetType: Report['target_type'];
+  targetId: string;
+  reason: string;
+  details?: string;
+}): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('reports').insert({
+    reporter_id: input.reporterId,
+    target_type: input.targetType,
+    target_id: input.targetId,
+    reason: input.reason,
+    details: input.details ?? null,
+  });
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchOpenReports = async (): Promise<Report[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('reports')
+    .select('*')
+    .eq('status', 'open')
+    .order('created_at', { ascending: false });
+  if (error) {
+    throw error;
+  }
+  return (data as Report[]) ?? [];
+};
+
+export const resolveReport = async (
+  id: string,
+  status: 'resolved' | 'dismissed',
+  resolverId: string,
+): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client
+    .from('reports')
+    .update({ status, resolver_id: resolverId, resolved_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) {
+    throw error;
+  }
+};
+
+export const blockUser = async (blockerId: string, blockedId: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('blocks').insert({ blocker_id: blockerId, blocked_id: blockedId });
+  if (error) {
+    throw error;
+  }
+};
+
+export const unblockUser = async (blockerId: string, blockedId: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('blocks').delete().eq('blocker_id', blockerId).eq('blocked_id', blockedId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchBlockedIds = async (userId: string): Promise<Set<string>> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from('blocks').select('blocked_id').eq('blocker_id', userId);
+  if (error) {
+    throw error;
+  }
+  return new Set((data ?? []).map((row) => row.blocked_id as string));
+};
+
+export const fetchFeedbackForUser = async (userId: string): Promise<Feedback[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('feedback')
+    .select(`*, from_profile:profiles!feedback_from_id_fkey(${PROFILE_FIELDS})`)
+    .eq('to_id', userId)
+    .order('created_at', { ascending: false });
+  if (error) {
+    throw error;
+  }
+  return ((data as Feedback[]) ?? []).map((item) => ({
+    ...item,
+    from_profile: asProfile(item.from_profile),
+  }));
+};
+
+export const leaveFeedback = async (input: {
+  fromId: string;
+  toId: string;
+  listingId: string;
+  rating: Feedback['rating'];
+  comment?: string;
+}): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('feedback').insert({
+    from_id: input.fromId,
+    to_id: input.toId,
+    listing_id: input.listingId,
+    rating: input.rating,
+    comment: input.comment ?? null,
+  });
+  if (error) {
+    throw error;
+  }
+};
+
+export const uploadCommunityImage = async (
+  bucket: 'avatars' | 'forum' | 'listings',
+  userId: string,
+  blob: Blob,
+): Promise<string> => {
+  const client = requireSupabase();
+  const path = `${userId}/${crypto.randomUUID()}.jpg`;
+  const { error } = await client.storage.from(bucket).upload(path, blob, {
+    contentType: 'image/jpeg',
+    upsert: false,
+  });
+  if (error) {
+    throw error;
+  }
+  const { data } = client.storage.from(bucket).getPublicUrl(path);
+  return data.publicUrl;
+};
+
+export const setVerifiedBreeder = async (userId: string, verified: boolean): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('profiles').update({ verified_breeder: verified }).eq('id', userId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const setUserRole = async (userId: string, role: Profile['role']): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('profiles').update({ role }).eq('id', userId);
+  if (error) {
+    throw error;
+  }
+};

@@ -1,23 +1,57 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { JsonLd } from '../../components/seo/JsonLd';
 import { Section } from '../../components/ui/Section';
-import { KitChoices } from '../../components/shop/KitChoices';
-import { kits, site } from '../../data/site';
-import { kitPath } from '../../data/paths';
-import { twentyGallonPhotos } from '../../data/photos';
-import { trackSelectItem } from '../../lib/analytics';
+import { MemberChip } from '../../components/community/MemberChip';
+import { forumCategories } from '../../data/community';
+import { site } from '../../data/site';
+import { shopHomePath } from '../../data/paths';
+import { roomPhotos } from '../../data/photos';
+import { fetchListings, fetchThreads } from '../../lib/community/api';
+import { isCommunityConfigured } from '../../lib/community/config';
+import { formatPrice, formatWhen } from '../../lib/community/format';
+import { Listing, Thread } from '../../lib/community/types';
+import { useAuth } from '../../context/AuthContext';
 
-const hero = twentyGallonPhotos[0];
+const hero = roomPhotos[0];
 
 export const Home: React.FC = () => {
+  const { user } = useAuth();
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    if (!isCommunityConfigured) {
+      return;
+    }
+    let active = true;
+    Promise.all([fetchThreads({ page: 1 }), fetchListings({ status: 'active', sort: 'newest' }, 1)])
+      .then(([threadResult, listingResult]) => {
+        if (!active) {
+          return;
+        }
+        setThreads(threadResult.threads.slice(0, 6));
+        setListings(listingResult.listings.slice(0, 6));
+      })
+      .catch(() => {
+        if (active) {
+          setLoadError('Live posts could not be loaded right now. Guides and the shop still work.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <>
       <Seo
-        title="DC Dart Frogs — 10-gallon and 20-gallon conversion kits"
-        description={site.description}
+        title="DC Dart Frogs — dart frog community, marketplace, and care notes"
+        description="A free home for dart frog keepers: discussion, buy-and-sell listings, care guides, and conversion kits. Captive-bred animals only."
         path="/"
+        image={hero.src}
       />
       <JsonLd
         id="home-org-jsonld"
@@ -25,23 +59,21 @@ export const Home: React.FC = () => {
           '@context': 'https://schema.org',
           '@graph': [
             {
-              '@type': 'OnlineStore',
+              '@type': 'Organization',
               name: site.name,
               url: site.url,
-              image: `${site.url}/images/products/10g-vertical-kit-front.webp`,
-              description: site.description,
               founder: { '@type': 'Person', name: site.owner },
               areaServed: 'US',
-              address: {
-                '@type': 'PostalAddress',
-                addressRegion: 'CA',
-                addressCountry: 'US',
-              },
             },
             {
               '@type': 'WebSite',
               name: site.name,
               url: site.url,
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: `${site.url}/forum?q={search_term_string}`,
+                'query-input': 'required name=search_term_string',
+              },
             },
           ],
         }}
@@ -50,96 +82,141 @@ export const Home: React.FC = () => {
       <Section className="hero">
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="kicker">Printed by a keeper</p>
-            <h1>Dart frog fronts. Two sizes.</h1>
+            <p className="kicker">A free keeper community</p>
+            <h1>Talk frogs. Trade with keepers.</h1>
             <p className="lede">
-              A printed door for a Petco Imagitarium aquarium, stood on end. 10-gallon{' '}
-              {kits[0].priceLabel}. 20-gallon {kits[1].priceLabel}. Same front, scaled to that tank.
-              These do not fit other brands. {site.owner} prints them in {site.location}. The glass
-              is not included.
+              Discussion, a buy-and-sell board, and free messages between members. The kit shop is
+              still here under Shop. Captive-bred animals only, and follow your local laws.
             </p>
             <div className="hero-actions">
-              <a className="btn btn-primary" href={kits[0].stripeUrl}>
-                Buy the 10-gallon — {kits[0].priceLabel}
-              </a>
-              <Link
-                className="btn btn-secondary"
-                to={kitPath(kits[1].slug)}
-                onClick={() => trackSelectItem(kits[1], 'Home')}
-              >
-                See the 20-gallon — {kits[1].priceLabel}
+              {user ? (
+                <Link className="btn btn-primary" to="/forum/new">
+                  Start a thread
+                </Link>
+              ) : (
+                <Link className="btn btn-primary" to="/login">
+                  Join free
+                </Link>
+              )}
+              <Link className="btn btn-secondary" to="/marketplace">
+                Browse the marketplace
               </Link>
             </div>
-            <p className="hero-trust">
-              <span>Printed to order</span>
-              <span aria-hidden="true">·</span>
-              <span>California</span>
-              <span aria-hidden="true">·</span>
-              <span>Imagitarium only</span>
-            </p>
+            {!isCommunityConfigured ? (
+              <p className="notice">
+                Community accounts are opening soon. Guides, species notes, and the kit shop already
+                work.
+              </p>
+            ) : null}
           </div>
-
           <div className="hero-media">
-            <img
-              className="hero-photo"
-              src={hero.src}
-              alt={hero.alt}
-              width={hero.width}
-              height={hero.height}
-            />
+            <img className="hero-photo" src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} />
           </div>
         </div>
       </Section>
 
       <Section>
         <div className="section-head">
-          <p className="kicker">The kits</p>
-          <h2>Imagitarium only. 10 or 20 gallon.</h2>
+          <p className="kicker">Forum</p>
+          <h2>Latest threads</h2>
         </div>
-        <KitChoices />
+        {loadError ? <p className="form-error">{loadError}</p> : null}
+        {!isCommunityConfigured ? (
+          <p>Threads will show here when the community database is connected.</p>
+        ) : threads.length === 0 ? (
+          <p>
+            No threads yet. <Link to="/forum">Open the forum</Link> and start the first one.
+          </p>
+        ) : (
+          <ul className="stack-list">
+            {threads.map((thread) => (
+              <li key={thread.id}>
+                <Link to={`/forum/t/${thread.id}`}>{thread.title}</Link>
+                <p className="fine">
+                  {thread.category?.name ?? 'Forum'} · {thread.reply_count} replies ·{' '}
+                  {formatWhen(thread.last_activity_at)}
+                </p>
+                <MemberChip profile={thread.author} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <p>
+          <Link to="/forum">All forum categories</Link>
+        </p>
+      </Section>
+
+      <Section className="band">
+        <div className="section-head">
+          <p className="kicker">Marketplace</p>
+          <h2>Newest listings</h2>
+        </div>
+        {!isCommunityConfigured ? (
+          <p>Listings will show here when the community database is connected.</p>
+        ) : listings.length === 0 ? (
+          <p>
+            No active listings yet. <Link to="/marketplace">Open the marketplace</Link>.
+          </p>
+        ) : (
+          <div className="listing-grid">
+            {listings.map((listing) => (
+              <article className="listing-card" key={listing.id}>
+                <Link to={`/marketplace/${listing.id}`}>
+                  {listing.photo_urls[0] ? (
+                    <img src={listing.photo_urls[0]} alt="" />
+                  ) : (
+                    <div className="listing-photo-empty">No photo</div>
+                  )}
+                  <h3>{listing.title}</h3>
+                </Link>
+                <p className="price-sm">{formatPrice(listing.price_cents)}</p>
+                <p className="fine">
+                  {listing.city ? `${listing.city}, ` : ''}
+                  {listing.state}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
       </Section>
 
       <Section>
         <div className="section-head">
-          <p className="kicker">Notes</p>
-          <h2>Care notes for the frog room.</h2>
-          <p>
-            This site does not sell frogs. The guides and species pages are here for keepers who
-            want a tank that actually works.
-          </p>
+          <p className="kicker">Boards</p>
+          <h2>Forum categories</h2>
+        </div>
+        <div className="category-grid">
+          {forumCategories.map((category) => (
+            <Link className="category-card" key={category.slug} to={`/forum/c/${category.slug}`}>
+              <h3>{category.name}</h3>
+              <p>{category.description}</p>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      <Section>
+        <div className="section-head">
+          <p className="kicker">Keep reading</p>
+          <h2>Guides, species, and kits</h2>
         </div>
         <ul className="link-list">
           <li>
-            <Link to="/guides/beginner-dart-frogs">Beginner path into dart frogs</Link>
-          </li>
-          <li>
-            <Link to="/guides/dart-frog-vivarium-setup">Vivarium setup</Link>
+            <Link to="/guides">Care guides</Link>
           </li>
           <li>
             <Link to="/species">Species notes</Link>
           </li>
           <li>
-            <Link to="/community">Community forum coming later</Link>
+            <Link to={shopHomePath}>Conversion kit shop</Link>
+          </li>
+          <li>
+            <Link to="/guidelines">Community guidelines</Link>
+          </li>
+          <li>
+            <Link to="/marketplace-rules">Marketplace rules</Link>
           </li>
         </ul>
-      </Section>
-
-      <Section className="band band-dark">
-        <div className="funnel">
-          <div>
-            <p className="kicker">Checkout</p>
-            <h2>Pay on Stripe. Shipping is calculated there.</h2>
-            <p>Petco Imagitarium tanks only. You are buying the printed front. You bring the glass.</p>
-          </div>
-          <div className="hero-actions">
-            <a className="btn btn-primary" href={kits[0].stripeUrl}>
-              10-gallon — {kits[0].priceLabel}
-            </a>
-            <a className="btn btn-secondary" href={kits[1].stripeUrl}>
-              20-gallon — {kits[1].priceLabel}
-            </a>
-          </div>
-        </div>
       </Section>
     </>
   );

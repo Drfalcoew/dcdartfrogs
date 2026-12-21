@@ -177,6 +177,8 @@ a:hover {
 
 .nav-toggle {
   display: none;
+  flex-direction: column;
+  justify-content: center;
   margin-left: auto;
   border: 0;
   background: transparent;
@@ -954,6 +956,35 @@ figcaption,
   border-top: 1px solid #262a34;
 }
 
+@media (max-width: 1100px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0.75rem 1.25rem 1rem;
+    background: #030712;
+    border-bottom: 1px solid #262a34;
+  }
+
+  .nav-open {
+    display: flex;
+  }
+
+  .nav a {
+    padding: 0.45rem 0;
+  }
+}
+
 @media (max-width: 860px) {
   .hero-grid,
   .product-grid,
@@ -1028,6 +1059,218 @@ figcaption,
   .hero-actions {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+.stack-list {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+}
+
+.stack-list li {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.stack-list a {
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.category-grid,
+.listing-grid,
+.filter-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.category-grid,
+.listing-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.filter-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 1.25rem;
+}
+
+.category-card,
+.listing-card {
+  display: block;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.listing-card img,
+.listing-photo-empty {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 0.75rem;
+  background: #e7e1d8;
+}
+
+.listing-photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.listing-card h2,
+.listing-card h3 {
+  font-size: 1.15rem;
+}
+
+.price-sm {
+  margin: 0.25rem 0;
+  font-weight: 800;
+}
+
+.member-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.member-chip img,
+.member-avatar-fallback,
+.profile-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #d7efe4;
+}
+
+.profile-avatar {
+  width: 88px;
+  height: 88px;
+  margin: 0.75rem 0;
+}
+
+.member-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #d7efe4;
+  color: var(--green-ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.post-body {
+  white-space: pre-wrap;
+  margin: 1rem 0;
+}
+
+.search-row,
+.pagination,
+.check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.search-row label,
+.filter-grid label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+}
+
+.search-row input,
+.filter-grid input,
+.filter-grid select {
+  font: inherit;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #cfc6ba;
+  border-radius: 4px;
+}
+
+.form-error {
+  color: #8a1c1c;
+  font-weight: 650;
+}
+
+.image-picker-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.image-picker-list img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.message-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.message {
+  max-width: 36rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+}
+
+.message.mine {
+  margin-left: auto;
+  background: #e5f0e8;
+}
+
+.opening-soon .link-list {
+  margin-top: 1rem;
+}
+
+@media (max-width: 980px) {
+  .category-grid,
+  .listing-grid,
+  .filter-grid,
+  .image-picker-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .header-buy {
+    display: none;
+  }
+
+  .category-grid,
+  .listing-grid,
+  .filter-grid,
+  .image-picker-list {
+    grid-template-columns: 1fr;
   }
 }
 

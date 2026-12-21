@@ -9,14 +9,14 @@ export const Privacy: React.FC = () => {
     <>
       <Seo
         title="Privacy — DC Dart Frogs"
-        description="How DC Dart Frogs uses Google Analytics, the order email form, and Stripe checkout. No account system is on this site."
+        description="How DC Dart Frogs uses Google Analytics, Stripe checkout, and community accounts, posts, listings, and messages."
         path="/privacy"
       />
       <Section className="page-intro">
         <p className="kicker">Privacy</p>
         <h1>What this site collects.</h1>
         <p className="lede">
-          DC Dart Frogs is a small kit shop. There is no customer account system on this website.
+          The kit shop and the community collect different things. This page describes both.
         </p>
       </Section>
       <Section>
@@ -39,12 +39,29 @@ export const Privacy: React.FC = () => {
             Kit checkout happens on Stripe’s payment pages. Card details are entered there, not on
             dcdartfrogs.com. Shipping is calculated on Stripe.
           </p>
+          <h2>Community accounts</h2>
+          <p>
+            If you join the community, sign-in is handled by Supabase. You can use an email magic
+            link or Google. The site stores a profile with a username, display name, optional
+            avatar, state or region, bio, join date, and staff or verified-breeder flags.
+          </p>
+          <h2>Posts, listings, photos, and messages</h2>
+          <p>
+            Forum posts, marketplace listings, uploaded photos, likes, reports, blocks, sale
+            feedback, and direct messages are stored so the community can show them to the people
+            who should see them. Direct messages are visible to the two members in the
+            conversation, and to moderators when needed for safety.
+          </p>
+          <h2>What other members can see</h2>
+          <p>
+            Your public profile, forum posts, and listings are visible on the site. Your email
+            address is not shown on your public profile.
+          </p>
           <h2>Questions</h2>
           <p>
-            Use the <Link to="/contact">order form</Link> if you need to ask about a kit. This page
-            describes the current site. It will need an update when the community forum launches.
+            Use the <Link to="/contact">order form</Link> if you need to ask about a kit. Community
+            rules are on the <Link to="/guidelines">guidelines</Link> page.
           </p>
-          {/* TODO: add a public contact email on the site if Drew wants one listed again. */}
         </div>
       </Section>
     </>

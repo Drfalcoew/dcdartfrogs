@@ -1,0 +1,230 @@
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Seo } from '../../components/seo/Seo';
+import { Section } from '../../components/ui/Section';
+import { OpeningSoon } from '../../components/community/OpeningSoon';
+import { MemberChip } from '../../components/community/MemberChip';
+import { ReportForm } from '../../components/community/ReportForm';
+import { fetchListing, leaveFeedback, startConversation, updateListing } from '../../lib/community/api';
+import { isCommunityConfigured } from '../../lib/community/config';
+import { formatPrice, formatWhen, listingCategoryLabel } from '../../lib/community/format';
+import { errorMessage } from '../../lib/community/errors';
+import { isModeratorRole } from '../../lib/community/username';
+import { Listing } from '../../lib/community/types';
+import { useAuth } from '../../context/AuthContext';
+
+export const ListingPage: React.FC = () => {
+  const { listingId = '' } = useParams();
+  const { user, profile } = useAuth();
+  const navigate = useNavigate();
+  const [listing, setListing] = useState<Listing | null>(null);
+  const [error, setError] = useState('');
+  const [feedbackRating, setFeedbackRating] = useState<'positive' | 'neutral' | 'negative'>('positive');
+  const [feedbackComment, setFeedbackComment] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const reload = () =>
+    fetchListing(listingId)
+      .then(setListing)
+      .catch((err) => setError(errorMessage(err)));
+
+  useEffect(() => {
+    if (!isCommunityConfigured || !listingId) {
+      return;
+    }
+    void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listingId]);
+
+  if (!isCommunityConfigured) {
+    return (
+      <Section className="page-intro">
+        <Seo title="Listing — DC Dart Frogs" description="Marketplace listing." path={`/marketplace/${listingId}`} robots="noindex,follow" />
+        <OpeningSoon />
+      </Section>
+    );
+  }
+
+  if (!listing && !error) {
+    return (
+      <Section className="page-intro">
+        <Seo title="Listing — DC Dart Frogs" description="Marketplace listing." path={`/marketplace/${listingId}`} />
+        <h1>Loading listing…</h1>
+      </Section>
+    );
+  }
+
+  if (!listing) {
+    return (
+      <Section className="page-intro">
+        <Seo title="Listing not found — DC Dart Frogs" description="That listing is not available." path={`/marketplace/${listingId}`} robots="noindex,follow" />
+        <h1>That listing is not here.</h1>
+        <Link to="/marketplace">Back to the marketplace</Link>
+      </Section>
+    );
+  }
+
+  const owner = user?.id === listing.seller_id;
+  const mod = isModeratorRole(profile?.role);
+
+  const messageSeller = async () => {
+    if (!user || !listing.seller_id) {
+      navigate('/login');
+      return;
+    }
+    try {
+      const conversationId = await startConversation(listing.seller_id, listing.id);
+      navigate(`/messages/${conversationId}`);
+    } catch (err) {
+      setError(errorMessage(err, 'Could not start that conversation.'));
+    }
+  };
+
+  return (
+    <>
+      <Seo
+        title={`${listing.title} — DC Dart Frogs marketplace`}
+        description={listing.description.slice(0, 150)}
+        path={`/marketplace/${listing.id}`}
+        image={listing.photo_urls[0]}
+      />
+      <Section className="page-intro">
+        <p className="kicker">{listingCategoryLabel(listing.category)}</p>
+        <h1>{listing.title}</h1>
+        <p className="price">{formatPrice(listing.price_cents)}</p>
+        <p className="fine">
+          {listing.status.toUpperCase()} · {listing.city ? `${listing.city}, ` : ''}
+          {listing.state} · {formatWhen(listing.created_at)}
+        </p>
+        <MemberChip profile={listing.seller} />
+        {listing.photo_urls.length ? (
+          <div className="photo-grid">
+            {listing.photo_urls.map((url) => (
+              <img key={url} src={url} alt="" />
+            ))}
+          </div>
+        ) : null}
+        <div className="post-body">{listing.description}</div>
+        <dl className="spec">
+          {listing.species ? (
+            <div>
+              <dt>Species</dt>
+              <dd>{listing.species}</dd>
+            </div>
+          ) : null}
+          {listing.morph ? (
+            <div>
+              <dt>Morph / locale</dt>
+              <dd>{listing.morph}</dd>
+            </div>
+          ) : null}
+          {listing.sex ? (
+            <div>
+              <dt>Sex</dt>
+              <dd>{listing.sex}</dd>
+            </div>
+          ) : null}
+          {listing.age ? (
+            <div>
+              <dt>Age</dt>
+              <dd>{listing.age}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt>Quantity</dt>
+            <dd>{listing.quantity}</dd>
+          </div>
+          <div>
+            <dt>Fulfillment</dt>
+            <dd>
+              {[listing.shipping ? 'Shipping' : null, listing.local_pickup ? 'Local pickup' : null]
+                .filter(Boolean)
+                .join(' · ')}
+            </dd>
+          </div>
+        </dl>
+        <p className="notice">
+          DC Dart Frogs is not a party to this sale. Buyer and seller are responsible for the
+          transaction, shipping, and following local laws. Captive-bred animals only.
+        </p>
+        {error ? <p className="form-error">{error}</p> : null}
+        {notice ? <p className="fine">{notice}</p> : null}
+        <div className="hero-actions">
+          {!owner ? (
+            <button type="button" className="btn btn-primary" onClick={() => void messageSeller()}>
+              Message seller
+            </button>
+          ) : null}
+          {listing.seller ? (
+            <Link className="btn btn-secondary" to={`/u/${listing.seller.username}`}>
+              Seller profile
+            </Link>
+          ) : null}
+        </div>
+        {owner || mod ? (
+          <div className="hero-actions">
+            {(['active', 'pending', 'sold'] as const).map((status) => (
+              <button
+                key={status}
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => void updateListing(listing.id, { status }).then(() => reload())}
+              >
+                Mark {status}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() =>
+                void updateListing(listing.id, { deleted_at: new Date().toISOString() }).then(() =>
+                  navigate('/marketplace'),
+                )
+              }
+            >
+              Remove listing
+            </button>
+          </div>
+        ) : null}
+        <ReportForm targetType="listing" targetId={listing.id} />
+        {user && listing.status === 'sold' && listing.seller && user.id !== listing.seller_id ? (
+          <form
+            className="form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void leaveFeedback({
+                fromId: user.id,
+                toId: listing.seller_id,
+                listingId: listing.id,
+                rating: feedbackRating,
+                comment: feedbackComment,
+              })
+                .then(() => setNotice('Feedback saved on the seller profile.'))
+                .catch((err) => setError(errorMessage(err, 'Could not save feedback.')));
+            }}
+          >
+            <h2>Leave feedback</h2>
+            <label>
+              Rating
+              <select
+                value={feedbackRating}
+                onChange={(event) => setFeedbackRating(event.target.value as typeof feedbackRating)}
+              >
+                <option value="positive">Positive</option>
+                <option value="neutral">Neutral</option>
+                <option value="negative">Negative</option>
+              </select>
+            </label>
+            <label>
+              Comment
+              <textarea value={feedbackComment} onChange={(event) => setFeedbackComment(event.target.value)} rows={3} />
+            </label>
+            <button className="btn btn-primary" type="submit">
+              Submit feedback
+            </button>
+          </form>
+        ) : null}
+      </Section>
+    </>
+  );
+};

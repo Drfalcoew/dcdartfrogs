@@ -24,7 +24,7 @@ export const site = {
   /** TODO: no public phone number is listed in the repo or on the live site. */
   phoneTodo: 'TODO',
   description:
-    'Prototype conversion kits for Petco Imagitarium aquariums. 10-gallon $29, 20-gallon $44. Other brands will not fit. Printed to order in California. The tank is not included.',
+    'A free dart frog community with discussion, a buy-and-sell marketplace, care notes, and conversion kits for Petco Imagitarium aquariums.',
 };
 
 export const kits: Kit[] = [

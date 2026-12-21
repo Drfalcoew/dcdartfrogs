@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { kits, site } from '../../data/site';
-import { kitPath } from '../../data/paths';
+import { kitPath, shopHomePath } from '../../data/paths';
 
 export const Footer: React.FC = () => {
   const year = new Date().getFullYear();
@@ -12,12 +12,38 @@ export const Footer: React.FC = () => {
         <div>
           <p className="wordmark">DC Dart Frogs</p>
           <p>
-            Printed in {site.location} by {site.owner}.
+            A keeper community from {site.location}. Kits printed by {site.owner}.
           </p>
         </div>
         <div>
-          <p className="footer-label">Kits</p>
+          <p className="footer-label">Community</p>
           <ul className="footer-links">
+            <li>
+              <Link to="/forum">Forum</Link>
+            </li>
+            <li>
+              <Link to="/marketplace">Marketplace</Link>
+            </li>
+            <li>
+              <Link to="/guidelines">Guidelines</Link>
+            </li>
+            <li>
+              <Link to="/marketplace-rules">Marketplace rules</Link>
+            </li>
+            <li>
+              <Link to="/terms">Terms</Link>
+            </li>
+            <li>
+              <Link to="/privacy">Privacy</Link>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <p className="footer-label">Also</p>
+          <ul className="footer-links">
+            <li>
+              <Link to={shopHomePath}>Kit shop</Link>
+            </li>
             <li>
               <Link to={kitPath(kits[0].slug)}>
                 {kits[0].name} — {kits[0].priceLabel}
@@ -29,21 +55,10 @@ export const Footer: React.FC = () => {
               </Link>
             </li>
             <li>
-              <Link to="/contact">Order</Link>
-            </li>
-          </ul>
-        </div>
-        <div>
-          <p className="footer-label">Also</p>
-          <ul className="footer-links">
-            <li>
               <Link to="/guides">Care notes</Link>
             </li>
             <li>
               <Link to="/species">Species</Link>
-            </li>
-            <li>
-              <Link to="/community">Community</Link>
             </li>
             <li>
               <Link to="/gallery">Photos</Link>
@@ -52,10 +67,10 @@ export const Footer: React.FC = () => {
               <Link to="/about">About</Link>
             </li>
             <li>
-              <Link to="/privacy">Privacy</Link>
+              <Link to="/contact">Contact</Link>
             </li>
           </ul>
-          <p>Petco Imagitarium tanks only. The tank is not included. Shipping is calculated at Stripe.</p>
+          <p>Member sales are between buyers and sellers. The kit shop is separate.</p>
         </div>
       </div>
       <div className="wrap footer-meta">

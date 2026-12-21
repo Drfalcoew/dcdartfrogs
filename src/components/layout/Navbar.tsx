@@ -1,22 +1,50 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { kitPath, shopHomePath } from '../../data/paths';
+import { shopHomePath } from '../../data/paths';
+import { useAuth } from '../../context/AuthContext';
+import { fetchUnreadCount } from '../../lib/community/api';
+import { isModeratorRole } from '../../lib/community/username';
 
 const links = [
-  { to: kitPath('10-gallon'), label: '10-gallon' },
-  { to: kitPath('20-gallon'), label: '20-gallon' },
+  { to: '/', label: 'Community', end: true },
+  { to: '/marketplace', label: 'Marketplace' },
   { to: '/guides', label: 'Guides' },
   { to: '/species', label: 'Species' },
-  { to: '/about', label: 'About' },
+  { to: shopHomePath, label: 'Shop' },
 ];
 
 export const Navbar: React.FC = () => {
   const [open, setOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
   const location = useLocation();
+  const { user, profile, configured } = useAuth();
 
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!user) {
+      setUnread(0);
+      return;
+    }
+    let active = true;
+    const load = () => {
+      fetchUnreadCount(user.id)
+        .then((count) => {
+          if (active) {
+            setUnread(count);
+          }
+        })
+        .catch(() => undefined);
+    };
+    load();
+    const timer = window.setInterval(load, 20000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [user, location.pathname]);
 
   return (
     <header className="site-header">
@@ -43,14 +71,23 @@ export const Navbar: React.FC = () => {
 
         <nav id="site-nav" className={open ? 'nav nav-open' : 'nav'} aria-label="Primary">
           {links.map((link) => (
-            <NavLink key={link.to} to={link.to}>
+            <NavLink key={link.to} to={link.to} end={link.end}>
               {link.label}
             </NavLink>
           ))}
+          {configured && user ? (
+            <>
+              <NavLink to="/messages">Inbox{unread ? ` (${unread})` : ''}</NavLink>
+              <NavLink to="/settings">Profile</NavLink>
+              {isModeratorRole(profile?.role) ? <NavLink to="/mod">Mod</NavLink> : null}
+            </>
+          ) : (
+            <NavLink to="/login">{configured ? 'Join' : 'Account'}</NavLink>
+          )}
         </nav>
 
-        <Link className="btn btn-primary header-buy" to={`${shopHomePath === '/' ? '/#kits' : shopHomePath}`}>
-          Shop kits
+        <Link className="btn btn-primary header-buy" to={user ? '/marketplace/new' : '/login'}>
+          {user ? 'Sell' : 'Join free'}
         </Link>
       </div>
     </header>
