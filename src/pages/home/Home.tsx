@@ -11,6 +11,8 @@ import { FeedSkeleton } from '../../components/community/Skeleton';
 import { FotwBanner } from '../../components/community/FotwBanner';
 import { Lightbox } from '../../components/community/Lightbox';
 import { FeedActions } from '../../components/community/FeedActions';
+import { ChipBar } from '../../components/community/ChipBar';
+import { CommentBubble, CommentComposer } from '../../components/community/CommentBubble';
 import { forumCategories } from '../../data/community';
 import { site } from '../../data/site';
 import { shopHomePath } from '../../data/paths';
@@ -186,13 +188,25 @@ export const Home: React.FC = () => {
     }
   };
 
-  const openThread = async (postId: string) => {
+  const loadComments = async (postId: string) => {
     try {
       const comments = await fetchWallComments(postId);
       setOpenComments((current) => ({ ...current, [postId]: comments }));
     } catch (err) {
       setLoadError(errorMessage(err));
     }
+  };
+
+  const openThread = async (postId: string) => {
+    if (openComments[postId]) {
+      setOpenComments((current) => {
+        const next = { ...current };
+        delete next[postId];
+        return next;
+      });
+      return;
+    }
+    await loadComments(postId);
   };
 
   return (
@@ -228,27 +242,29 @@ export const Home: React.FC = () => {
           <div className="wall-main">
             <p className="kicker">Home</p>
             <h1>What’s happening with the frogs.</h1>
-            <div className="chip-bar" role="tablist" aria-label="Wall filters">
-              <Link className={!category ? 'chip chip-active' : 'chip'} to="/">
-                All
-              </Link>
-              <Link className={category === 'for-sale' ? 'chip chip-active' : 'chip'} to="/?c=for-sale">
-                For sale
-              </Link>
-              {(categories.length ? categories : forumCategories.map((item, index) => ({ ...item, id: item.slug, sort_order: index }))).map(
-                (item) => (
-                  <Link
-                    key={item.slug}
-                    className={category === item.slug ? 'chip chip-active' : 'chip'}
-                    to={`/?c=${item.slug}`}
-                  >
-                    {item.name}
-                  </Link>
-                ),
-              )}
-            </div>
+            <ChipBar
+              label="Wall filters"
+              items={[
+                { key: 'all', label: 'All', to: query ? `/?q=${encodeURIComponent(query)}` : '/', active: !category },
+                {
+                  key: 'for-sale',
+                  label: 'For sale',
+                  to: query ? `/?c=for-sale&q=${encodeURIComponent(query)}` : '/?c=for-sale',
+                  active: category === 'for-sale',
+                },
+                ...(categories.length
+                  ? categories
+                  : forumCategories.map((item, index) => ({ ...item, id: item.slug, sort_order: index }))
+                ).map((item) => ({
+                  key: item.slug,
+                  label: item.name,
+                  to: query ? `/?c=${item.slug}&q=${encodeURIComponent(query)}` : `/?c=${item.slug}`,
+                  active: category === item.slug,
+                })),
+              ]}
+            />
             <form
-              className="search-row"
+              className="wall-search"
               onSubmit={(event) => {
                 event.preventDefault();
                 const next = new URLSearchParams(params);
@@ -260,13 +276,35 @@ export const Home: React.FC = () => {
                 setParams(next);
               }}
             >
-              <label>
-                Search the wall
-                <input value={search} onChange={(event) => setSearch(event.target.value)} />
-              </label>
-              <button className="btn btn-secondary" type="submit">
-                Search
-              </button>
+              <span className="wall-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                  <path
+                    fill="currentColor"
+                    d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.2 4.2-1.4 1.4-4.2-4.2A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"
+                  />
+                </svg>
+              </span>
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search the wall"
+                aria-label="Search the wall"
+              />
+              {search ? (
+                <button
+                  type="button"
+                  className="wall-search-clear"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setSearch('');
+                    const next = new URLSearchParams(params);
+                    next.delete('q');
+                    setParams(next);
+                  }}
+                >
+                  ×
+                </button>
+              ) : null}
             </form>
             {!isCommunityConfigured ? (
               <p className="notice">
@@ -414,6 +452,8 @@ export const Home: React.FC = () => {
                   }
                   crowned={item.kind === 'wall' && winner?.owner_id === item.post.author_id}
                   onOpenPhoto={setLightbox}
+                  viewerName={profile?.display_name}
+                  viewerAvatar={profile?.avatar_url}
                   onOpenComments={item.kind === 'wall' ? () => void openThread(item.post.id) : undefined}
                   onDraft={
                     item.kind === 'wall'
@@ -429,7 +469,7 @@ export const Home: React.FC = () => {
                             body: (commentDrafts[item.post.id] ?? '').trim(),
                           }).then(async () => {
                             setCommentDrafts((current) => ({ ...current, [item.post.id]: '' }));
-                            await openThread(item.post.id);
+                            await loadComments(item.post.id);
                             await loadFeed(limit);
                           })
                       : undefined
@@ -443,7 +483,7 @@ export const Home: React.FC = () => {
                     item.kind === 'wall'
                       ? (comment) =>
                           user && (user.id === comment.author_id || mod)
-                            ? void deleteWallComment(comment.id).then(() => openThread(item.post.id))
+                            ? void deleteWallComment(comment.id).then(() => loadComments(item.post.id))
                             : undefined
                       : undefined
                   }
@@ -462,42 +502,34 @@ export const Home: React.FC = () => {
           <aside className="wall-sidebar">
             <div className="wall-side-card">
               <h2>Filter the wall</h2>
-              <ul className="link-list">
-                <li>
-                  <Link to="/">All</Link>
-                </li>
-                <li>
-                  <Link to="/?c=for-sale">For sale</Link>
-                </li>
+              <nav className="side-nav">
+                <Link className={!category ? 'side-nav-link side-nav-active' : 'side-nav-link'} to="/">
+                  All
+                </Link>
+                <Link className={category === 'for-sale' ? 'side-nav-link side-nav-active' : 'side-nav-link'} to="/?c=for-sale">
+                  For sale
+                </Link>
                 {forumCategories.map((item) => (
-                  <li key={item.slug}>
-                    <Link to={`/?c=${item.slug}`}>{item.name}</Link>
-                  </li>
+                  <Link
+                    key={item.slug}
+                    className={category === item.slug ? 'side-nav-link side-nav-active' : 'side-nav-link'}
+                    to={`/?c=${item.slug}`}
+                  >
+                    {item.name}
+                  </Link>
                 ))}
-              </ul>
+              </nav>
             </div>
             <div className="wall-side-card">
               <h2>Keep reading</h2>
-              <ul className="link-list">
-                <li>
-                  <Link to="/?c=for-sale">For sale</Link>
-                </li>
-                <li>
-                  <Link to="/guides">Care guides</Link>
-                </li>
-                <li>
-                  <Link to="/species">Species notes</Link>
-                </li>
-                <li>
-                  <Link to={shopHomePath}>Conversion kit shop</Link>
-                </li>
-                <li>
-                  <Link to="/guidelines">Community guidelines</Link>
-                </li>
-                <li>
-                  <Link to="/marketplace-rules">Marketplace rules</Link>
-                </li>
-              </ul>
+              <nav className="side-nav">
+                <Link className="side-nav-link" to="/?c=for-sale">For sale</Link>
+                <Link className="side-nav-link" to="/guides">Care guides</Link>
+                <Link className="side-nav-link" to="/species">Species notes</Link>
+                <Link className="side-nav-link" to={shopHomePath}>Conversion kit shop</Link>
+                <Link className="side-nav-link" to="/guidelines">Community guidelines</Link>
+                <Link className="side-nav-link" to="/marketplace-rules">Marketplace rules</Link>
+              </nav>
             </div>
           </aside>
         </div>
@@ -521,6 +553,8 @@ type FeedCardProps = {
   onDeleteComment?: (comment: WallComment) => void;
   crowned?: boolean;
   onOpenPhoto?: (src: string) => void;
+  viewerName?: string;
+  viewerAvatar?: string | null;
 };
 
 const FeedCard: React.FC<FeedCardProps> = ({
@@ -538,20 +572,21 @@ const FeedCard: React.FC<FeedCardProps> = ({
   onDeleteComment,
   crowned,
   onOpenPhoto,
+  viewerName,
+  viewerAvatar,
 }) => {
   if (item.kind === 'thread') {
     const thread = item.thread;
     return (
       <article className="wall-card">
-        {thread.category ? (
-          <Link className="chip" to={`/?c=${thread.category.slug}`}>
-            {thread.category.name}
-          </Link>
-        ) : (
-          <p className="kicker">Forum</p>
-        )}
-        <MemberChip profile={thread.author} />
-        <p className="fine">{formatRelative(thread.created_at)}</p>
+        <div className="wall-card-head">
+          <MemberChip profile={thread.author} meta={formatRelative(thread.created_at)} />
+          {thread.category ? (
+            <Link className="chip" to={`/?c=${thread.category.slug}`}>
+              {thread.category.name}
+            </Link>
+          ) : null}
+        </div>
         <h2>
           <Link to={`/forum/t/${thread.id}`}>{thread.title}</Link>
         </h2>
@@ -580,11 +615,12 @@ const FeedCard: React.FC<FeedCardProps> = ({
     const listing = item.listing;
     return (
       <article className="wall-card">
-        <Link className="chip" to="/?c=for-sale">
-          For sale
-        </Link>
-        <MemberChip profile={listing.seller} />
-        <p className="fine">{formatRelative(listing.created_at)}</p>
+        <div className="wall-card-head">
+          <MemberChip profile={listing.seller} meta={formatRelative(listing.created_at)} />
+          <Link className="chip" to="/?c=for-sale">
+            For sale
+          </Link>
+        </div>
         <h2>
           <Link to={`/marketplace/${listing.id}`}>{listing.title}</Link>
         </h2>
@@ -621,11 +657,11 @@ const FeedCard: React.FC<FeedCardProps> = ({
     <article className="wall-card">
       <div className="wall-card-head">
         <div>
-          <MemberChip profile={post.author} />
-          <p className="fine">
-            {formatRelative(post.created_at)}
-            {crowned ? <span className="crown-badge">Frog of the Week</span> : null}
-          </p>
+          <MemberChip
+            profile={post.author}
+            meta={formatRelative(post.created_at)}
+            badge={crowned ? <span className="crown-badge">Frog of the Week</span> : null}
+          />
         </div>
         {canManagePost ? (
           <CardMenu>
@@ -672,55 +708,77 @@ const FeedCard: React.FC<FeedCardProps> = ({
         </button>
       </div>
       {comments ? (
-        <div className="wall-comments">
-          {comments.map((comment) => (
-            <div className="wall-comment" key={comment.id}>
-              <div className="wall-card-head">
-                <div>
-                  <MemberChip profile={comment.author} />
-                  <p className="fine">{formatRelative(comment.created_at)}</p>
-                </div>
-                {userId ? (
-                  <CardMenu>
-                    {onDeleteComment && (userId === comment.author_id || canModerate) ? (
-                      <button type="button" className="card-menu-item" onClick={() => onDeleteComment(comment)}>
-                        Delete
-                      </button>
-                    ) : null}
-                    <ReportForm targetType="wall_comment" targetId={comment.id} trigger="menu" />
-                  </CardMenu>
-                ) : null}
-              </div>
-              <p>{comment.body}</p>
-            </div>
-          ))}
-          {userId ? (
-            <form
-              className="wall-comment-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                onComment?.();
-              }}
-            >
-              <input
-                value={draft}
-                onChange={(event) => onDraft?.(event.target.value)}
-                placeholder="Write a comment"
-                maxLength={2000}
-                required
-              />
-              <button className="wall-comment-submit" type="submit">
-                Comment
-              </button>
-            </form>
-          ) : (
-            <p className="fine">
-              <Link to="/login">Sign in</Link> to comment.
-            </p>
-          )}
-        </div>
+        <WallCommentList
+          comments={comments}
+          userId={userId}
+          canModerate={canModerate}
+          draft={draft}
+          viewerName={viewerName}
+          viewerAvatar={viewerAvatar}
+          onDeleteComment={onDeleteComment}
+          onDraft={onDraft}
+          onComment={onComment}
+          onHide={onOpenComments}
+        />
       ) : null}
     </article>
+  );
+};
+
+const WallCommentList: React.FC<{
+  comments: WallComment[];
+  userId?: string;
+  canModerate: boolean;
+  draft: string;
+  viewerName?: string;
+  viewerAvatar?: string | null;
+  onDeleteComment?: (comment: WallComment) => void;
+  onDraft?: (value: string) => void;
+  onComment?: () => void;
+  onHide?: () => void;
+}> = ({ comments, userId, canModerate, draft, viewerName, viewerAvatar, onDeleteComment, onDraft, onComment, onHide }) => {
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? comments : comments.slice(-2);
+  const hidden = Math.max(0, comments.length - 2);
+
+  return (
+    <div className="wall-comments">
+      {!showAll && hidden > 0 ? (
+        <button type="button" className="comment-more" onClick={() => setShowAll(true)}>
+          View {hidden} more comments
+        </button>
+      ) : null}
+      {visible.map((comment) => (
+        <CommentBubble
+          key={comment.id}
+          author={comment.author}
+          body={comment.body}
+          createdAt={comment.created_at}
+          reportType={userId ? 'wall_comment' : undefined}
+          reportId={comment.id}
+          canManage={Boolean(userId && (userId === comment.author_id || canModerate))}
+          onDelete={onDeleteComment ? () => onDeleteComment(comment) : undefined}
+          onReply={() => onDraft?.(comment.author ? `@${comment.author.display_name} ` : '')}
+        />
+      ))}
+      <button type="button" className="comment-more" onClick={onHide}>
+        Hide comments
+      </button>
+      {userId ? (
+        <CommentComposer
+          avatarUrl={viewerAvatar}
+          name={viewerName}
+          value={draft}
+          placeholder="Write a comment"
+          onChange={(value) => onDraft?.(value)}
+          onSubmit={() => onComment?.()}
+        />
+      ) : (
+        <p className="fine">
+          <Link to="/login">Sign in</Link> to comment.
+        </p>
+      )}
+    </div>
   );
 };
 
