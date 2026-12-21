@@ -26,7 +26,8 @@ export const About: React.FC = () => {
               {site.owner} designs the fronts and prints them in {site.location}. They fit Petco
               Imagitarium aquariums only. For sale: <Link to={kitPath(kits[0].slug)}>{kits[0].name}</Link> (
               {kits[0].priceLabel}) and <Link to={kitPath(kits[1].slug)}>{kits[1].name}</Link> (
-              {kits[1].priceLabel}). The glass tank is not included. This site does not sell frogs.
+              {kits[1].priceLabel}). The glass tank is not included. The kit shop does not sell
+              frogs. Members can list captive-bred animals on the marketplace.
             </p>
           </div>
           <figure className="figure">

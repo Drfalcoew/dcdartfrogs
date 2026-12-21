@@ -15,27 +15,50 @@ const guideSlugs = [
 
 const speciesSlugs = ['azureus', 'leucomelas', 'mint-terribilis'];
 
+const forumCategorySlugs = [
+  'general-discussion',
+  'species-morphs',
+  'vivarium-builds',
+  'feeders-cultures',
+  'health-husbandry',
+  'show-off',
+  'events-meetups',
+];
+
 const publicRoutes = [
   '/',
+  '/forum',
+  ...forumCategorySlugs.map((slug) => `/forum/c/${slug}`),
+  '/marketplace',
   '/shop',
-  '/10-gallon',
-  '/20-gallon',
+  '/shop/10-gallon',
+  '/shop/20-gallon',
   '/guides',
   ...guideSlugs.map((slug) => `/guides/${slug}`),
   '/species',
   ...speciesSlugs.map((slug) => `/species/${slug}`),
-  '/community',
+  '/guidelines',
+  '/marketplace-rules',
+  '/terms',
   '/gallery',
   '/about',
   '/contact',
   '/privacy',
 ];
 
-const prerenderRoutes = [...publicRoutes, '/thank-you'];
+const prerenderRoutes = [
+  ...publicRoutes,
+  '/10-gallon',
+  '/20-gallon',
+  '/community',
+  '/thank-you',
+  '/login',
+];
 
 module.exports = {
   guideSlugs,
   speciesSlugs,
+  forumCategorySlugs,
   publicRoutes,
   prerenderRoutes,
 };

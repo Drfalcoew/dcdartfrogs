@@ -25,7 +25,7 @@ export const speciesArticles: SpeciesRecord[] = [
     difficulty: 'Beginner',
     title: 'Azure dart frog care notes',
     description:
-      'Notes on Dendrobates tinctorius azureus: space, temperament, and what a first azure setup actually needs. DC Dart Frogs does not sell frogs.',
+      'Notes on Dendrobates tinctorius azureus: space, temperament, and what a first azure setup actually needs. The kit shop does not sell frogs.',
     image: '/images/business_photo.jpg',
     imageAlt: 'Blue dart frog perched on wood',
     summary:
@@ -74,7 +74,7 @@ export const speciesArticles: SpeciesRecord[] = [
       {
         question: 'Does DC Dart Frogs sell azure dart frogs?',
         answer:
-          'No. This site currently sells 10-gallon and 20-gallon conversion kits for Petco Imagitarium aquariums. It does not sell frogs.',
+          'The kit shop sells 10-gallon and 20-gallon conversion kits for Petco Imagitarium aquariums. It does not sell frogs. Members may list captive-bred animals on the marketplace. DC Dart Frogs is not a party to those sales.',
       },
       {
         question: 'Are azure dart frogs a beginner species?',
@@ -95,7 +95,7 @@ export const speciesArticles: SpeciesRecord[] = [
     difficulty: 'Beginner',
     title: 'Bumblebee dart frog care notes',
     description:
-      'Notes on Dendrobates leucomelas: calling, activity, and what a bumblebee dart frog setup needs. DC Dart Frogs does not sell frogs.',
+      'Notes on Dendrobates leucomelas: calling, activity, and what a bumblebee dart frog setup needs. The kit shop does not sell frogs.',
     image: '/images/gallery_0.webp',
     imageAlt: 'Wide planted vivarium with branches, bromeliads, and leaf litter',
     summary:
@@ -165,7 +165,7 @@ export const speciesArticles: SpeciesRecord[] = [
     difficulty: 'Intermediate',
     title: 'Mint terribilis care notes',
     description:
-      'Notes on Phyllobates terribilis mint: size, space, and why this is a larger dart frog project. DC Dart Frogs does not sell frogs.',
+      'Notes on Phyllobates terribilis mint: size, space, and why this is a larger dart frog project. The kit shop does not sell frogs.',
     image: '/images/gallery_4.webp',
     imageAlt: 'Several pale mint-colored frogs in a dark planted corner',
     summary:

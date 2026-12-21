@@ -11,7 +11,7 @@ export const SpeciesIndex: React.FC = () => {
     <>
       <Seo
         title="Dart frog species notes — DC Dart Frogs"
-        description="Care notes for azure, bumblebee, and mint terribilis dart frogs. DC Dart Frogs does not sell frogs."
+        description="Care notes for azure, bumblebee, and mint terribilis dart frogs. The kit shop does not sell frogs."
         path="/species"
         image="/images/business_photo.jpg"
       />
@@ -23,7 +23,7 @@ export const SpeciesIndex: React.FC = () => {
           name: 'Dart frog species notes',
           url: `${site.url}/species`,
           description:
-            'Care notes for azure, bumblebee, and mint terribilis dart frogs. DC Dart Frogs does not sell frogs.',
+            'Care notes for azure, bumblebee, and mint terribilis dart frogs. The kit shop does not sell frogs.',
         }}
       />
       <Section className="page-intro">
@@ -31,7 +31,8 @@ export const SpeciesIndex: React.FC = () => {
         <h1>Three frogs named on this site.</h1>
         <p className="lede">
           These pages are care notes for the species already listed in the DC Dart Frogs files.
-          They are not a catalog. This site does not sell frogs.
+          They are not a catalog. The kit shop does not sell frogs. Member listings live on the
+          marketplace.
         </p>
       </Section>
       <Section>

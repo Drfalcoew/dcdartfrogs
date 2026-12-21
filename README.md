@@ -1,8 +1,12 @@
 # DC Dart Frogs
 
-Shop and care-note site for DC Dart Frogs. Drew prints conversion kits for Petco Imagitarium aquariums in California. The site does not sell frogs.
+Dart frog community hub at [dcdartfrogs.com](https://dcdartfrogs.com): forum, buy-and-sell marketplace, free member messages, care notes, and the conversion-kit shop.
+
+The kit shop lives at `/shop`. Old kit URLs `/10-gallon` and `/20-gallon` redirect there. The shop still does not sell frogs. Member marketplace sales are between the buyer and the seller.
 
 Canonical host: `https://dcdartfrogs.com` (no `www`).
+
+Merging to `main` auto-deploys to S3/CloudFront. If the Supabase env vars are missing, the shop and guides still build, and community pages show an opening-soon state.
 
 ## Develop
 
@@ -10,6 +14,8 @@ Canonical host: `https://dcdartfrogs.com` (no `www`).
 npm ci
 npm start
 ```
+
+Copy `.env.example` to `.env.local` and fill in the two Supabase values when you want the community live locally.
 
 ## Production build
 
@@ -19,31 +25,56 @@ npm run build
 
 The static site is the `build/` folder. The build writes a rendered `index.html` for every public route, plus `sitemap.xml`, `robots.txt`, and `404.html`.
 
-Drew deploys manually:
+## Community setup (Drew)
 
-```bash
-npm run build
-aws s3 sync build/ s3://dcdartfrogs.com --delete
-aws cloudfront create-invalidation --distribution-id E7V4MAWDY211L --paths "/*"
+Use the **free** Supabase plan only. No Edge Functions, no paid add-ons.
+
+1. Create a free project at [https://supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste the contents of `supabase/migrations/20261221000000_community_hub.sql`, and run it. Or, with the CLI linked to the project: `supabase db push`.
+3. In **Authentication → Providers**, keep Email enabled. Turn on **Google** after you create a Google OAuth client. Authorized redirect URI in Google is the Supabase callback shown on that provider page (`https://<project-ref>.supabase.co/auth/v1/callback`).
+4. In **Authentication → URL configuration**:
+   - Site URL: `https://dcdartfrogs.com`
+   - Redirect URLs: `https://dcdartfrogs.com/auth/callback`, `https://dcdartfrogs.com/**`, and `http://localhost:3000/auth/callback` for local work.
+5. In **Project Settings → API**, copy the Project URL and the `anon` `public` key. Do **not** put the `service_role` key in this site or in GitHub.
+6. In the GitHub repo, add secrets:
+   - `REACT_APP_SUPABASE_URL`
+   - `REACT_APP_SUPABASE_ANON_KEY`
+7. Redeploy `main` (or run the Deploy to AWS S3 workflow) so the static build includes those values.
+8. Sign in once on the live site so your profile row exists. Then in the SQL editor, make yourself admin (replace the username if the auto-generated one is different):
+
+```sql
+update public.profiles
+set role = 'admin'
+where username = 'drfalcoew';
 ```
 
-`--delete` removes objects in the bucket that are not in `build/`. Do not point it at a bucket that holds anything else.
+If you are not sure of the username:
+
+```sql
+select username, display_name, role
+from public.profiles
+order by joined_at;
+```
+
+To mark a verified breeder later, use the button on that member’s profile while signed in as admin.
+
+### After the first community deploy
+
+Re-attach `infra/cloudfront-spa-rewrite.js` on distribution `E7V4MAWDY211L` if the live function is still the old copy. Dynamic URLs such as `/forum/t/...`, `/marketplace/<id>`, `/u/<username>`, and `/messages/...` need the SPA fallback in that file. Then invalidate CloudFront if you change the function.
 
 ## CloudFront routes
 
 `npm run build` writes files such as `build/guides/index.html`. A direct request for `/guides` still looks up the S3 object `guides` unless CloudFront rewrites it.
 
-After deploy, attach `infra/cloudfront-spa-rewrite.js` as a viewer-request CloudFront Function so `/guides` loads `/guides/index.html`. Then map 403 and 404 to `/404.html` with HTTP status 404.
-
-Until that rewrite exists, extensionless URLs return S3’s XML 404 on refresh or when a crawler opens the URL directly.
+Attach `infra/cloudfront-spa-rewrite.js` as a viewer-request CloudFront Function. Then map 403 and 404 to `/404.html` with HTTP status 404.
 
 ## Shop path
 
-Kit URLs are built from `SHOP_BASE_PATH` in `src/data/paths.ts`. It is empty while the shop lives at the site root. When the community forum takes `/`, set that constant to `/shop`. This README does not move the shop.
+Kit URLs are built from `SHOP_BASE_PATH` in `src/data/paths.ts`. It is `/shop`.
 
 ## Facts left open
 
 - Public city: pages say California. Beaumont is not on the live site.
 - No public phone number.
 - No street address.
-- This site does not sell frogs, fruit fly cultures, or reviews.
+- The kit shop does not sell frogs, fruit fly cultures, or reviews. Members may list those goods themselves under the marketplace rules.

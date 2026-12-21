@@ -1041,7 +1041,7 @@ export const guideArticles: GuideRecord[] = [
     category: 'START HERE',
     title: 'A beginner path into dart frogs',
     description:
-      'What to finish before the first dart frogs arrive: enclosure, flies, and a seller who will answer questions. This site does not sell frogs.',
+      'What to finish before the first dart frogs arrive: enclosure, flies, and a seller who will answer questions. The kit shop does not sell frogs.',
     readingTime: '8 min read',
     updated: 'December 2026',
     heroImage: '/images/gallery_3.webp',
@@ -1096,8 +1096,8 @@ export const guideArticles: GuideRecord[] = [
               terribilis get large. Read the species notes before you fall for a color.
             </p>
             <p>
-              DC Dart Frogs does not sell frogs. When you do buy, buy captive-bred animals and ask
-              what they are eating now.
+              The kit shop does not sell frogs. When you do buy, buy captive-bred animals and ask
+              what they are eating now. Member listings are on the marketplace.
             </p>
           </>
         ),
@@ -1132,7 +1132,7 @@ export const guideArticles: GuideRecord[] = [
       {
         question: 'Does DC Dart Frogs sell beginner dart frogs?',
         answer:
-          'No. The current products are 10-gallon and 20-gallon conversion kits for Petco Imagitarium aquariums.',
+          'The kit shop sells 10-gallon and 20-gallon conversion kits, not frogs. Members may list captive-bred animals on the marketplace.',
       },
     ],
   },
@@ -1142,19 +1142,19 @@ export const guideArticles: GuideRecord[] = [
     category: 'START HERE',
     title: 'Buying dart frogs from a careful seller',
     description:
-      'Questions to ask before you buy dart frogs: captive-bred origin, current food, and quarantine. DC Dart Frogs does not sell frogs.',
+      'Questions to ask before you buy dart frogs: captive-bred origin, current food, and quarantine. The kit shop does not sell frogs.',
     readingTime: '7 min read',
     updated: 'December 2026',
     sections: [
       {
         id: 'this-site-does-not-sell-frogs',
-        title: 'This site does not sell frogs',
+        title: 'The kit shop does not sell frogs',
         content: (
           <>
             <p>
-              DC Dart Frogs currently sells conversion kits for Petco Imagitarium aquariums. The
-              frog photos on this site are not listings. If you want animals, you will buy them
-              from a breeder or another seller, not from the kit checkout.
+              The DC Dart Frogs kit shop sells conversion kits for Petco Imagitarium aquariums. The
+              frog photos on the shop pages are not listings. Members can list captive-bred animals
+              on the marketplace. Those sales are between the buyer and the seller.
             </p>
             <p>
               That is useful to say plainly. A conversion front does not come with frogs, flies,
@@ -1242,7 +1242,7 @@ export const guideArticles: GuideRecord[] = [
     category: 'FEEDING',
     title: 'Keeping fruit fly cultures for dart frogs',
     description:
-      'How fruit fly cultures fit dart frog feeding: backup batches, media, and what to do when a culture crashes. This site does not sell fly cultures.',
+      'How fruit fly cultures fit dart frog feeding: backup batches, media, and what to do when a culture crashes. The kit shop does not sell fly cultures.',
     readingTime: '7 min read',
     updated: 'December 2026',
     sections: [
