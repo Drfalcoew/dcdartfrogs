@@ -15,7 +15,6 @@ import { SpeciesIndex } from '../pages/species/SpeciesIndex';
 import { SpeciesPage } from '../pages/species/SpeciesPage';
 import { Community } from '../pages/community/Community';
 import { Privacy } from '../pages/privacy/Privacy';
-import { NewThread } from '../pages/forum/NewThread';
 import { ThreadPage } from '../pages/forum/ThreadPage';
 import { NewListing } from '../pages/marketplace/NewListing';
 import { ListingPage } from '../pages/marketplace/ListingPage';
@@ -48,7 +47,7 @@ const AppRoutes: React.FC = () => {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/forum" element={<Navigate to="/" replace />} />
-        <Route path="/forum/new" element={<NewThread />} />
+        <Route path="/forum/new" element={<Navigate to="/" replace />} />
         <Route path="/forum/c/:slug" element={<ForumCategoryRedirect />} />
         <Route path="/forum/t/:threadId" element={<ThreadPage />} />
         <Route path="/marketplace" element={<Navigate to="/?c=for-sale" replace />} />

@@ -15,11 +15,11 @@ import { ChipBar } from '../../components/community/ChipBar';
 import { CommentBubble, CommentComposer } from '../../components/community/CommentBubble';
 import { MentionField } from '../../components/community/MentionField';
 import { MentionText } from '../../components/community/MentionText';
-import { forumCategories } from '../../data/community';
+import { forumCategories, listingCategories, usStates } from '../../data/community';
 import { site } from '../../data/site';
 import { shopHomePath } from '../../data/paths';
 import {
-  createThread,
+  createListing,
   createWallComment,
   createWallPost,
   fetchCategories,
@@ -38,7 +38,7 @@ import {
 } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
 import { mergeFeed } from '../../lib/community/feed';
-import { formatPrice, formatRelative, fotwWeekStart } from '../../lib/community/format';
+import { formatPrice, formatRelative, fotwWeekStart, parsePriceToCents } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
 import { isModeratorRole } from '../../lib/community/username';
 import {
@@ -65,9 +65,12 @@ export const Home: React.FC = () => {
   const query = params.get('q') ?? '';
   const [search, setSearch] = useState(query);
   const [categories, setCategories] = useState<ForumCategory[]>([]);
-  const [composerMode, setComposerMode] = useState<'post' | 'thread'>('post');
-  const [threadTitle, setThreadTitle] = useState('');
-  const [threadCategory, setThreadCategory] = useState('');
+  const [postCategory, setPostCategory] = useState('');
+  const [forSale, setForSale] = useState(false);
+  const [salePrice, setSalePrice] = useState('');
+  const [saleCity, setSaleCity] = useState('');
+  const [saleState, setSaleState] = useState('CA');
+  const [saleKind, setSaleKind] = useState<Listing['category']>('frogs');
   const [posts, setPosts] = useState<WallPost[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
@@ -87,19 +90,29 @@ export const Home: React.FC = () => {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const mod = isModeratorRole(profile?.role);
 
+  useEffect(() => {
+    if (profile?.region && profile.region.length === 2) {
+      setSaleState(profile.region);
+    }
+  }, [profile?.region]);
+
   const loadFeed = async (nextLimit: number) => {
     if (category && category !== 'for-sale' && categories.length === 0) {
       return;
     }
     const categoryId = categories.find((item) => item.slug === category)?.id;
-    const threadsOnly = Boolean(category && category !== 'for-sale');
     const listingsOnly = category === 'for-sale';
+    const general = category === 'general-discussion';
     const [wallResult, threadResult, listingResult] = await Promise.all([
-      threadsOnly || listingsOnly ? Promise.resolve([] as WallPost[]) : fetchWallPosts(nextLimit).catch(() => [] as WallPost[]),
+      listingsOnly
+        ? Promise.resolve([] as WallPost[])
+        : fetchWallPosts(nextLimit, categoryId ? { categoryId, includeUncategorized: general } : undefined).catch(
+            () => [] as WallPost[],
+          ),
       listingsOnly
         ? Promise.resolve({ threads: [] as Thread[], count: 0 })
         : fetchThreads({ page: 1, limit: nextLimit, categoryId, query }),
-      threadsOnly
+      category && category !== 'for-sale'
         ? Promise.resolve({ listings: [] as Listing[], count: 0 })
         : fetchListings({ status: 'active', sort: 'newest', query }, 1, nextLimit),
     ]);
@@ -144,12 +157,13 @@ export const Home: React.FC = () => {
     fetchCategories()
       .then((rows) => {
         setCategories(rows);
-        if (!threadCategory && rows[0]) {
-          setThreadCategory(rows[0].id);
+        const general = rows.find((item) => item.slug === 'general-discussion') ?? rows[0];
+        if (!postCategory && general) {
+          setPostCategory(general.id);
         }
       })
       .catch(() => undefined);
-  }, [threadCategory]);
+  }, [postCategory]);
 
   const feed = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -168,23 +182,42 @@ export const Home: React.FC = () => {
     setBusy(true);
     setPostError('');
     try {
-      if (composerMode === 'thread') {
-        const thread = await createThread({
-          categoryId: threadCategory,
+      if (forSale) {
+        const price = parsePriceToCents(salePrice);
+        if (price === null) {
+          throw new Error('Add a price for this listing.');
+        }
+        const body = composer.trim();
+        const title = body.split('\n')[0].slice(0, 80);
+        await createListing({
+          seller_id: user.id,
+          title: title.length >= 4 ? title : 'For sale',
+          description: body,
+          category: saleKind,
+          species: null,
+          morph: null,
+          sex: 'unknown',
+          age: null,
+          quantity: 1,
+          price_cents: price,
+          photo_urls: photos,
+          state: saleState,
+          city: saleCity.trim() || null,
+          shipping: false,
+          local_pickup: true,
+        });
+      } else {
+        await createWallPost({
           authorId: user.id,
-          title: threadTitle.trim(),
           body: composer.trim(),
           imageUrls: photos,
+          categoryId: postCategory || null,
         });
-        setComposer('');
-        setThreadTitle('');
-        setPhotos([]);
-        window.location.assign(`/forum/t/${thread.id}`);
-        return;
       }
-      await createWallPost({ authorId: user.id, body: composer.trim(), imageUrls: photos });
       setComposer('');
       setPhotos([]);
+      setSalePrice('');
+      setForSale(false);
       await loadFeed(limit);
     } catch (err) {
       setPostError(errorMessage(err, 'Could not post that to the wall.'));
@@ -338,46 +371,6 @@ export const Home: React.FC = () => {
             <div className="wall-composer">
               {user ? (
                 <form onSubmit={(event) => void submitPost(event)}>
-                  <div className="sort-tabs">
-                    <button
-                      type="button"
-                      className={composerMode === 'post' ? 'sort-tab sort-tab-active' : 'sort-tab'}
-                      onClick={() => setComposerMode('post')}
-                    >
-                      Wall post
-                    </button>
-                    <button
-                      type="button"
-                      className={composerMode === 'thread' ? 'sort-tab sort-tab-active' : 'sort-tab'}
-                      onClick={() => setComposerMode('thread')}
-                    >
-                      Start a discussion
-                    </button>
-                  </div>
-                  {composerMode === 'thread' ? (
-                    <>
-                      <label>
-                        Title
-                        <input
-                          value={threadTitle}
-                          onChange={(event) => setThreadTitle(event.target.value)}
-                          minLength={4}
-                          maxLength={140}
-                          required
-                        />
-                      </label>
-                      <label>
-                        Category
-                        <select value={threadCategory} onChange={(event) => setThreadCategory(event.target.value)} required>
-                          {categories.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </>
-                  ) : null}
                   <label>
                     <span className="sr-only">Wall post</span>
                     <MentionField
@@ -390,6 +383,48 @@ export const Home: React.FC = () => {
                       required
                     />
                   </label>
+                  <div className="composer-options">
+                    <label>
+                      <span className="sr-only">Category</span>
+                      <select value={postCategory} onChange={(event) => setPostCategory(event.target.value)}>
+                        {(categories.length ? categories : []).map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="composer-sale-toggle">
+                      <input type="checkbox" checked={forSale} onChange={(event) => setForSale(event.target.checked)} />
+                      For sale
+                    </label>
+                  </div>
+                  {forSale ? (
+                    <div className="composer-sale">
+                      <input
+                        value={salePrice}
+                        onChange={(event) => setSalePrice(event.target.value)}
+                        placeholder="Price"
+                        inputMode="decimal"
+                        required
+                      />
+                      <select value={saleKind} onChange={(event) => setSaleKind(event.target.value as Listing['category'])}>
+                        {listingCategories.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.label}
+                          </option>
+                        ))}
+                      </select>
+                      <input value={saleCity} onChange={(event) => setSaleCity(event.target.value)} placeholder="City" />
+                      <select value={saleState} onChange={(event) => setSaleState(event.target.value)}>
+                        {usStates.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
                   {postError ? <p className="form-error">{postError}</p> : null}
                   <div className="composer-bar">
                     <ImagePicker
@@ -403,9 +438,9 @@ export const Home: React.FC = () => {
                     <button
                       className="btn btn-primary"
                       type="submit"
-                      disabled={busy || !composer.trim() || (composerMode === 'thread' && (!threadTitle.trim() || !threadCategory))}
+                      disabled={busy || !composer.trim() || (forSale && !salePrice.trim())}
                     >
-                      {composerMode === 'thread' ? 'Post discussion' : 'Post'}
+                      Post
                     </button>
                   </div>
                 </form>
@@ -698,6 +733,11 @@ const FeedCard: React.FC<FeedCardProps> = ({
             badge={crowned ? <span className="crown-badge">Frog of the Week</span> : null}
           />
         </div>
+        {post.category ? (
+          <Link className="chip" to={`/?c=${post.category.slug}`}>
+            {post.category.name}
+          </Link>
+        ) : null}
         {canManagePost ? (
           <CardMenu>
             {onDeletePost ? (
@@ -731,17 +771,20 @@ const FeedCard: React.FC<FeedCardProps> = ({
         {onLike ? (
           <button type="button" className={liked ? 'wall-action wall-action-liked' : 'wall-action'} onClick={onLike}>
             <ThumbIcon />
-            <span>Like{post.like_count ? ` · ${post.like_count}` : ''}</span>
+            <span className="wall-action-word">Like</span>
+            {post.like_count ? <span className="wall-action-count">{post.like_count}</span> : null}
           </button>
         ) : (
           <span className="wall-action wall-action-static">
             <ThumbIcon />
-            <span>Like{post.like_count ? ` · ${post.like_count}` : ''}</span>
+            <span className="wall-action-word">Like</span>
+            {post.like_count ? <span className="wall-action-count">{post.like_count}</span> : null}
           </span>
         )}
         <button type="button" className="wall-action" onClick={onOpenComments}>
           <CommentIcon />
-          <span>Comment{post.comment_count ? ` · ${post.comment_count}` : ''}</span>
+          <span className="wall-action-word">Comment</span>
+          {post.comment_count ? <span className="wall-action-count">{post.comment_count}</span> : null}
         </button>
       </div>
       {comments ? (

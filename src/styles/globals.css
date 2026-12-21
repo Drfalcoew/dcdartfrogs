@@ -1432,6 +1432,40 @@ input.sr-only,
   margin: 0.6rem 0;
 }
 
+.composer-options,
+.composer-sale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.65rem 0 0;
+}
+
+.composer-options select,
+.composer-sale input,
+.composer-sale select {
+  font: inherit;
+  font-size: 16px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  max-width: 100%;
+}
+
+.composer-sale-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.post-view-title {
+  font-size: 1.25rem;
+  margin: 0.55rem 0 0.35rem;
+}
+
 .composer-bar {
   display: flex;
   align-items: center;
@@ -1596,24 +1630,43 @@ input.sr-only,
 
 .wall-actions {
   display: flex;
+  flex-wrap: nowrap;
   margin-top: 0.55rem;
   padding-top: 0.25rem;
   border-top: 1px solid var(--line);
 }
 
 .wall-action {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.28rem;
   min-height: 44px;
-  padding: 0.55rem 0.4rem;
+  padding: 0.4rem 0.15rem;
   border-radius: 8px;
   color: #5e584f;
   font-weight: 650;
+  font-size: 0.86rem;
+  white-space: nowrap;
   position: relative;
   z-index: 1;
+}
+
+.wall-action-count::before {
+  content: "·";
+  margin-right: 0.2rem;
+}
+
+@media (max-width: 360px) {
+  .wall-action-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
 }
 
 .wall-action-liked {

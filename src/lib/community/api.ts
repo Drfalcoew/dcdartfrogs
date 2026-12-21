@@ -743,41 +743,89 @@ export const setUserRole = async (userId: string, role: Profile['role']): Promis
   }
 };
 
-export const fetchWallPosts = async (limit = 12): Promise<WallPost[]> => {
+const mapWallPost = (post: WallPost): WallPost => ({
+  ...post,
+  author: asProfile(post.author),
+  category: Array.isArray(post.category) ? post.category[0] ?? null : post.category ?? null,
+});
+
+export const fetchWallPosts = async (
+  limit = 12,
+  options?: { categoryId?: string; includeUncategorized?: boolean },
+): Promise<WallPost[]> => {
   if (!supabase) {
     return [];
   }
-  const { data, error } = await supabase
+  let request = supabase
     .from('wall_posts')
-    .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE}), category:forum_categories(*)`)
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(limit);
-  if (error) {
-    throw error;
+  if (options?.categoryId && options.includeUncategorized) {
+    request = request.or(`category_id.eq.${options.categoryId},category_id.is.null`);
+  } else if (options?.categoryId) {
+    request = request.eq('category_id', options.categoryId);
   }
-  return ((data as WallPost[]) ?? []).map((post) => ({ ...post, author: asProfile(post.author) }));
+  const first = await request;
+  if (first.error && /category_id|forum_categories/i.test(first.error.message)) {
+    const fallback = await supabase
+      .from('wall_posts')
+      .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    return ((fallback.data as WallPost[]) ?? []).map(mapWallPost);
+  }
+  if (first.error) {
+    throw first.error;
+  }
+  return ((first.data as WallPost[]) ?? []).map(mapWallPost);
 };
 
 export const createWallPost = async (input: {
   authorId: string;
   body: string;
   imageUrls: string[];
+  categoryId?: string | null;
 }): Promise<WallPost> => {
   const client = requireSupabase();
-  const { data, error } = await client
+  const payload: Record<string, unknown> = {
+    author_id: input.authorId,
+    body: input.body,
+    image_urls: input.imageUrls,
+  };
+  if (input.categoryId) {
+    payload.category_id = input.categoryId;
+  }
+  const first = await client
     .from('wall_posts')
-    .insert({
-      author_id: input.authorId,
-      body: input.body,
-      image_urls: input.imageUrls,
-    })
+    .insert(payload)
     .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
     .single();
-  if (error) {
-    throw error;
+  if (first.error && input.categoryId && /category_id/i.test(first.error.message)) {
+    const fallback = await client
+      .from('wall_posts')
+      .insert({
+        author_id: input.authorId,
+        body: input.body,
+        image_urls: input.imageUrls,
+      })
+      .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+      .single();
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    const post = fallback.data as WallPost;
+    return { ...post, author: asProfile(post.author) };
   }
-  const post = data as WallPost;
+  if (first.error) {
+    throw first.error;
+  }
+  const post = first.data as WallPost;
   return { ...post, author: asProfile(post.author) };
 };
 
