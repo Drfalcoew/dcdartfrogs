@@ -487,8 +487,12 @@ export const Home: React.FC = () => {
                             postId: item.post.id,
                             authorId: user.id,
                             body: (commentDrafts[item.post.id] ?? '').trim(),
-                          }).then(async () => {
+                          }).then(async (comment) => {
                             setCommentDrafts((current) => ({ ...current, [item.post.id]: '' }));
+                            setOpenComments((current) => ({
+                              ...current,
+                              [item.post.id]: [...(current[item.post.id] ?? []), comment],
+                            }));
                             await loadComments(item.post.id);
                             await loadFeed(limit);
                           }).catch((err) => {
