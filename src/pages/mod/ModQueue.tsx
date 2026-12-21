@@ -17,6 +17,9 @@ const targetHref = (report: Report): string => {
       return `/forum/t/${report.target_id}`;
     case 'listing':
       return `/marketplace/${report.target_id}`;
+    case 'wall_post':
+    case 'wall_comment':
+      return '/';
     case 'user':
       return `/mod`;
     default:

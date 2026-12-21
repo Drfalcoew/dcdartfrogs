@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { OpeningSoon } from '../../components/community/OpeningSoon';
@@ -8,11 +8,14 @@ import { usStates } from '../../data/community';
 import { updateOwnProfile } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
 import { errorMessage } from '../../lib/community/errors';
+import { needsOnboarding } from '../../lib/community/feed';
 import { normalizeUsername, usernameError } from '../../lib/community/username';
 import { useAuth } from '../../context/AuthContext';
 
 export const Settings: React.FC = () => {
   const { user, profile, refreshProfile, signOut } = useAuth();
+  const navigate = useNavigate();
+  const firstSetup = needsOnboarding(profile);
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [region, setRegion] = useState('');
@@ -56,7 +59,8 @@ export const Settings: React.FC = () => {
       <Seo title="Settings — DC Dart Frogs" description="Edit your community profile." path="/settings" robots="noindex,follow" />
       <Section className="page-intro">
         <p className="kicker">Profile</p>
-        <h1>Your keeper profile.</h1>
+        <h1>{firstSetup ? 'Finish your keeper profile.' : 'Your keeper profile.'}</h1>
+        {firstSetup ? <p className="lede">Save this once and you will land on the community wall.</p> : null}
         {profile ? (
           <p>
             Public page: <Link to={`/u/${profile.username}`}>/u/{profile.username}</Link>
@@ -74,15 +78,23 @@ export const Settings: React.FC = () => {
               return;
             }
             setError('');
+            const completingSetup = needsOnboarding(profile);
             void updateOwnProfile(user.id, {
               username: normalizeUsername(username),
               display_name: displayName.trim(),
               region: region || null,
               bio: bio.trim() || null,
               avatar_url: avatar[0] ?? null,
+              ...(completingSetup ? { onboarded_at: new Date().toISOString() } : {}),
             })
               .then(() => refreshProfile())
-              .then(() => setNotice('Profile saved.'))
+              .then(() => {
+                if (completingSetup) {
+                  navigate('/');
+                  return;
+                }
+                setNotice('Profile saved.');
+              })
               .catch((err) => setError(errorMessage(err, 'Could not save that profile.')));
           }}
         >

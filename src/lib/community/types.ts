@@ -10,6 +10,7 @@ export type Profile = {
   joined_at: string;
   role: ProfileRole;
   verified_breeder: boolean;
+  onboarded_at?: string | null;
 };
 
 export type ForumCategory = {
@@ -93,13 +94,40 @@ export type Message = {
 export type Report = {
   id: string;
   reporter_id: string;
-  target_type: 'thread' | 'post' | 'listing' | 'user' | 'message';
+  target_type: 'thread' | 'post' | 'listing' | 'user' | 'message' | 'wall_post' | 'wall_comment';
   target_id: string;
   reason: string;
   details: string | null;
   status: 'open' | 'resolved' | 'dismissed';
   created_at: string;
 };
+
+export type WallPost = {
+  id: string;
+  author_id: string;
+  body: string;
+  image_urls: string[];
+  like_count: number;
+  comment_count: number;
+  deleted_at: string | null;
+  created_at: string;
+  author?: Profile | null;
+};
+
+export type WallComment = {
+  id: string;
+  post_id: string;
+  author_id: string;
+  body: string;
+  deleted_at: string | null;
+  created_at: string;
+  author?: Profile | null;
+};
+
+export type FeedItem =
+  | { kind: 'wall'; id: string; created_at: string; post: WallPost }
+  | { kind: 'thread'; id: string; created_at: string; thread: Thread }
+  | { kind: 'listing'; id: string; created_at: string; listing: Listing };
 
 export type Feedback = {
   id: string;

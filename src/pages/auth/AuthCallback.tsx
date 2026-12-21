@@ -2,17 +2,22 @@ import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
+import { needsOnboarding } from '../../lib/community/feed';
 import { useAuth } from '../../context/AuthContext';
 
 export const AuthCallback: React.FC = () => {
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!loading && user) {
-      navigate('/settings', { replace: true });
+    if (loading || !user) {
+      return;
     }
-  }, [loading, user, navigate]);
+    if (!profile) {
+      return;
+    }
+    navigate(needsOnboarding(profile) ? '/settings' : '/', { replace: true });
+  }, [loading, user, profile, navigate]);
 
   return (
     <Section className="page-intro">

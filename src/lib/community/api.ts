@@ -11,9 +11,13 @@ import {
   Profile,
   Report,
   Thread,
+  WallComment,
+  WallPost,
 } from './types';
 
 const PROFILE_FIELDS =
+  'id, username, display_name, avatar_url, region, bio, joined_at, role, verified_breeder, onboarded_at';
+const PROFILE_FIELDS_BASE =
   'id, username, display_name, avatar_url, region, bio, joined_at, role, verified_breeder';
 
 const asProfile = (value: unknown): Profile | null => {
@@ -23,38 +27,67 @@ const asProfile = (value: unknown): Profile | null => {
   return value as Profile;
 };
 
+const missingOnboardedColumn = (error: { message?: string } | null): boolean =>
+  Boolean(error?.message && error.message.includes('onboarded_at'));
+
 export const fetchProfileById = async (id: string): Promise<Profile | null> => {
   const client = requireSupabase();
-  const { data, error } = await client.from('profiles').select(PROFILE_FIELDS).eq('id', id).maybeSingle();
-  if (error) {
-    throw error;
+  const first = await client.from('profiles').select(PROFILE_FIELDS).eq('id', id).maybeSingle();
+  if (first.error && missingOnboardedColumn(first.error)) {
+    const fallback = await client.from('profiles').select(PROFILE_FIELDS_BASE).eq('id', id).maybeSingle();
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    return (fallback.data as Profile | null) ?? null;
   }
-  return (data as Profile | null) ?? null;
+  if (first.error) {
+    throw first.error;
+  }
+  return (first.data as Profile | null) ?? null;
 };
 
 export const fetchProfileByUsername = async (username: string): Promise<Profile | null> => {
   const client = requireSupabase();
-  const { data, error } = await client
+  const first = await client
     .from('profiles')
     .select(PROFILE_FIELDS)
     .eq('username', username.toLowerCase())
     .maybeSingle();
-  if (error) {
-    throw error;
+  if (first.error && missingOnboardedColumn(first.error)) {
+    const fallback = await client
+      .from('profiles')
+      .select(PROFILE_FIELDS_BASE)
+      .eq('username', username.toLowerCase())
+      .maybeSingle();
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    return (fallback.data as Profile | null) ?? null;
   }
-  return (data as Profile | null) ?? null;
+  if (first.error) {
+    throw first.error;
+  }
+  return (first.data as Profile | null) ?? null;
 };
 
 export const updateOwnProfile = async (
   id: string,
-  patch: Partial<Pick<Profile, 'username' | 'display_name' | 'avatar_url' | 'region' | 'bio'>>,
+  patch: Partial<Pick<Profile, 'username' | 'display_name' | 'avatar_url' | 'region' | 'bio' | 'onboarded_at'>>,
 ): Promise<Profile> => {
   const client = requireSupabase();
-  const { data, error } = await client.from('profiles').update(patch).eq('id', id).select(PROFILE_FIELDS).single();
-  if (error) {
-    throw error;
+  const first = await client.from('profiles').update(patch).eq('id', id).select(PROFILE_FIELDS).single();
+  if (first.error && missingOnboardedColumn(first.error)) {
+    const { onboarded_at: _ignored, ...rest } = patch;
+    const fallback = await client.from('profiles').update(rest).eq('id', id).select(PROFILE_FIELDS_BASE).single();
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    return fallback.data as Profile;
   }
-  return data as Profile;
+  if (first.error) {
+    throw first.error;
+  }
+  return first.data as Profile;
 };
 
 export const fetchCategories = async (): Promise<ForumCategory[]> => {
@@ -72,16 +105,18 @@ export const fetchThreads = async (options: {
   categoryId?: string;
   query?: string;
   page?: number;
+  limit?: number;
 }): Promise<{ threads: Thread[]; count: number }> => {
   if (!supabase) {
     return { threads: [], count: 0 };
   }
   const page = options.page ?? 1;
-  const from = (page - 1) * PAGE_SIZE;
-  const to = from + PAGE_SIZE - 1;
+  const size = options.limit ?? PAGE_SIZE;
+  const from = (page - 1) * size;
+  const to = from + size - 1;
   let request = supabase
     .from('threads')
-    .select(`*, author:profiles!threads_author_id_fkey(${PROFILE_FIELDS}), category:forum_categories(*)`, {
+    .select(`*, author:profiles!threads_author_id_fkey(${PROFILE_FIELDS_BASE}), category:forum_categories(*)`, {
       count: 'exact',
     })
     .is('deleted_at', null)
@@ -112,7 +147,7 @@ export const fetchThread = async (id: string): Promise<Thread | null> => {
   const client = requireSupabase();
   const { data, error } = await client
     .from('threads')
-    .select(`*, author:profiles!threads_author_id_fkey(${PROFILE_FIELDS}), category:forum_categories(*)`)
+    .select(`*, author:profiles!threads_author_id_fkey(${PROFILE_FIELDS_BASE}), category:forum_categories(*)`)
     .eq('id', id)
     .maybeSingle();
   if (error) {
@@ -135,7 +170,7 @@ export const fetchPosts = async (threadId: string, page = 1): Promise<{ posts: P
   const to = from + PAGE_SIZE - 1;
   const { data, error, count } = await client
     .from('posts')
-    .select(`*, author:profiles!posts_author_id_fkey(${PROFILE_FIELDS})`, { count: 'exact' })
+    .select(`*, author:profiles!posts_author_id_fkey(${PROFILE_FIELDS_BASE})`, { count: 'exact' })
     .eq('thread_id', threadId)
     .is('deleted_at', null)
     .order('created_at', { ascending: true })
@@ -275,16 +310,17 @@ export const moderatePost = async (postId: string, deletedAt: string): Promise<v
 export const fetchListings = async (
   filters: ListingFilters,
   page = 1,
+  limit = PAGE_SIZE,
 ): Promise<{ listings: Listing[]; count: number }> => {
   if (!supabase) {
     return { listings: [], count: 0 };
   }
-  const from = (page - 1) * PAGE_SIZE;
-  const to = from + PAGE_SIZE - 1;
+  const from = (page - 1) * limit;
+  const to = from + limit - 1;
   const sort = listingSortColumn(filters.sort);
   let request = supabase
     .from('listings')
-    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS})`, { count: 'exact' })
+    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS_BASE})`, { count: 'exact' })
     .is('deleted_at', null)
     .order(sort.column, { ascending: sort.ascending })
     .range(from, to);
@@ -329,7 +365,7 @@ export const fetchListing = async (id: string): Promise<Listing | null> => {
   const client = requireSupabase();
   const { data, error } = await client
     .from('listings')
-    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS})`)
+    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS_BASE})`)
     .eq('id', id)
     .maybeSingle();
   if (error) {
@@ -346,7 +382,7 @@ export const fetchSellerListings = async (sellerId: string): Promise<Listing[]> 
   const client = requireSupabase();
   const { data, error } = await client
     .from('listings')
-    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS})`)
+    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS_BASE})`)
     .eq('seller_id', sellerId)
     .is('deleted_at', null)
     .order('created_at', { ascending: false });
@@ -580,7 +616,7 @@ export const fetchFeedbackForUser = async (userId: string): Promise<Feedback[]> 
   const client = requireSupabase();
   const { data, error } = await client
     .from('feedback')
-    .select(`*, from_profile:profiles!feedback_from_id_fkey(${PROFILE_FIELDS})`)
+    .select(`*, from_profile:profiles!feedback_from_id_fkey(${PROFILE_FIELDS_BASE})`)
     .eq('to_id', userId)
     .order('created_at', { ascending: false });
   if (error) {
@@ -644,4 +680,122 @@ export const setUserRole = async (userId: string, role: Profile['role']): Promis
   if (error) {
     throw error;
   }
+};
+
+export const fetchWallPosts = async (limit = 12): Promise<WallPost[]> => {
+  if (!supabase) {
+    return [];
+  }
+  const { data, error } = await supabase
+    .from('wall_posts')
+    .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) {
+    throw error;
+  }
+  return ((data as WallPost[]) ?? []).map((post) => ({ ...post, author: asProfile(post.author) }));
+};
+
+export const createWallPost = async (input: {
+  authorId: string;
+  body: string;
+  imageUrls: string[];
+}): Promise<WallPost> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('wall_posts')
+    .insert({
+      author_id: input.authorId,
+      body: input.body,
+      image_urls: input.imageUrls,
+    })
+    .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .single();
+  if (error) {
+    throw error;
+  }
+  const post = data as WallPost;
+  return { ...post, author: asProfile(post.author) };
+};
+
+export const deleteWallPost = async (postId: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('wall_posts').update({ deleted_at: new Date().toISOString() }).eq('id', postId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchWallComments = async (postId: string): Promise<WallComment[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('wall_comments')
+    .select(`*, author:profiles!wall_comments_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .eq('post_id', postId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: true });
+  if (error) {
+    throw error;
+  }
+  return ((data as WallComment[]) ?? []).map((comment) => ({ ...comment, author: asProfile(comment.author) }));
+};
+
+export const createWallComment = async (input: {
+  postId: string;
+  authorId: string;
+  body: string;
+}): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from('wall_comments').insert({
+    post_id: input.postId,
+    author_id: input.authorId,
+    body: input.body,
+  });
+  if (error) {
+    throw error;
+  }
+};
+
+export const deleteWallComment = async (commentId: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client
+    .from('wall_comments')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', commentId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const toggleWallLike = async (postId: string, userId: string, liked: boolean): Promise<void> => {
+  const client = requireSupabase();
+  if (liked) {
+    const { error } = await client.from('wall_post_likes').delete().eq('post_id', postId).eq('user_id', userId);
+    if (error) {
+      throw error;
+    }
+    return;
+  }
+  const { error } = await client.from('wall_post_likes').insert({ post_id: postId, user_id: userId });
+  if (error) {
+    throw error;
+  }
+};
+
+export const fetchLikedWallPostIds = async (userId: string, postIds: string[]): Promise<Set<string>> => {
+  if (!postIds.length) {
+    return new Set();
+  }
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from('wall_post_likes')
+    .select('post_id')
+    .eq('user_id', userId)
+    .in('post_id', postIds);
+  if (error) {
+    throw error;
+  }
+  return new Set((data ?? []).map((row) => row.post_id as string));
 };
