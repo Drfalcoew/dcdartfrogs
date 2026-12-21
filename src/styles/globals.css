@@ -1148,11 +1148,41 @@ figcaption,
 .member-chip img,
 .member-avatar-fallback,
 .profile-avatar {
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   object-fit: cover;
   background: #d7efe4;
+  flex: none;
+}
+
+.member-chip-sm img,
+.member-chip-sm .member-avatar-fallback,
+.comment-composer img,
+.comment-composer .member-avatar-fallback {
+  width: 32px;
+  height: 32px;
+}
+
+.member-chip-text {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.member-chip-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.member-chip-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .profile-avatar {
@@ -1580,12 +1610,66 @@ figcaption,
   }
 }
 
+.chip-shell {
+  position: relative;
+  margin: 0.35rem 0 0.75rem;
+}
+
 .chip-bar {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
-  padding: 0.25rem 0 0.75rem;
+  padding: 0.15rem 0;
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+}
+
+.chip-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.chip-shell-left::before,
+.chip-shell-right::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chip-shell-left::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--bg), transparent);
+}
+
+.chip-shell-right::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--bg), transparent);
+}
+
+.chip-arrow {
+  display: none;
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(3, 7, 24, 0.08);
+}
+
+.chip-arrow-left { left: 0; }
+.chip-arrow-right { right: 0; }
+
+@media (min-width: 861px) {
+  .chip-arrow { display: inline-flex; align-items: center; justify-content: center; }
 }
 
 .chip {
@@ -1603,9 +1687,151 @@ figcaption,
 }
 
 .chip-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.wall-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0.15rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: white;
+}
+
+.wall-search input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  padding: 0.65rem 0;
+  outline: none;
+}
+
+.wall-search-icon {
+  color: var(--muted);
+  display: inline-flex;
+}
+
+.wall-search-clear {
+  border: 0;
+  background: #eef1ef;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.side-nav {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.side-nav-link {
+  display: block;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 650;
+}
+
+.side-nav-link:hover,
+.side-nav-active {
   background: #e5f0e8;
-  border-color: #b7d7c6;
   color: var(--green-ink);
+  text-decoration: none;
+}
+
+.comment-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: start;
+  margin: 0.45rem 0;
+}
+
+.comment-bubble {
+  position: relative;
+  background: #f0f2f5;
+  border-radius: 16px;
+  padding: 0.45rem 0.75rem 0.5rem;
+}
+
+.comment-bubble strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.comment-bubble p {
+  margin: 0.1rem 0 0;
+  white-space: pre-wrap;
+}
+
+.comment-menu {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.15rem;
+  opacity: 0;
+}
+
+.comment-row:hover .comment-menu,
+.comment-menu:focus-within {
+  opacity: 1;
+}
+
+.comment-meta {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.15rem 0.75rem 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.comment-meta-btn,
+.comment-more {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: none;
+  padding: 0;
+}
+
+.comment-more {
+  display: block;
+  margin: 0.25rem 0 0.4rem 40px;
+  color: var(--green-ink);
+}
+
+.comment-composer {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.comment-composer input {
+  width: 100%;
+  border: 0;
+  background: #f0f2f5;
+  border-radius: 999px;
+  padding: 0.55rem 0.85rem;
+  font: inherit;
+}
+
+.wall-card-head .chip {
+  margin-left: auto;
 }
 
 .forum-toolbar {

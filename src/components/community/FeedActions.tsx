@@ -3,19 +3,19 @@ import { Link } from 'react-router-dom';
 import {
   createListingComment,
   createPost,
-  fetchLatestPosts,
   fetchLikedListingIds,
   fetchLikedThreadIds,
   fetchListingComments,
+  fetchPosts,
   fetchSavedListingIds,
   toggleListingLike,
   toggleListingSave,
   toggleThreadLike,
 } from '../../lib/community/api';
-import { formatRelative } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
 import { ListingComment, Post } from '../../lib/community/types';
-import { MemberChip } from './MemberChip';
+import { useAuth } from '../../context/AuthContext';
+import { CommentBubble, CommentComposer } from './CommentBubble';
 
 type FeedActionsProps = {
   kind: 'thread' | 'listing';
@@ -38,11 +38,12 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
   commentCount,
   liked,
   saved,
-  viewAllHref,
   locked,
   onChanged,
 }) => {
+  const { profile } = useAuth();
   const [open, setOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const [draft, setDraft] = useState('');
   const [posts, setPosts] = useState<Post[]>([]);
   const [comments, setComments] = useState<ListingComment[]>([]);
@@ -65,14 +66,18 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
 
   const loadComments = async () => {
     if (kind === 'thread') {
-      setPosts(await fetchLatestPosts(targetId, 2));
+      const result = await fetchPosts(targetId, 1);
+      setPosts(result.posts);
     } else {
-      const rows = await fetchListingComments(targetId, 2);
-      setComments(rows);
+      setComments([...(await fetchListingComments(targetId, 50))].reverse());
     }
   };
 
-  const openComments = async () => {
+  const toggleComments = async () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
     setOpen(true);
     try {
       await loadComments();
@@ -80,6 +85,10 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
       setError(errorMessage(err));
     }
   };
+
+  const visiblePosts = showAll ? posts : posts.slice(-2);
+  const visibleComments = showAll ? comments : comments.slice(-2);
+  const hiddenCount = kind === 'thread' ? Math.max(0, posts.length - 2) : Math.max(0, comments.length - 2);
 
   return (
     <div className="feed-actions-block">
@@ -114,7 +123,7 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
         ) : (
           <span className="wall-action wall-action-static">Like{likeCount ? ` · ${likeCount}` : ''}</span>
         )}
-        <button type="button" className="wall-action" onClick={() => void openComments()}>
+        <button type="button" className="wall-action" onClick={() => void toggleComments()}>
           Comment{commentCount ? ` · ${commentCount}` : ''}
         </button>
         {kind === 'listing' && userId ? (
@@ -133,34 +142,51 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
       </div>
       {open ? (
         <div className="wall-comments">
-          {kind === 'thread'
-            ? posts.map((post) => (
-                <div className="wall-comment" key={post.id}>
-                  <MemberChip profile={post.author} />
-                  <p className="fine">{formatRelative(post.created_at)}</p>
-                  <p>{post.body}</p>
-                </div>
-              ))
-            : comments.map((comment) => (
-                <div className="wall-comment" key={comment.id}>
-                  <MemberChip profile={comment.author} />
-                  <p className="fine">{formatRelative(comment.created_at)}</p>
-                  <p>{comment.body}</p>
-                </div>
-              ))}
-          {commentCount > 2 ? (
-            <p>
-              <Link to={viewAllHref}>View all</Link>
-            </p>
+          {!showAll && hiddenCount > 0 ? (
+            <button type="button" className="comment-more" onClick={() => setShowAll(true)}>
+              View {hiddenCount} more comments
+            </button>
           ) : null}
+          {kind === 'thread'
+            ? visiblePosts.map((post) => (
+                <CommentBubble
+                  key={post.id}
+                  author={post.author}
+                  body={post.body}
+                  createdAt={post.created_at}
+                  reportType={userId ? 'post' : undefined}
+                  reportId={post.id}
+                  onReply={() => setDraft(post.author ? `@${post.author.display_name} ` : '')}
+                />
+              ))
+            : visibleComments.map((comment) => (
+                <CommentBubble
+                  key={comment.id}
+                  author={comment.author}
+                  body={comment.body}
+                  createdAt={comment.created_at}
+                  reportType={userId ? 'listing_comment' : undefined}
+                  reportId={comment.id}
+                  onReply={() => setDraft(comment.author ? `@${comment.author.display_name} ` : '')}
+                />
+              ))}
+          <button type="button" className="comment-more" onClick={() => setOpen(false)}>
+            Hide comments
+          </button>
           {locked ? (
             <p className="fine">This thread is locked.</p>
           ) : userId ? (
-            <form
-              className="wall-comment-form"
-              onSubmit={(event) => {
-                event.preventDefault();
+            <CommentComposer
+              avatarUrl={profile?.avatar_url}
+              name={profile?.display_name}
+              value={draft}
+              placeholder={kind === 'listing' ? 'Ask a question' : 'Write a reply'}
+              onChange={setDraft}
+              onSubmit={() => {
                 const body = draft.trim();
+                if (!body) {
+                  return;
+                }
                 const action =
                   kind === 'thread'
                     ? createPost({ threadId: targetId, authorId: userId, body, imageUrls: [] })
@@ -168,23 +194,13 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
                 void action
                   .then(async () => {
                     setDraft('');
+                    setShowAll(true);
                     await loadComments();
                     onChanged();
                   })
                   .catch((err) => setError(errorMessage(err, 'Could not post that comment.')));
               }}
-            >
-              <input
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder={kind === 'listing' ? 'Ask a question' : 'Write a reply'}
-                required
-                maxLength={2000}
-              />
-              <button className="wall-comment-submit" type="submit">
-                Comment
-              </button>
-            </form>
+            />
           ) : (
             <p className="fine">
               <Link to="/login">Sign in</Link> to comment.
