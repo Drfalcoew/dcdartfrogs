@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { JsonLd } from '../../components/seo/JsonLd';
 import { Section } from '../../components/ui/Section';
@@ -50,11 +50,14 @@ import {
   WallPost,
 } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
+import { loginHref } from '../../lib/community/returnTo';
+import { showToast } from '../../components/community/Toast';
 
 const FEED_STEP = 8;
 
 export const Home: React.FC = () => {
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const category = params.get('c') ?? '';
   const query = params.get('q') ?? '';
@@ -427,8 +430,12 @@ export const Home: React.FC = () => {
                   draft={item.kind === 'wall' ? commentDrafts[item.post.id] ?? '' : ''}
                   canModerate={mod}
                   onLike={
-                    item.kind === 'wall' && user
+                    item.kind === 'wall'
                       ? () => {
+                          if (!user) {
+                            navigate(loginHref());
+                            return;
+                          }
                           const already = liked.has(item.post.id);
                           setLiked((current) => {
                             const next = new Set(current);
@@ -446,7 +453,10 @@ export const Home: React.FC = () => {
                                 : post,
                             ),
                           );
-                          void toggleWallLike(item.post.id, user.id, already).catch(() => loadFeed(limit));
+                          void toggleWallLike(item.post.id, user.id, already).catch((err) => {
+                            showToast(errorMessage(err, 'Could not update that like.'));
+                            void loadFeed(limit);
+                          });
                         }
                       : undefined
                   }
@@ -454,7 +464,17 @@ export const Home: React.FC = () => {
                   onOpenPhoto={setLightbox}
                   viewerName={profile?.display_name}
                   viewerAvatar={profile?.avatar_url}
-                  onOpenComments={item.kind === 'wall' ? () => void openThread(item.post.id) : undefined}
+                  onOpenComments={
+                    item.kind === 'wall'
+                      ? () => {
+                          if (!user) {
+                            navigate(loginHref());
+                            return;
+                          }
+                          void openThread(item.post.id);
+                        }
+                      : undefined
+                  }
                   onDraft={
                     item.kind === 'wall'
                       ? (value) => setCommentDrafts((current) => ({ ...current, [item.post.id]: value }))
@@ -471,6 +491,8 @@ export const Home: React.FC = () => {
                             setCommentDrafts((current) => ({ ...current, [item.post.id]: '' }));
                             await loadComments(item.post.id);
                             await loadFeed(limit);
+                          }).catch((err) => {
+                            showToast(errorMessage(err, 'Could not post that comment.'));
                           })
                       : undefined
                   }
@@ -629,12 +651,14 @@ const FeedCard: React.FC<FeedCardProps> = ({
             <img className="wall-image" src={listing.photo_urls[0]} alt="" loading="lazy" />
           </button>
         ) : null}
-        <p className="price-sm">{formatPrice(listing.price_cents)}</p>
+        <div className="listing-meta">
+          <p className="price-sm">{formatPrice(listing.price_cents)}</p>
+          <p className="fine">
+            {listing.city ? `${listing.city}, ` : ''}
+            {listing.state}
+          </p>
+        </div>
         <p className="wall-body">{listing.description}</p>
-        <p className="fine">
-          {listing.city ? `${listing.city}, ` : ''}
-          {listing.state}
-        </p>
         <FeedActions
           kind="listing"
           targetId={listing.id}

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { needsOnboarding } from '../../lib/community/feed';
+import { consumeReturnTo } from '../../lib/community/returnTo';
 import { useAuth } from '../../context/AuthContext';
 
 export const AuthCallback: React.FC = () => {
@@ -16,7 +17,7 @@ export const AuthCallback: React.FC = () => {
     if (!profile) {
       return;
     }
-    navigate(needsOnboarding(profile) ? '/settings' : '/', { replace: true });
+    navigate(needsOnboarding(profile) ? '/settings' : consumeReturnTo('/'), { replace: true });
   }, [loading, user, profile, navigate]);
 
   return (

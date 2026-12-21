@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   createListingComment,
   createPost,
@@ -16,6 +16,8 @@ import { errorMessage } from '../../lib/community/errors';
 import { ListingComment, Post } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 import { CommentBubble, CommentComposer } from './CommentBubble';
+import { loginHref } from '../../lib/community/returnTo';
+import { showToast } from './Toast';
 
 type FeedActionsProps = {
   kind: 'thread' | 'listing';
@@ -40,8 +42,10 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
   saved,
   locked,
   onChanged,
-}) => {
+}: FeedActionsProps) => {
   const { profile } = useAuth();
+  const navigate = useNavigate();
+  const goSignIn = () => navigate(loginHref());
   const [open, setOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [draft, setDraft] = useState('');
@@ -74,6 +78,10 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
   };
 
   const toggleComments = async () => {
+    if (!userId) {
+      goSignIn();
+      return;
+    }
     if (open) {
       setOpen(false);
       return;
@@ -82,7 +90,9 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
     try {
       await loadComments();
     } catch (err) {
-      setError(errorMessage(err));
+      const message = errorMessage(err);
+      setError(message);
+      showToast(message);
     }
   };
 
@@ -115,25 +125,39 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
                 kind === 'thread'
                   ? toggleThreadLike(targetId, userId, localLiked)
                   : toggleListingLike(targetId, userId, localLiked);
-              void action.then(onChanged).catch((err) => setError(errorMessage(err)));
+              void action.then(onChanged).catch((err) => {
+                const message = errorMessage(err, 'Could not update that like.');
+                setError(message);
+                showToast(message);
+              });
             }}
           >
             Like{localLikes ? ` · ${localLikes}` : ''}
           </button>
         ) : (
-          <span className="wall-action wall-action-static">Like{likeCount ? ` · ${likeCount}` : ''}</span>
+          <button type="button" className="wall-action" onClick={goSignIn}>
+            Like{likeCount ? ` · ${likeCount}` : ''}
+          </button>
         )}
         <button type="button" className="wall-action" onClick={() => void toggleComments()}>
           Comment{commentCount ? ` · ${commentCount}` : ''}
         </button>
-        {kind === 'listing' && userId ? (
+        {kind === 'listing' ? (
           <button
             type="button"
             className={localSaved ? 'wall-action wall-action-liked' : 'wall-action'}
             onClick={() => {
+              if (!userId) {
+                goSignIn();
+                return;
+              }
               const next = !localSaved;
               setLocalSaved(next);
-              void toggleListingSave(targetId, userId, localSaved).catch((err) => setError(errorMessage(err)));
+              void toggleListingSave(targetId, userId, localSaved).catch((err) => {
+                const message = errorMessage(err, 'Could not update that save.');
+                setError(message);
+                showToast(message);
+              });
             }}
           >
             {localSaved ? 'Saved' : 'Save'}
@@ -198,7 +222,11 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
                     await loadComments();
                     onChanged();
                   })
-                  .catch((err) => setError(errorMessage(err, 'Could not post that comment.')));
+                  .catch((err) => {
+                    const message = errorMessage(err, 'Could not post that comment.');
+                    setError(message);
+                    showToast(message);
+                  });
               }}
             />
           ) : (
