@@ -74,6 +74,6 @@ export const IMAGE_LIMITS = {
   avatar: { maxEdge: 400, maxBytes: 180_000, quality: 0.82 },
   forum: { maxEdge: 1600, maxBytes: 450_000, quality: 0.8 },
   listing: { maxEdge: 1600, maxBytes: 450_000, quality: 0.8 },
-  maxForumImages: 4,
-  maxListingPhotos: 6,
+  maxForumImages: 10,
+  maxListingPhotos: 10,
 } as const;

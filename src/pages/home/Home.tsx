@@ -10,6 +10,8 @@ import { CardMenu } from '../../components/community/CardMenu';
 import { FeedSkeleton } from '../../components/community/Skeleton';
 import { FotwBanner } from '../../components/community/FotwBanner';
 import { Lightbox } from '../../components/community/Lightbox';
+import { PhotoGrid } from '../../components/community/PhotoGrid';
+import { IMAGE_LIMITS } from '../../data/community';
 import { FeedActions } from '../../components/community/FeedActions';
 import { MarketCarousel } from '../../components/community/MarketCarousel';
 import { ChipBar } from '../../components/community/ChipBar';
@@ -90,7 +92,7 @@ export const Home: React.FC = () => {
   const [fotw, setFotw] = useState<FotwEntry[]>([]);
   const [winner, setWinner] = useState<FotwWinner | null>(null);
   const [myVote, setMyVote] = useState<string | null>(null);
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ photos: string[]; index: number } | null>(null);
   const mod = isModeratorRole(profile?.role);
 
   useEffect(() => {
@@ -464,7 +466,7 @@ export const Home: React.FC = () => {
                     <ImagePicker
                       userId={user.id}
                       bucket="forum"
-                      maxFiles={4}
+                      maxFiles={forSale ? IMAGE_LIMITS.maxListingPhotos : IMAGE_LIMITS.maxForumImages}
                       urls={photos}
                       onChange={setPhotos}
                       variant="composer"
@@ -534,7 +536,7 @@ export const Home: React.FC = () => {
                       : undefined
                   }
                   crowned={item.kind === 'wall' && winner?.owner_id === item.post.author_id}
-                  onOpenPhoto={setLightbox}
+                  onOpenPhoto={(photos, index) => setLightbox({ photos, index })}
                   viewerName={profile?.display_name}
                   viewerAvatar={profile?.avatar_url}
                   onOpenComments={
@@ -605,7 +607,12 @@ export const Home: React.FC = () => {
                 Load more
               </button>
             ) : null}
-            <Lightbox src={lightbox} onClose={() => setLightbox(null)} />
+            <Lightbox
+              photos={lightbox?.photos}
+              index={lightbox?.index ?? 0}
+              onIndex={(index) => setLightbox((current) => (current ? { ...current, index } : current))}
+              onClose={() => setLightbox(null)}
+            />
           </div>
 
           <aside className="wall-sidebar">
@@ -661,7 +668,7 @@ type FeedCardProps = {
   onDeletePost?: () => void;
   onDeleteComment?: (comment: WallComment) => void;
   crowned?: boolean;
-  onOpenPhoto?: (src: string) => void;
+  onOpenPhoto?: (photos: string[], index: number) => void;
   viewerName?: string;
   viewerAvatar?: string | null;
 };
@@ -700,11 +707,7 @@ const FeedCard: React.FC<FeedCardProps> = ({
         <p className="wall-body">
           <MentionText text={thread.body} />
         </p>
-        {thread.image_urls[0] ? (
-          <button type="button" className="photo-button" onClick={() => onOpenPhoto?.(thread.image_urls[0])}>
-            <img className="wall-image" src={thread.image_urls[0]} alt="" loading="lazy" />
-          </button>
-        ) : null}
+        <PhotoGrid photos={thread.image_urls} onOpen={(index) => onOpenPhoto?.(thread.image_urls, index)} />
         <FeedActions
           kind="thread"
           targetId={thread.id}
@@ -739,11 +742,7 @@ const FeedCard: React.FC<FeedCardProps> = ({
         <h2>
           <Link to={`/marketplace/${listing.id}`}>{listing.title}</Link>
         </h2>
-        {listing.photo_urls[0] ? (
-          <button type="button" className="photo-button" onClick={() => onOpenPhoto?.(listing.photo_urls[0])}>
-            <img className="wall-image" src={listing.photo_urls[0]} alt="" loading="lazy" />
-          </button>
-        ) : null}
+        <PhotoGrid photos={listing.photo_urls} onOpen={(index) => onOpenPhoto?.(listing.photo_urls, index)} />
         <div className="listing-meta">
           <p className="price-sm">{formatPrice(listing.price_cents)}</p>
           <p className="fine">
@@ -796,11 +795,7 @@ const FeedCard: React.FC<FeedCardProps> = ({
       <p className="wall-body">
         <MentionText text={post.body} />
       </p>
-      {post.image_urls.map((url) => (
-        <button type="button" className="photo-button" key={url} onClick={() => onOpenPhoto?.(url)}>
-          <img className="wall-image" src={url} alt="" loading="lazy" />
-        </button>
-      ))}
+      <PhotoGrid photos={post.image_urls} onOpen={(index) => onOpenPhoto?.(post.image_urls, index)} />
       {showSummary ? (
         <p className="wall-summary">
           {post.like_count > 0 ? <span>{post.like_count} {post.like_count === 1 ? 'like' : 'likes'}</span> : null}
