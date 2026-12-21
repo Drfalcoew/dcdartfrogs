@@ -5,6 +5,8 @@ import { Section } from '../../components/ui/Section';
 import { OpeningSoon } from '../../components/community/OpeningSoon';
 import { MemberChip } from '../../components/community/MemberChip';
 import { MentionText } from '../../components/community/MentionText';
+import { PhotoGrid } from '../../components/community/PhotoGrid';
+import { Lightbox } from '../../components/community/Lightbox';
 import { ReportForm } from '../../components/community/ReportForm';
 import { CardMenu } from '../../components/community/CardMenu';
 import { FeedActions } from '../../components/community/FeedActions';
@@ -26,6 +28,7 @@ export const ListingPage: React.FC = () => {
   const [feedbackRating, setFeedbackRating] = useState<'positive' | 'neutral' | 'negative'>('positive');
   const [feedbackComment, setFeedbackComment] = useState('');
   const [notice, setNotice] = useState('');
+  const [lightbox, setLightbox] = useState<number | null>(null);
 
   const reload = () =>
     fetchListing(listingId)
@@ -142,13 +145,13 @@ export const ListingPage: React.FC = () => {
             {listing.state}
           </p>
         </div>
-        {listing.photo_urls.length ? (
-          <div className="photo-grid">
-            {listing.photo_urls.map((url) => (
-              <img key={url} src={url} alt="" />
-            ))}
-          </div>
-        ) : null}
+        <PhotoGrid photos={listing.photo_urls} onOpen={setLightbox} />
+        <Lightbox
+          photos={lightbox === null ? [] : listing.photo_urls}
+          index={lightbox ?? 0}
+          onIndex={setLightbox}
+          onClose={() => setLightbox(null)}
+        />
         <div className="post-body">
           <MentionText text={listing.description} />
         </div>

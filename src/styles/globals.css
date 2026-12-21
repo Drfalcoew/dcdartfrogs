@@ -1432,6 +1432,99 @@ input.sr-only,
   margin: 0.6rem 0;
 }
 
+.photo-mosaic {
+  display: grid;
+  gap: 2px;
+  margin: 0.6rem 0;
+  background: white;
+  overflow: hidden;
+}
+
+.photo-mosaic-tile {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: #e7e2d8;
+  cursor: zoom-in;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.photo-mosaic-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-mosaic-one {
+  grid-template-columns: 1fr;
+}
+
+.photo-mosaic-one img {
+  max-height: 500px;
+  object-fit: cover;
+}
+
+.photo-mosaic-two,
+.photo-mosaic-many {
+  grid-template-columns: 1fr 1fr;
+}
+
+.photo-mosaic-two .photo-mosaic-tile,
+.photo-mosaic-many .photo-mosaic-tile,
+.photo-mosaic-three .photo-mosaic-tile {
+  aspect-ratio: 1;
+}
+
+.photo-mosaic-three {
+  grid-template-columns: 1fr 1fr;
+}
+
+.photo-mosaic-three .photo-mosaic-tile:first-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+}
+
+.photo-mosaic-more {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 7, 18, 0.55);
+  color: white;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.lightbox-count {
+  position: absolute;
+  top: 1.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: white;
+  font-weight: 750;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: white;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.lightbox-prev { left: 0.75rem; }
+.lightbox-next { right: 0.75rem; }
+
 .composer-options,
 .composer-sale {
   display: flex;
@@ -1648,19 +1741,10 @@ input.sr-only,
     margin: 0;
   }
 
-  .wall-card .photo-button {
+  .wall-card .photo-mosaic {
     width: calc(100% + 24px);
-    max-width: none;
     margin-left: -12px;
     margin-right: -12px;
-    border-radius: 0;
-  }
-
-  .wall-card .wall-image {
-    width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-    border-radius: 0;
   }
 
   .wall-composer,

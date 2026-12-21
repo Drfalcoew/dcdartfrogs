@@ -8,6 +8,7 @@ import { ReportForm } from '../../components/community/ReportForm';
 import { CardMenu } from '../../components/community/CardMenu';
 import { FeedActions } from '../../components/community/FeedActions';
 import { Lightbox } from '../../components/community/Lightbox';
+import { PhotoGrid } from '../../components/community/PhotoGrid';
 import { MentionText } from '../../components/community/MentionText';
 import { fetchThread, moderateThread } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
@@ -22,7 +23,7 @@ export const ThreadPage: React.FC = () => {
   const { user, profile } = useAuth();
   const [thread, setThread] = useState<Thread | null>(null);
   const [error, setError] = useState('');
-  const [lightbox, setLightbox] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
   const mod = isModeratorRole(profile?.role);
 
   const reload = async () => {
@@ -117,11 +118,7 @@ export const ThreadPage: React.FC = () => {
           <p className="wall-body">
             <MentionText text={thread.body} />
           </p>
-          {thread.image_urls.map((url) => (
-            <button type="button" className="photo-button" key={url} onClick={() => setLightbox(url)}>
-              <img className="wall-image" src={url} alt="" loading="lazy" />
-            </button>
-          ))}
+          <PhotoGrid photos={thread.image_urls} onOpen={setLightbox} />
           {error ? <p className="form-error">{error}</p> : null}
           <FeedActions
             kind="thread"
@@ -136,7 +133,12 @@ export const ThreadPage: React.FC = () => {
             onChanged={() => void reload()}
           />
         </article>
-        <Lightbox src={lightbox} onClose={() => setLightbox(null)} />
+        <Lightbox
+          photos={lightbox === null ? [] : thread.image_urls}
+          index={lightbox ?? 0}
+          onIndex={setLightbox}
+          onClose={() => setLightbox(null)}
+        />
       </Section>
     </>
   );
