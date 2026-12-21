@@ -51,6 +51,36 @@ export const fetchProfileById = async (id: string): Promise<Profile | null> => {
   return (first.data as Profile | null) ?? null;
 };
 
+export const searchProfiles = async (query: string, limit = 6): Promise<Profile[]> => {
+  const client = requireSupabase();
+  const needle = query.replace(/[^a-z0-9_ ]/gi, '').trim();
+  if (!needle) {
+    return [];
+  }
+  const { data, error } = await client
+    .from('profiles')
+    .select(PROFILE_FIELDS_BASE)
+    .or(`username.ilike.%${needle}%,display_name.ilike.%${needle}%`)
+    .limit(limit);
+  if (error) {
+    throw error;
+  }
+  return (data as Profile[]) ?? [];
+};
+
+export const fetchProfilesByUsernames = async (usernames: string[]): Promise<Profile[]> => {
+  const names = Array.from(new Set(usernames.map((name) => name.toLowerCase()).filter(Boolean)));
+  if (!names.length) {
+    return [];
+  }
+  const client = requireSupabase();
+  const { data, error } = await client.from('profiles').select(PROFILE_FIELDS_BASE).in('username', names);
+  if (error) {
+    throw error;
+  }
+  return (data as Profile[]) ?? [];
+};
+
 export const fetchProfileByUsername = async (username: string): Promise<Profile | null> => {
   const client = requireSupabase();
   const first = await client

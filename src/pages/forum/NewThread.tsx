@@ -4,6 +4,7 @@ import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { OpeningSoon } from '../../components/community/OpeningSoon';
 import { ImagePicker } from '../../components/community/ImagePicker';
+import { MentionField } from '../../components/community/MentionField';
 import { forumCategories, IMAGE_LIMITS } from '../../data/community';
 import { createThread, fetchCategories } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
@@ -108,7 +109,7 @@ export const NewThread: React.FC = () => {
           </label>
           <label>
             Post
-            <textarea value={body} onChange={(event) => setBody(event.target.value)} rows={8} maxLength={12000} required />
+            <MentionField multiline value={body} onChange={setBody} rows={8} maxLength={12000} required />
           </label>
           <ImagePicker
             userId={user.id}
