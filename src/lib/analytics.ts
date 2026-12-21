@@ -101,6 +101,10 @@ export const initAnalytics = () => {
   window.gtag('js', new Date());
   window.gtag('config', site.gaMeasurementId, { send_page_view: false });
 
+  if (document.querySelector(`script[src*="googletagmanager.com/gtag/js"]`)) {
+    return;
+  }
+
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(site.gaMeasurementId)}`;

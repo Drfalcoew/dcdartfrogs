@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { kitPath, shopHomePath } from '../../data/paths';
 
 const links = [
-  { to: '/10-gallon', label: '10-gallon' },
-  { to: '/20-gallon', label: '20-gallon' },
+  { to: kitPath('10-gallon'), label: '10-gallon' },
+  { to: kitPath('20-gallon'), label: '20-gallon' },
   { to: '/guides', label: 'Guides' },
+  { to: '/species', label: 'Species' },
   { to: '/about', label: 'About' },
 ];
 
@@ -47,7 +49,7 @@ export const Navbar: React.FC = () => {
           ))}
         </nav>
 
-        <Link className="btn btn-primary header-buy" to="/#kits">
+        <Link className="btn btn-primary header-buy" to={`${shopHomePath === '/' ? '/#kits' : shopHomePath}`}>
           Shop kits
         </Link>
       </div>

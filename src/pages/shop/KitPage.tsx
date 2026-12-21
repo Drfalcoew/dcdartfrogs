@@ -4,6 +4,7 @@ import { Seo } from '../../components/seo/Seo';
 import { ProductJsonLd } from '../../components/seo/ProductJsonLd';
 import { Section } from '../../components/ui/Section';
 import { Kit, kitIncludes, site } from '../../data/site';
+import { kitPath } from '../../data/paths';
 import { kitPhotos, twentyGallonPhotos } from '../../data/photos';
 import { trackViewItem } from '../../lib/analytics';
 
@@ -35,7 +36,7 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
       <Seo
         title={`${kit.name} — ${kit.priceLabel} | DC Dart Frogs`}
         description={`${kit.summary} ${kit.priceLabel}, printed to order in ${site.location}.`}
-        path={`/${kit.slug}`}
+        path={kitPath(kit.slug)}
       />
       <ProductJsonLd kit={kit} />
 
@@ -128,7 +129,29 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
             </div>
           </div>
         </Section>
-      ) : null}
+      ) : (
+        <Section>
+          <div className="split">
+            <div>
+              <h2>Before you order</h2>
+              <ul className="plain-list">
+                <li>Petco Imagitarium 20-gallon only. Aqueon and other brands will not fit.</li>
+                <li>Aquarium, silicone, substrate, lighting, and plants are not included.</li>
+                <li>
+                  <Link to="/guides/20-gallon-aquarium-conversion">How the 20-gallon conversion fits</Link>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h2>Photos on this page</h2>
+              <p>
+                The 20-gallon photos show two planted tanks side by side. Plants, misting, and
+                livestock are not part of the kit.
+              </p>
+            </div>
+          </div>
+        </Section>
+      )}
     </>
   );
 };

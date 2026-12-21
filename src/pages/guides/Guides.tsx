@@ -27,9 +27,12 @@ export const Guides: React.FC = () => {
         </p>
         <p>
           Start with{' '}
+          <Link to="/guides/beginner-dart-frogs">the beginner path</Link>
+          {', '}
           <Link to="/guides/dart-frog-vivarium-setup">vivarium setup</Link>
-          {' or the '}
-          <Link to="/guides/10-gallon-aquarium-conversion">10-gallon conversion</Link>.
+          {', or the '}
+          <Link to="/guides/10-gallon-aquarium-conversion">10-gallon conversion</Link>. Species
+          notes live on the <Link to="/species">species pages</Link>.
         </p>
       </Section>
       <Section>

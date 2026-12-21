@@ -13,11 +13,16 @@ export type Kit = {
 export const site = {
   name: 'DC Dart Frogs',
   url: 'https://dcdartfrogs.com',
-  /** GA4 measurement ID already used on the live site. Leave empty to turn tracking off. */
+  /** GA4 measurement ID already used on the live site. Property DCDARTFROGS 545975147. Leave empty to turn tracking off. */
   gaMeasurementId: 'G-GSKVMN9VP2',
+  gaPropertyId: '545975147',
   email: 'drfalcoew@gmail.com',
   owner: 'Drew',
   location: 'California',
+  /** TODO: confirm whether Beaumont, CA should appear on the public site. Live pages currently say California only. */
+  cityTodo: 'TODO',
+  /** TODO: no public phone number is listed in the repo or on the live site. */
+  phoneTodo: 'TODO',
   description:
     'Prototype conversion kits for Petco Imagitarium aquariums. 10-gallon $29, 20-gallon $44. Other brands will not fit. Printed to order in California. The tank is not included.',
 };

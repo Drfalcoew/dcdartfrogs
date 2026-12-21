@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { kits } from '../../data/site';
+import { kitPath } from '../../data/paths';
 import { kitPhotos, twentyGallonPhotos } from '../../data/photos';
 import { trackSelectItem, trackViewItem } from '../../lib/analytics';
 
@@ -48,7 +49,7 @@ export const KitChoices: React.FC = () => {
         const photo = cardPhoto[kit.id];
         return (
           <article className="kit-card" key={kit.id} data-kit-id={kit.id}>
-            <Link to={`/${kit.slug}`} onClick={() => trackSelectItem(kit, listName)}>
+            <Link to={kitPath(kit.slug)} onClick={() => trackSelectItem(kit, listName)}>
               <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} />
             </Link>
             <p className="kicker">{kit.id}-gallon</p>

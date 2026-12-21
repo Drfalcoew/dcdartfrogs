@@ -1,46 +1,49 @@
-# Getting Started with Create React App
+# DC Dart Frogs
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Shop and care-note site for DC Dart Frogs. Drew prints conversion kits for Petco Imagitarium aquariums in California. The site does not sell frogs.
 
-## Available Scripts
+Canonical host: `https://dcdartfrogs.com` (no `www`).
 
-In the project directory, you can run:
+## Develop
 
-### `npm start`
+```bash
+npm ci
+npm start
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Production build
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+```bash
+npm run build
+```
 
-### `npm test`
+The static site is the `build/` folder. The build writes a rendered `index.html` for every public route, plus `sitemap.xml`, `robots.txt`, and `404.html`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Drew deploys manually:
 
-### `npm run build`
+```bash
+npm run build
+aws s3 sync build/ s3://dcdartfrogs.com --delete
+aws cloudfront create-invalidation --distribution-id E7V4MAWDY211L --paths "/*"
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+`--delete` removes objects in the bucket that are not in `build/`. Do not point it at a bucket that holds anything else.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## CloudFront routes
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`npm run build` writes files such as `build/guides/index.html`. A direct request for `/guides` still looks up the S3 object `guides` unless CloudFront rewrites it.
 
-### `npm run eject`
+After deploy, attach `infra/cloudfront-spa-rewrite.js` as a viewer-request CloudFront Function so `/guides` loads `/guides/index.html`. Then map 403 and 404 to `/404.html` with HTTP status 404.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+Until that rewrite exists, extensionless URLs return S3’s XML 404 on refresh or when a crawler opens the URL directly.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Shop path
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+Kit URLs are built from `SHOP_BASE_PATH` in `src/data/paths.ts`. It is empty while the shop lives at the site root. When the community forum takes `/`, set that constant to `/shop`. This README does not move the shop.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Facts left open
 
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+- Public city: pages say California. Beaumont is not on the live site.
+- No public phone number.
+- No street address.
+- This site does not sell frogs, fruit fly cultures, or reviews.

@@ -10,6 +10,11 @@ export type GuideSection = {
   content: React.ReactNode;
 };
 
+export type GuideFaq = {
+  question: string;
+  answer: string;
+};
+
 export type GuideArticleProps = {
   category: string;
   title: string;
@@ -19,6 +24,7 @@ export type GuideArticleProps = {
   heroImage?: string;
   heroImageAlt?: string;
   sections: GuideSection[];
+  faqs?: GuideFaq[];
   relatedProduct?: {
     eyebrow: string;
     title: string;
@@ -39,6 +45,7 @@ export const GuideArticle: React.FC<GuideArticleProps> = ({
   heroImage,
   heroImageAlt,
   sections,
+  faqs,
   relatedProduct,
 }) => {
   return (
@@ -95,6 +102,17 @@ export const GuideArticle: React.FC<GuideArticleProps> = ({
                 what the animals and the plants are telling you.
               </p>
             </div>
+            {faqs && faqs.length > 0 ? (
+              <section className="faq" aria-labelledby="guide-faq-heading">
+                <h2 id="guide-faq-heading">Questions</h2>
+                {faqs.map((faq) => (
+                  <details key={faq.question}>
+                    <summary>{faq.question}</summary>
+                    <p>{faq.answer}</p>
+                  </details>
+                ))}
+              </section>
+            ) : null}
           </div>
         </div>
       </Section>
