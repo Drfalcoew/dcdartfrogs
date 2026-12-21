@@ -1,57 +1,118 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { JsonLd } from '../../components/seo/JsonLd';
 import { Section } from '../../components/ui/Section';
 import { MemberChip } from '../../components/community/MemberChip';
+import { ImagePicker } from '../../components/community/ImagePicker';
+import { ReportForm } from '../../components/community/ReportForm';
 import { forumCategories } from '../../data/community';
 import { site } from '../../data/site';
 import { shopHomePath } from '../../data/paths';
-import { roomPhotos } from '../../data/photos';
-import { fetchListings, fetchThreads } from '../../lib/community/api';
+import {
+  createWallComment,
+  createWallPost,
+  deleteWallComment,
+  deleteWallPost,
+  fetchLikedWallPostIds,
+  fetchListings,
+  fetchThreads,
+  fetchWallComments,
+  fetchWallPosts,
+  toggleWallLike,
+} from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
+import { mergeFeed } from '../../lib/community/feed';
 import { formatPrice, formatWhen } from '../../lib/community/format';
-import { Listing, Thread } from '../../lib/community/types';
+import { errorMessage } from '../../lib/community/errors';
+import { isModeratorRole } from '../../lib/community/username';
+import { FeedItem, Listing, Thread, WallComment, WallPost } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 
-const hero = roomPhotos[0];
+const FEED_STEP = 8;
 
 export const Home: React.FC = () => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const [posts, setPosts] = useState<WallPost[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
+  const [limit, setLimit] = useState(FEED_STEP);
+  const [liked, setLiked] = useState<Set<string>>(new Set());
+  const [openComments, setOpenComments] = useState<Record<string, WallComment[]>>({});
+  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+  const [composer, setComposer] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]);
   const [loadError, setLoadError] = useState('');
+  const [postError, setPostError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const mod = isModeratorRole(profile?.role);
+
+  const loadFeed = async (nextLimit: number) => {
+    const [wallResult, threadResult, listingResult] = await Promise.all([
+      fetchWallPosts(nextLimit).catch(() => [] as WallPost[]),
+      fetchThreads({ page: 1, limit: nextLimit }),
+      fetchListings({ status: 'active', sort: 'newest' }, 1, nextLimit),
+    ]);
+    setPosts(wallResult);
+    setThreads(threadResult.threads);
+    setListings(listingResult.listings);
+    if (user) {
+      setLiked(
+        await fetchLikedWallPostIds(
+          user.id,
+          wallResult.map((post) => post.id),
+        ).catch(() => new Set<string>()),
+      );
+    }
+  };
 
   useEffect(() => {
     if (!isCommunityConfigured) {
       return;
     }
-    let active = true;
-    Promise.all([fetchThreads({ page: 1 }), fetchListings({ status: 'active', sort: 'newest' }, 1)])
-      .then(([threadResult, listingResult]) => {
-        if (!active) {
-          return;
-        }
-        setThreads(threadResult.threads.slice(0, 6));
-        setListings(listingResult.listings.slice(0, 6));
-      })
-      .catch(() => {
-        if (active) {
-          setLoadError('Live posts could not be loaded right now. Guides and the shop still work.');
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    loadFeed(limit).catch(() => {
+      setLoadError('The wall could not be loaded right now. Guides and the shop still work.');
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [limit, user?.id]);
+
+  const feed = useMemo(() => mergeFeed(posts, threads, listings).slice(0, limit * 2), [posts, threads, listings, limit]);
+  const canLoadMore = posts.length >= limit || threads.length >= limit || listings.length >= limit;
+
+  const submitPost = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!user) {
+      return;
+    }
+    setBusy(true);
+    setPostError('');
+    try {
+      await createWallPost({ authorId: user.id, body: composer.trim(), imageUrls: photos });
+      setComposer('');
+      setPhotos([]);
+      await loadFeed(limit);
+    } catch (err) {
+      setPostError(errorMessage(err, 'Could not post that to the wall.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openThread = async (postId: string) => {
+    try {
+      const comments = await fetchWallComments(postId);
+      setOpenComments((current) => ({ ...current, [postId]: comments }));
+    } catch (err) {
+      setLoadError(errorMessage(err));
+    }
+  };
 
   return (
     <>
       <Seo
-        title="DC Dart Frogs — dart frog community, marketplace, and care notes"
-        description="A free home for dart frog keepers: discussion, buy-and-sell listings, care guides, and conversion kits. Captive-bred animals only."
+        title="DC Dart Frogs — dart frog community wall, marketplace, and care notes"
+        description="A free home for dart frog keepers: a community wall, discussion, buy-and-sell listings, care guides, and conversion kits."
         path="/"
-        image={hero.src}
       />
       <JsonLd
         id="home-org-jsonld"
@@ -69,155 +130,295 @@ export const Home: React.FC = () => {
               '@type': 'WebSite',
               name: site.name,
               url: site.url,
-              potentialAction: {
-                '@type': 'SearchAction',
-                target: `${site.url}/forum?q={search_term_string}`,
-                'query-input': 'required name=search_term_string',
-              },
             },
           ],
         }}
       />
 
-      <Section className="hero">
-        <div className="hero-grid">
-          <div className="hero-copy">
-            <p className="kicker">A free keeper community</p>
-            <h1>Talk frogs. Trade with keepers.</h1>
-            <p className="lede">
-              Discussion, a buy-and-sell board, and free messages between members. The kit shop is
-              still here under Shop. Captive-bred animals only, and follow your local laws.
-            </p>
-            <div className="hero-actions">
-              {user ? (
-                <Link className="btn btn-primary" to="/forum/new">
-                  Start a thread
-                </Link>
-              ) : (
-                <Link className="btn btn-primary" to="/login">
-                  Join free
-                </Link>
-              )}
-              <Link className="btn btn-secondary" to="/marketplace">
-                Browse the marketplace
-              </Link>
-            </div>
+      <Section className="wall-page">
+        <div className="wall-layout">
+          <div className="wall-main">
+            <p className="kicker">Community wall</p>
+            <h1>What’s happening with the frogs.</h1>
             {!isCommunityConfigured ? (
               <p className="notice">
-                Community accounts are opening soon. Guides, species notes, and the kit shop already
-                work.
+                Community accounts are opening soon. Guides, species notes, and the kit shop already work.
               </p>
             ) : null}
-          </div>
-          <div className="hero-media">
-            <img className="hero-photo" src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} />
-          </div>
-        </div>
-      </Section>
 
-      <Section>
-        <div className="section-head">
-          <p className="kicker">Forum</p>
-          <h2>Latest threads</h2>
-        </div>
-        {loadError ? <p className="form-error">{loadError}</p> : null}
-        {!isCommunityConfigured ? (
-          <p>Threads will show here when the community database is connected.</p>
-        ) : threads.length === 0 ? (
-          <p>
-            No threads yet. <Link to="/forum">Open the forum</Link> and start the first one.
-          </p>
-        ) : (
-          <ul className="stack-list">
-            {threads.map((thread) => (
-              <li key={thread.id}>
-                <Link to={`/forum/t/${thread.id}`}>{thread.title}</Link>
-                <p className="fine">
-                  {thread.category?.name ?? 'Forum'} · {thread.reply_count} replies ·{' '}
-                  {formatWhen(thread.last_activity_at)}
+            <div className="wall-composer">
+              {user ? (
+                <form onSubmit={(event) => void submitPost(event)}>
+                  <label>
+                    <span className="sr-only">Wall post</span>
+                    <textarea
+                      value={composer}
+                      onChange={(event) => setComposer(event.target.value)}
+                      placeholder="What's happening in your vivarium?"
+                      rows={3}
+                      maxLength={4000}
+                      required
+                    />
+                  </label>
+                  <ImagePicker userId={user.id} bucket="forum" maxFiles={4} urls={photos} onChange={setPhotos} />
+                  {postError ? <p className="form-error">{postError}</p> : null}
+                  <button className="btn btn-primary" type="submit" disabled={busy || !composer.trim()}>
+                    Post
+                  </button>
+                </form>
+              ) : (
+                <p>
+                  <Link to="/login">Sign in</Link> to post on the wall. You can still read along.
                 </p>
-                <MemberChip profile={thread.author} />
-              </li>
-            ))}
-          </ul>
-        )}
-        <p>
-          <Link to="/forum">All forum categories</Link>
-        </p>
-      </Section>
+              )}
+            </div>
 
-      <Section className="band">
-        <div className="section-head">
-          <p className="kicker">Marketplace</p>
-          <h2>Newest listings</h2>
-        </div>
-        {!isCommunityConfigured ? (
-          <p>Listings will show here when the community database is connected.</p>
-        ) : listings.length === 0 ? (
-          <p>
-            No active listings yet. <Link to="/marketplace">Open the marketplace</Link>.
-          </p>
-        ) : (
-          <div className="listing-grid">
-            {listings.map((listing) => (
-              <article className="listing-card" key={listing.id}>
-                <Link to={`/marketplace/${listing.id}`}>
-                  {listing.photo_urls[0] ? (
-                    <img src={listing.photo_urls[0]} alt="" />
-                  ) : (
-                    <div className="listing-photo-empty">No photo</div>
-                  )}
-                  <h3>{listing.title}</h3>
-                </Link>
-                <p className="price-sm">{formatPrice(listing.price_cents)}</p>
-                <p className="fine">
-                  {listing.city ? `${listing.city}, ` : ''}
-                  {listing.state}
-                </p>
-              </article>
-            ))}
+            {loadError ? <p className="form-error">{loadError}</p> : null}
+            {isCommunityConfigured && feed.length === 0 && !loadError ? (
+              <p>The wall is quiet. Post a photo, start a thread, or list something for sale.</p>
+            ) : null}
+
+            <div className="wall-feed">
+              {feed.map((item) => (
+                <FeedCard
+                  key={item.id}
+                  item={item}
+                  userId={user?.id}
+                  liked={item.kind === 'wall' ? liked.has(item.post.id) : false}
+                  comments={item.kind === 'wall' ? openComments[item.post.id] : undefined}
+                  draft={item.kind === 'wall' ? commentDrafts[item.post.id] ?? '' : ''}
+                  canModerate={mod}
+                  onLike={
+                    item.kind === 'wall' && user
+                      ? () =>
+                          void toggleWallLike(item.post.id, user.id, liked.has(item.post.id)).then(() => loadFeed(limit))
+                      : undefined
+                  }
+                  onOpenComments={item.kind === 'wall' ? () => void openThread(item.post.id) : undefined}
+                  onDraft={
+                    item.kind === 'wall'
+                      ? (value) => setCommentDrafts((current) => ({ ...current, [item.post.id]: value }))
+                      : undefined
+                  }
+                  onComment={
+                    item.kind === 'wall' && user
+                      ? () =>
+                          void createWallComment({
+                            postId: item.post.id,
+                            authorId: user.id,
+                            body: (commentDrafts[item.post.id] ?? '').trim(),
+                          }).then(async () => {
+                            setCommentDrafts((current) => ({ ...current, [item.post.id]: '' }));
+                            await openThread(item.post.id);
+                            await loadFeed(limit);
+                          })
+                      : undefined
+                  }
+                  onDeletePost={
+                    item.kind === 'wall' && user && (user.id === item.post.author_id || mod)
+                      ? () => void deleteWallPost(item.post.id).then(() => loadFeed(limit))
+                      : undefined
+                  }
+                  onDeleteComment={
+                    item.kind === 'wall'
+                      ? (comment) =>
+                          user && (user.id === comment.author_id || mod)
+                            ? void deleteWallComment(comment.id).then(() => openThread(item.post.id))
+                            : undefined
+                      : undefined
+                  }
+                />
+              ))}
+            </div>
+
+            {canLoadMore ? (
+              <button type="button" className="btn btn-secondary" onClick={() => setLimit((value) => value + FEED_STEP)}>
+                Load more
+              </button>
+            ) : null}
           </div>
-        )}
-      </Section>
 
-      <Section>
-        <div className="section-head">
-          <p className="kicker">Boards</p>
-          <h2>Forum categories</h2>
+          <aside className="wall-sidebar">
+            <div className="wall-side-card">
+              <h2>Forum boards</h2>
+              <ul className="link-list">
+                {forumCategories.map((category) => (
+                  <li key={category.slug}>
+                    <Link to={`/forum/c/${category.slug}`}>{category.name}</Link>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                <Link to="/forum">Open the forum</Link>
+              </p>
+            </div>
+            <div className="wall-side-card">
+              <h2>Keep reading</h2>
+              <ul className="link-list">
+                <li>
+                  <Link to="/marketplace">Marketplace</Link>
+                </li>
+                <li>
+                  <Link to="/guides">Care guides</Link>
+                </li>
+                <li>
+                  <Link to="/species">Species notes</Link>
+                </li>
+                <li>
+                  <Link to={shopHomePath}>Conversion kit shop</Link>
+                </li>
+                <li>
+                  <Link to="/guidelines">Community guidelines</Link>
+                </li>
+                <li>
+                  <Link to="/marketplace-rules">Marketplace rules</Link>
+                </li>
+              </ul>
+            </div>
+          </aside>
         </div>
-        <div className="category-grid">
-          {forumCategories.map((category) => (
-            <Link className="category-card" key={category.slug} to={`/forum/c/${category.slug}`}>
-              <h3>{category.name}</h3>
-              <p>{category.description}</p>
-            </Link>
-          ))}
-        </div>
-      </Section>
-
-      <Section>
-        <div className="section-head">
-          <p className="kicker">Keep reading</p>
-          <h2>Guides, species, and kits</h2>
-        </div>
-        <ul className="link-list">
-          <li>
-            <Link to="/guides">Care guides</Link>
-          </li>
-          <li>
-            <Link to="/species">Species notes</Link>
-          </li>
-          <li>
-            <Link to={shopHomePath}>Conversion kit shop</Link>
-          </li>
-          <li>
-            <Link to="/guidelines">Community guidelines</Link>
-          </li>
-          <li>
-            <Link to="/marketplace-rules">Marketplace rules</Link>
-          </li>
-        </ul>
       </Section>
     </>
+  );
+};
+
+type FeedCardProps = {
+  item: FeedItem;
+  userId?: string;
+  liked: boolean;
+  comments?: WallComment[];
+  draft: string;
+  canModerate: boolean;
+  onLike?: () => void;
+  onOpenComments?: () => void;
+  onDraft?: (value: string) => void;
+  onComment?: () => void;
+  onDeletePost?: () => void;
+  onDeleteComment?: (comment: WallComment) => void;
+};
+
+const FeedCard: React.FC<FeedCardProps> = ({
+  item,
+  userId,
+  liked,
+  comments,
+  draft,
+  canModerate,
+  onLike,
+  onOpenComments,
+  onDraft,
+  onComment,
+  onDeletePost,
+  onDeleteComment,
+}) => {
+  if (item.kind === 'thread') {
+    const thread = item.thread;
+    return (
+      <article className="wall-card">
+        <p className="kicker">Forum · {thread.category?.name ?? 'Thread'}</p>
+        <MemberChip profile={thread.author} />
+        <p className="fine">{formatWhen(thread.created_at)}</p>
+        <h2>
+          <Link to={`/forum/t/${thread.id}`}>{thread.title}</Link>
+        </h2>
+        <p className="wall-body">{thread.body}</p>
+        {thread.image_urls[0] ? <img className="wall-image" src={thread.image_urls[0]} alt="" /> : null}
+        <p className="fine">
+          {thread.like_count} likes · {thread.reply_count} comments
+        </p>
+      </article>
+    );
+  }
+
+  if (item.kind === 'listing') {
+    const listing = item.listing;
+    return (
+      <article className="wall-card">
+        <p className="kicker">Marketplace</p>
+        <MemberChip profile={listing.seller} />
+        <p className="fine">{formatWhen(listing.created_at)}</p>
+        <h2>
+          <Link to={`/marketplace/${listing.id}`}>{listing.title}</Link>
+        </h2>
+        {listing.photo_urls[0] ? <img className="wall-image" src={listing.photo_urls[0]} alt="" /> : null}
+        <p className="price-sm">{formatPrice(listing.price_cents)}</p>
+        <p className="wall-body">{listing.description}</p>
+        <p className="fine">
+          {listing.city ? `${listing.city}, ` : ''}
+          {listing.state}
+        </p>
+      </article>
+    );
+  }
+
+  const post = item.post;
+  return (
+    <article className="wall-card">
+      <MemberChip profile={post.author} />
+      <p className="fine">{formatWhen(post.created_at)}</p>
+      <p className="wall-body">{post.body}</p>
+      {post.image_urls.map((url) => (
+        <img className="wall-image" key={url} src={url} alt="" />
+      ))}
+      <div className="wall-actions">
+        {onLike ? (
+          <button type="button" className="btn btn-text" onClick={onLike}>
+            {liked ? 'Unlike' : 'Like'} · {post.like_count}
+          </button>
+        ) : (
+          <span className="fine">{post.like_count} likes</span>
+        )}
+        <button type="button" className="btn btn-text" onClick={onOpenComments}>
+          Comments · {post.comment_count}
+        </button>
+        {onDeletePost ? (
+          <button type="button" className="btn btn-text" onClick={onDeletePost}>
+            Delete
+          </button>
+        ) : null}
+      </div>
+      <ReportForm targetType="wall_post" targetId={post.id} />
+      {comments ? (
+        <div className="wall-comments">
+          {comments.map((comment) => (
+            <div className="wall-comment" key={comment.id}>
+              <MemberChip profile={comment.author} />
+              <p className="fine">{formatWhen(comment.created_at)}</p>
+              <p>{comment.body}</p>
+              {onDeleteComment && userId && (userId === comment.author_id || canModerate) ? (
+                <button type="button" className="btn btn-text" onClick={() => onDeleteComment(comment)}>
+                  Delete
+                </button>
+              ) : null}
+              <ReportForm targetType="wall_comment" targetId={comment.id} />
+            </div>
+          ))}
+          {userId ? (
+            <form
+              className="wall-comment-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                onComment?.();
+              }}
+            >
+              <input
+                value={draft}
+                onChange={(event) => onDraft?.(event.target.value)}
+                placeholder="Write a comment"
+                maxLength={2000}
+                required
+              />
+              <button className="btn btn-secondary" type="submit">
+                Comment
+              </button>
+            </form>
+          ) : (
+            <p className="fine">
+              <Link to="/login">Sign in</Link> to comment.
+            </p>
+          )}
+        </div>
+      ) : null}
+    </article>
   );
 };

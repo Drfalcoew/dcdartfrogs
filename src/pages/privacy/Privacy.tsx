@@ -47,9 +47,9 @@ export const Privacy: React.FC = () => {
           </p>
           <h2>Posts, listings, photos, and messages</h2>
           <p>
-            Forum posts, marketplace listings, uploaded photos, likes, reports, blocks, sale
-            feedback, and direct messages are stored so the community can show them to the people
-            who should see them. Direct messages are visible to the two members in the
+            Wall posts, wall comments, forum posts, marketplace listings, uploaded photos, likes,
+            reports, blocks, sale feedback, and direct messages are stored so the community can
+            show them to the people who should see them. Direct messages are visible to the two members in the
             conversation, and to moderators when needed for safety.
           </p>
           <h2>What other members can see</h2>
