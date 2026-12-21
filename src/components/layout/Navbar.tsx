@@ -7,6 +7,7 @@ import { isModeratorRole } from '../../lib/community/username';
 
 const links = [
   { to: '/', label: 'Home', end: true },
+  { to: '/marketplace', label: 'Marketplace' },
   { to: '/guides', label: 'Guides' },
   { to: '/species', label: 'Species' },
   { to: shopHomePath, label: 'Shop' },

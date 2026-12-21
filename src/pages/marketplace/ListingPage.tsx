@@ -95,10 +95,16 @@ export const ListingPage: React.FC = () => {
       <Section className="wall-page">
         <article className="wall-card post-view">
         <div className="wall-card-head">
-          <MemberChip profile={listing.seller} meta={formatRelative(listing.created_at)} />
-          <Link className="chip" to="/?c=for-sale">
-            For sale
-          </Link>
+          <MemberChip
+            profile={listing.seller}
+            meta={[
+              formatRelative(listing.created_at),
+              'For sale',
+              [listing.city, listing.state].filter(Boolean).join(', '),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          />
           <CardMenu>
             {owner || mod
               ? (['active', 'pending', 'sold'] as const).map((status) => (

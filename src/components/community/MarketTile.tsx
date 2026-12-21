@@ -1,0 +1,22 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { formatPrice } from '../../lib/community/format';
+import { Listing } from '../../lib/community/types';
+
+export const isJustListed = (iso: string, now = Date.now()): boolean =>
+  now - new Date(iso).getTime() < 24 * 60 * 60 * 1000;
+
+export const MarketTile: React.FC<{ listing: Listing }> = ({ listing }) => {
+  const photo = listing.photo_urls[0];
+  return (
+    <Link className="market-tile" to={`/marketplace/${listing.id}`}>
+      <span className="market-tile-photo">
+        {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="market-tile-empty">No photo</span>}
+        {isJustListed(listing.created_at) ? <span className="market-badge">Just listed</span> : null}
+      </span>
+      <span className="market-tile-title">
+        {formatPrice(listing.price_cents)} · {listing.title}
+      </span>
+    </Link>
+  );
+};

@@ -48,7 +48,11 @@ export const MemberChip: React.FC<MemberChipProps> = ({
       <span className="member-chip-text">
         <span className="member-chip-name">
           {profile.display_name}
-          {profile.verified_breeder ? <span className="badge">Verified breeder</span> : null}
+          {profile.verified_breeder ? (
+            <span className="verified-check" title="Verified breeder" aria-label="Verified breeder">
+              ✓
+            </span>
+          ) : null}
           {badge}
         </span>
         {meta ? <span className="member-chip-meta">{meta}</span> : null}

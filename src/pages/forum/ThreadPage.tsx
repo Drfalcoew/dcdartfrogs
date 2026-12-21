@@ -76,12 +76,10 @@ export const ThreadPage: React.FC = () => {
       <Section className="wall-page">
         <article className="wall-card post-view">
           <div className="wall-card-head">
-            <MemberChip profile={thread.author} meta={formatRelative(thread.created_at)} />
-            {thread.category ? (
-              <Link className="chip" to={`/?c=${thread.category.slug}`}>
-                {thread.category.name}
-              </Link>
-            ) : null}
+            <MemberChip
+              profile={thread.author}
+              meta={[formatRelative(thread.created_at), thread.category?.name].filter(Boolean).join(' · ')}
+            />
             <CardMenu>
               {mod ? (
                 <>
