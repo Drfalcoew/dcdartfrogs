@@ -11,6 +11,7 @@ import { FeedSkeleton } from '../../components/community/Skeleton';
 import { FotwBanner } from '../../components/community/FotwBanner';
 import { Lightbox } from '../../components/community/Lightbox';
 import { FeedActions } from '../../components/community/FeedActions';
+import { MarketCarousel } from '../../components/community/MarketCarousel';
 import { ChipBar } from '../../components/community/ChipBar';
 import { CommentBubble, CommentComposer } from '../../components/community/CommentBubble';
 import { MentionField } from '../../components/community/MentionField';
@@ -62,6 +63,7 @@ export const Home: React.FC = () => {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const category = params.get('c') ?? '';
+  const sellIntent = params.get('sell') === '1';
   const query = params.get('q') ?? '';
   const [search, setSearch] = useState(query);
   const [categories, setCategories] = useState<ForumCategory[]>([]);
@@ -74,6 +76,7 @@ export const Home: React.FC = () => {
   const [posts, setPosts] = useState<WallPost[]>([]);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
+  const [marketListings, setMarketListings] = useState<Listing[]>([]);
   const [limit, setLimit] = useState(FEED_STEP);
   const [liked, setLiked] = useState<Set<string>>(new Set());
   const [openComments, setOpenComments] = useState<Record<string, WallComment[]>>({});
@@ -95,6 +98,18 @@ export const Home: React.FC = () => {
       setSaleState(profile.region);
     }
   }, [profile?.region]);
+
+  useEffect(() => {
+    if (sellIntent) {
+      setForSale(true);
+    }
+  }, [sellIntent]);
+
+  useEffect(() => {
+    if (category === 'for-sale') {
+      navigate('/marketplace', { replace: true });
+    }
+  }, [category, navigate]);
 
   const loadFeed = async (nextLimit: number) => {
     if (category && category !== 'for-sale' && categories.length === 0) {
@@ -119,6 +134,15 @@ export const Home: React.FC = () => {
     setPosts(wallResult);
     setThreads(threadResult.threads);
     setListings(listingResult.listings);
+    if (!category) {
+      const market = await fetchListings({ status: 'active', sort: 'newest' }, 1, 12).catch(() => ({
+        listings: [] as Listing[],
+        count: 0,
+      }));
+      setMarketListings(market.listings);
+    } else {
+      setMarketListings([]);
+    }
     if (user) {
       setLiked(
         await fetchLikedWallPostIds(
@@ -287,7 +311,7 @@ export const Home: React.FC = () => {
                 {
                   key: 'for-sale',
                   label: 'For sale',
-                  to: query ? `/?c=for-sale&q=${encodeURIComponent(query)}` : '/?c=for-sale',
+                  to: '/marketplace',
                   active: category === 'for-sale',
                 },
                 ...(categories.length
@@ -394,10 +418,20 @@ export const Home: React.FC = () => {
                         ))}
                       </select>
                     </label>
-                    <label className="composer-sale-toggle">
-                      <input type="checkbox" checked={forSale} onChange={(event) => setForSale(event.target.checked)} />
+                    <button
+                      type="button"
+                      className={forSale ? 'sale-toggle sale-toggle-on' : 'sale-toggle'}
+                      aria-pressed={forSale}
+                      onClick={() => setForSale((value) => !value)}
+                    >
+                      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                        <path
+                          fill="currentColor"
+                          d="M3 5h8.2L21 14.8 14.8 21 5 11.2V5zm4.2 2.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"
+                        />
+                      </svg>
                       For sale
-                    </label>
+                    </button>
                   </div>
                   {forSale ? (
                     <div className="composer-sale">
@@ -458,7 +492,8 @@ export const Home: React.FC = () => {
             ) : null}
 
             <div className="wall-feed" hidden={loading}>
-              {feed.map((item) => (
+              {feed.map((item, index) => (
+                <React.Fragment key={item.id}>
                 <FeedCard
                   key={item.id}
                   item={item}
@@ -552,6 +587,16 @@ export const Home: React.FC = () => {
                       : undefined
                   }
                 />
+                {(index + 1) % 5 === 0 && marketListings.length >= 2 ? (
+                  <MarketCarousel
+                    listings={
+                      item.kind === 'listing'
+                        ? marketListings.filter((listing) => listing.id !== item.listing.id)
+                        : marketListings
+                    }
+                  />
+                ) : null}
+                </React.Fragment>
               ))}
             </div>
 
@@ -570,8 +615,8 @@ export const Home: React.FC = () => {
                 <Link className={!category ? 'side-nav-link side-nav-active' : 'side-nav-link'} to="/">
                   All
                 </Link>
-                <Link className={category === 'for-sale' ? 'side-nav-link side-nav-active' : 'side-nav-link'} to="/?c=for-sale">
-                  For sale
+                <Link className="side-nav-link" to="/marketplace">
+                  Marketplace
                 </Link>
                 {forumCategories.map((item) => (
                   <Link
@@ -587,7 +632,7 @@ export const Home: React.FC = () => {
             <div className="wall-side-card">
               <h2>Keep reading</h2>
               <nav className="side-nav">
-                <Link className="side-nav-link" to="/?c=for-sale">For sale</Link>
+                <Link className="side-nav-link" to="/marketplace">Marketplace</Link>
                 <Link className="side-nav-link" to="/guides">Care guides</Link>
                 <Link className="side-nav-link" to="/species">Species notes</Link>
                 <Link className="side-nav-link" to={shopHomePath}>Conversion kit shop</Link>
@@ -644,12 +689,10 @@ const FeedCard: React.FC<FeedCardProps> = ({
     return (
       <article className="wall-card">
         <div className="wall-card-head">
-          <MemberChip profile={thread.author} meta={formatRelative(thread.created_at)} />
-          {thread.category ? (
-            <Link className="chip" to={`/?c=${thread.category.slug}`}>
-              {thread.category.name}
-            </Link>
-          ) : null}
+          <MemberChip
+            profile={thread.author}
+            meta={[formatRelative(thread.created_at), thread.category?.name].filter(Boolean).join(' · ')}
+          />
         </div>
         <h2>
           <Link to={`/forum/t/${thread.id}`}>{thread.title}</Link>
@@ -682,10 +725,16 @@ const FeedCard: React.FC<FeedCardProps> = ({
     return (
       <article className="wall-card">
         <div className="wall-card-head">
-          <MemberChip profile={listing.seller} meta={formatRelative(listing.created_at)} />
-          <Link className="chip" to="/?c=for-sale">
-            For sale
-          </Link>
+          <MemberChip
+            profile={listing.seller}
+            meta={[
+              formatRelative(listing.created_at),
+              'For sale',
+              [listing.city, listing.state].filter(Boolean).join(', '),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          />
         </div>
         <h2>
           <Link to={`/marketplace/${listing.id}`}>{listing.title}</Link>
@@ -729,15 +778,10 @@ const FeedCard: React.FC<FeedCardProps> = ({
         <div>
           <MemberChip
             profile={post.author}
-            meta={formatRelative(post.created_at)}
+            meta={[formatRelative(post.created_at), post.category?.name].filter(Boolean).join(' · ')}
             badge={crowned ? <span className="crown-badge">Frog of the Week</span> : null}
           />
         </div>
-        {post.category ? (
-          <Link className="chip" to={`/?c=${post.category.slug}`}>
-            {post.category.name}
-          </Link>
-        ) : null}
         {canManagePost ? (
           <CardMenu>
             {onDeletePost ? (

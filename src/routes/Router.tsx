@@ -18,6 +18,7 @@ import { Privacy } from '../pages/privacy/Privacy';
 import { ThreadPage } from '../pages/forum/ThreadPage';
 import { NewListing } from '../pages/marketplace/NewListing';
 import { ListingPage } from '../pages/marketplace/ListingPage';
+import { Marketplace } from '../pages/marketplace/Marketplace';
 import { Login } from '../pages/auth/Login';
 import { AuthCallback } from '../pages/auth/AuthCallback';
 import { Settings } from '../pages/profile/Settings';
@@ -50,7 +51,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/forum/new" element={<Navigate to="/" replace />} />
         <Route path="/forum/c/:slug" element={<ForumCategoryRedirect />} />
         <Route path="/forum/t/:threadId" element={<ThreadPage />} />
-        <Route path="/marketplace" element={<Navigate to="/?c=for-sale" replace />} />
+        <Route path="/marketplace" element={<Marketplace />} />
         <Route path="/marketplace/new" element={<NewListing />} />
         <Route path="/marketplace/:listingId" element={<ListingPage />} />
         <Route path="/login" element={<Login />} />

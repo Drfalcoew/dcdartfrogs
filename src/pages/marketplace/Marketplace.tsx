@@ -2,13 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
-import { OpeningSoon } from '../../components/community/OpeningSoon';
-import { Pagination } from '../../components/community/Pagination';
-import { listingCategories, PAGE_SIZE, usStates } from '../../data/community';
+import { MarketTile } from '../../components/community/MarketTile';
+import { listingCategories, ListingCategory } from '../../data/community';
 import { fetchListings } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
-import { formatPrice, listingCategoryLabel } from '../../lib/community/format';
-import { ListingFilters, ListingSort } from '../../lib/community/filters';
 import { errorMessage } from '../../lib/community/errors';
 import { Listing } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
@@ -16,160 +13,95 @@ import { useAuth } from '../../context/AuthContext';
 export const Marketplace: React.FC = () => {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const page = Math.max(1, Number(params.get('page') ?? '1') || 1);
-  const filters: ListingFilters = {
-    category: (params.get('category') as ListingFilters['category']) || '',
-    species: params.get('species') ?? '',
-    state: params.get('state') ?? '',
-    minPrice: params.get('min') ?? '',
-    maxPrice: params.get('max') ?? '',
-    query: params.get('q') ?? '',
-    sort: (params.get('sort') as ListingSort) || 'newest',
-    status: 'active',
-  };
+  const category = (params.get('type') ?? '') as ListingCategory | '';
+  const query = params.get('q') ?? '';
+  const [search, setSearch] = useState(query);
   const [listings, setListings] = useState<Listing[]>([]);
-  const [count, setCount] = useState(0);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(isCommunityConfigured);
 
   useEffect(() => {
     if (!isCommunityConfigured) {
       return;
     }
-    fetchListings(filters, page)
-      .then((result) => {
-        setListings(result.listings);
-        setCount(result.count);
-      })
-      .catch((err) => setError(errorMessage(err)));
-    // filters object is rebuilt each render; depend on params string instead
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params, page]);
+    setLoading(true);
+    fetchListings({ status: 'active', sort: 'newest', category, query }, 1, 40)
+      .then((result) => setListings(result.listings))
+      .catch((err) => setError(errorMessage(err, 'Listings could not be loaded.')))
+      .finally(() => setLoading(false));
+  }, [category, query]);
 
-  const update = (patch: Record<string, string>) => {
-    const next = new URLSearchParams(params);
-    Object.entries(patch).forEach(([key, value]) => {
-      if (value) {
-        next.set(key, value);
-      } else {
-        next.delete(key);
-      }
-    });
-    next.delete('page');
-    setParams(next);
+  const setType = (next: string) => {
+    const copy = new URLSearchParams(params);
+    if (next) {
+      copy.set('type', next);
+    } else {
+      copy.delete('type');
+    }
+    setParams(copy);
   };
 
   return (
     <>
       <Seo
-        title="Marketplace — dart frog buy and sell | DC Dart Frogs"
-        description="Member listings for captive-bred dart frogs, plants, feeders, and vivarium supplies. DC Dart Frogs is not a party to member sales."
+        title="Marketplace — DC Dart Frogs"
+        description="Dart frogs, plants, feeders, and supplies listed by keepers."
         path="/marketplace"
       />
-      <Section className="page-intro">
-        {!isCommunityConfigured ? (
-          <OpeningSoon title="Marketplace opening soon" />
-        ) : (
-          <>
+      <Section className="market-page">
+        <div className="market-head">
+          <div>
             <p className="kicker">Marketplace</p>
-            <h1>Buy and sell with keepers.</h1>
-            <p className="lede">
-              Captive-bred animals only. Read the <Link to="/marketplace-rules">marketplace rules</Link>{' '}
-              before you list or buy. DC Dart Frogs is not a party to member sales.
-            </p>
-            {user ? (
-              <Link className="btn btn-primary" to="/marketplace/new">
-                Post a listing
-              </Link>
-            ) : (
-              <Link className="btn btn-primary" to="/login">
-                Sign in to sell
-              </Link>
-            )}
-          </>
-        )}
-      </Section>
-      {isCommunityConfigured ? (
-        <Section>
-          <form className="filter-grid" onSubmit={(event) => event.preventDefault()}>
-            <label>
-              Search
-              <input
-                defaultValue={filters.query}
-                onBlur={(event) => update({ q: event.target.value })}
-              />
-            </label>
-            <label>
-              Category
-              <select value={filters.category} onChange={(event) => update({ category: event.target.value })}>
-                <option value="">All</option>
-                {listingCategories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Species
-              <input defaultValue={filters.species} onBlur={(event) => update({ species: event.target.value })} />
-            </label>
-            <label>
-              State
-              <select value={filters.state} onChange={(event) => update({ state: event.target.value })}>
-                <option value="">All</option>
-                {usStates.map((state) => (
-                  <option key={state} value={state}>
-                    {state}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Min price
-              <input defaultValue={filters.minPrice} onBlur={(event) => update({ min: event.target.value })} />
-            </label>
-            <label>
-              Max price
-              <input defaultValue={filters.maxPrice} onBlur={(event) => update({ max: event.target.value })} />
-            </label>
-            <label>
-              Sort
-              <select value={filters.sort} onChange={(event) => update({ sort: event.target.value })}>
-                <option value="newest">Newest</option>
-                <option value="price-asc">Price: low to high</option>
-                <option value="price-desc">Price: high to low</option>
-              </select>
-            </label>
-          </form>
-          {error ? <p className="form-error">{error}</p> : null}
-          {listings.length === 0 ? <p>No active listings match those filters.</p> : null}
-          <div className="listing-grid">
-            {listings.map((listing) => (
-              <article className="listing-card" key={listing.id}>
-                <Link to={`/marketplace/${listing.id}`}>
-                  {listing.photo_urls[0] ? <img src={listing.photo_urls[0]} alt="" /> : <div className="listing-photo-empty">No photo</div>}
-                  <h2>{listing.title}</h2>
-                </Link>
-                <p className="price-sm">{formatPrice(listing.price_cents)}</p>
-                <p className="fine">
-                  {listingCategoryLabel(listing.category)}
-                  {listing.species ? ` · ${listing.species}` : ''} · {listing.state}
-                </p>
-              </article>
-            ))}
+            <h1>For sale</h1>
           </div>
-          <Pagination
-            page={page}
-            count={count}
-            pageSize={PAGE_SIZE}
-            onPage={(next) => {
-              const nextParams = new URLSearchParams(params);
-              nextParams.set('page', String(next));
-              setParams(nextParams);
-            }}
+          <Link className="btn btn-primary" to={user ? '/?sell=1' : '/login'}>
+            Sell
+          </Link>
+        </div>
+        <form
+          className="wall-search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const next = new URLSearchParams(params);
+            if (search.trim()) {
+              next.set('q', search.trim());
+            } else {
+              next.delete('q');
+            }
+            setParams(next);
+          }}
+        >
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search Marketplace"
+            aria-label="Search Marketplace"
           />
-        </Section>
-      ) : null}
+        </form>
+        <div className="market-filters">
+          <button type="button" className={!category ? 'chip chip-active' : 'chip'} onClick={() => setType('')}>
+            All
+          </button>
+          {listingCategories.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={category === item.id ? 'chip chip-active' : 'chip'}
+              onClick={() => setType(item.id)}
+            >
+              {item.id === 'supplies' ? 'Supplies' : item.id === 'plants' ? 'Plants' : item.label}
+            </button>
+          ))}
+        </div>
+        {error ? <p className="form-error">{error}</p> : null}
+        {loading ? <p className="fine">Loading listings…</p> : null}
+        {!loading && listings.length === 0 ? <p className="empty-state">Nothing for sale right now.</p> : null}
+        <div className="market-grid">
+          {listings.map((listing) => (
+            <MarketTile key={listing.id} listing={listing} />
+          ))}
+        </div>
+      </Section>
     </>
   );
 };
