@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
@@ -27,6 +28,7 @@ export const ProfilePage: React.FC = () => {
   const { username = '' } = useParams();
   const { user, profile: me } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [feedback, setFeedback] = useState<Feedback[]>([]);
@@ -67,6 +69,16 @@ export const ProfilePage: React.FC = () => {
       })
       .catch((err) => setError(errorMessage(err)));
   }, [username, user]);
+
+  useEffect(() => {
+    if (location.hash !== '#frog-room' || !profile) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      document.getElementById('frog-room')?.scrollIntoView({ block: 'start' });
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [location.hash, profile, frogs.length]);
 
   if (!isCommunityConfigured) {
     return (

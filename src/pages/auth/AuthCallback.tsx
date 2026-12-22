@@ -17,7 +17,12 @@ export const AuthCallback: React.FC = () => {
     if (!profile) {
       return;
     }
-    navigate(needsOnboarding(profile) ? '/settings' : consumeReturnTo('/'), { replace: true });
+    const next = consumeReturnTo('/');
+    if (needsOnboarding(profile)) {
+      navigate('/settings', { replace: true });
+      return;
+    }
+    navigate(next === '/enter-frog' ? `/u/${profile.username}#frog-room` : next, { replace: true });
   }, [loading, user, profile, navigate]);
 
   return (
