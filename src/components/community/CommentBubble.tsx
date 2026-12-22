@@ -6,6 +6,7 @@ import { MemberChip } from './MemberChip';
 import { ReportForm } from './ReportForm';
 import { MentionField } from './MentionField';
 import { MentionText } from './MentionText';
+import { StaffBadge } from './StaffBadge';
 
 type CommentBubbleProps = {
   author?: Profile | null;
@@ -33,7 +34,10 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
       <MemberChip profile={author} size="sm" avatarOnly />
       <div className="comment-main">
         <div className="comment-bubble">
-          <strong>{author?.display_name ?? 'Member'}</strong>
+          <strong>
+            {author?.display_name ?? 'Member'}
+            <StaffBadge profile={author} />
+          </strong>
           <p>
             <MentionText text={body} />
           </p>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Profile } from '../../lib/community/types';
+import { StaffBadge } from './StaffBadge';
 
 type MemberChipProps = {
   profile?: Profile | null;
@@ -53,6 +54,7 @@ export const MemberChip: React.FC<MemberChipProps> = ({
               ✓
             </span>
           ) : null}
+          <StaffBadge profile={profile} />
           {badge}
         </span>
         {meta ? <span className="member-chip-meta">{meta}</span> : null}

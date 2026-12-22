@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MessengerAvatar, MessengerShell } from '../../components/messages/MessengerShell';
+import { StaffBadge } from '../../components/community/StaffBadge';
 import {
   fetchConversation,
   fetchMessages,
@@ -98,7 +99,10 @@ export const ConversationPage: React.FC = () => {
           <MessengerAvatar url={other?.avatar_url} name={other?.display_name ?? 'Member'} />
           <div className="messenger-chat-who">
             {other ? (
-              <Link to={`/u/${other.username}`}>{other.display_name}</Link>
+              <Link to={`/u/${other.username}`}>
+                {other.display_name}
+                <StaffBadge profile={other} />
+              </Link>
             ) : (
               <strong>Conversation</strong>
             )}

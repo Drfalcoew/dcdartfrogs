@@ -5,6 +5,7 @@ import { fotwDaysLeft } from '../../lib/community/format';
 import { FotwEntry, FotwWinner, Profile } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 import { loginHref } from '../../lib/community/returnTo';
+import { StaffBadge } from './StaffBadge';
 
 type FotwBannerProps = {
   entries: FotwEntry[];
@@ -125,7 +126,10 @@ export const FotwBanner: React.FC<FotwBannerProps> = ({ entries, winner, myVote,
             <p className="species-badge">{openEntry.species}</p>
             {owner ? (
               <p>
-                <Link to={`/u/${owner.username}`}>{owner.display_name}</Link>
+                <Link to={`/u/${owner.username}`}>
+                  {owner.display_name}
+                  <StaffBadge profile={owner} />
+                </Link>
               </p>
             ) : null}
             <p className="fine">

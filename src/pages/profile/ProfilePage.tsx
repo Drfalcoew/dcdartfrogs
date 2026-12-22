@@ -6,6 +6,7 @@ import { ReportForm } from '../../components/community/ReportForm';
 import { FrogRoom } from '../../components/community/FrogRoom';
 import { MarketTile } from '../../components/community/MarketTile';
 import { ProfileFeed } from '../../components/community/ProfileFeed';
+import { StaffBadge } from '../../components/community/StaffBadge';
 import {
   blockUser,
   fetchBlockedIds,
@@ -181,6 +182,7 @@ export const ProfilePage: React.FC = () => {
           <h1>
             {profile.display_name}
             {profile.verified_breeder ? <span className="verified-check" title="Verified breeder">✓</span> : null}
+            <StaffBadge profile={profile} />
           </h1>
           <p className="profile-handle">
             @{profile.username}
