@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FotwEntry, FotwWinner } from '../../lib/community/types';
 import { Lightbox } from './Lightbox';
+import { useAuth } from '../../context/AuthContext';
+import { loginHref } from '../../lib/community/returnTo';
 
 type FotwBannerProps = {
   entries: FotwEntry[];
@@ -13,6 +15,13 @@ type FotwBannerProps = {
 
 export const FotwBanner: React.FC<FotwBannerProps> = ({ entries, winner, myVote, canVote, onVote }) => {
   const [lightbox, setLightbox] = useState<string | null>(null);
+  const { user, profile } = useAuth();
+  const enterHref = profile ? `/u/${profile.username}#frog-room` : loginHref('/enter-frog');
+  const enterLink = (
+    <Link className="btn btn-primary" to={user ? enterHref : loginHref('/enter-frog')}>
+      Enter your frog
+    </Link>
+  );
 
   if (!entries.length && !winner) {
     return (
@@ -20,6 +29,7 @@ export const FotwBanner: React.FC<FotwBannerProps> = ({ entries, winner, myVote,
         <p className="kicker">Frog of the Week</p>
         <h2>This week’s contest is open.</h2>
         <p>Add a frog photo in My Frog Room, then enter it from your profile.</p>
+        {enterLink}
       </section>
     );
   }
@@ -31,6 +41,11 @@ export const FotwBanner: React.FC<FotwBannerProps> = ({ entries, winner, myVote,
       {winner ? (
         <p className="fine">
           Last week’s winner has the crown. {winner.vote_count} {winner.vote_count === 1 ? 'vote' : 'votes'}.
+        </p>
+      ) : null}
+      {user && profile ? (
+        <p>
+          <Link to={enterHref}>Enter your frog</Link>
         </p>
       ) : null}
       <div className="fotw-row">
