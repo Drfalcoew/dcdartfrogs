@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { OpeningSoon } from '../../components/community/OpeningSoon';
 import { ReportForm } from '../../components/community/ReportForm';
@@ -44,6 +43,7 @@ export const ProfilePage: React.FC = () => {
   const { user, profile: me } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [params, setParams] = useSearchParams();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [feedback, setFeedback] = useState<Feedback[]>([]);
@@ -99,14 +99,16 @@ export const ProfilePage: React.FC = () => {
   }, [username, user]);
 
   useEffect(() => {
-    if (location.hash !== '#frog-room' || !profile) {
+    if (tab !== 'frogs' || !profile) {
       return;
     }
     const timer = window.setTimeout(() => {
       document.getElementById('frog-room')?.scrollIntoView({ block: 'start' });
     }, 50);
     return () => window.clearTimeout(timer);
-  }, [location.hash, profile, frogs.length]);
+  }, [tab, profile, frogs.length, location.hash]);
+
+  const positives = useMemo(() => feedback.filter((item) => item.rating === 'positive').length, [feedback]);
 
   if (!isCommunityConfigured) {
     return (
