@@ -1722,6 +1722,8 @@ input.sr-only,
   .wall-page .section-inner,
   .market-page .section-inner {
     width: 100%;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 
   .wall-main {
@@ -1730,7 +1732,13 @@ input.sr-only,
 
   .wall-feed {
     gap: 8px;
-    margin: 0;
+    margin-left: -4px;
+    margin-right: -4px;
+  }
+
+  .wall-page .post-view {
+    margin-left: -4px;
+    margin-right: -4px;
   }
 
   .wall-card {
@@ -2017,6 +2025,13 @@ input.sr-only,
   .fotw-banner {
     padding: 0.75rem;
     border-radius: 14px;
+  }
+
+  .market-page .wall-search,
+  .market-page .market-head,
+  .market-page .market-filters,
+  .market-page .market-grid {
+    max-width: 100%;
   }
 
   .wall-card {
