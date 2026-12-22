@@ -7,6 +7,7 @@ import {
   ForumCategory,
   Listing,
   ListingComment,
+  InboxRow,
   Message,
   Post,
   Profile,
@@ -185,6 +186,27 @@ export const fetchThreads = async (options: {
     category: (thread.category as ForumCategory | null) ?? null,
   }));
   return { threads, count: count ?? threads.length };
+};
+
+export const fetchThreadsByAuthor = async (authorId: string, limit = 40): Promise<Thread[]> => {
+  if (!supabase) {
+    return [];
+  }
+  const { data, error } = await supabase
+    .from('threads')
+    .select(`*, author:profiles!threads_author_id_fkey(${PROFILE_FIELDS_BASE}), category:forum_categories(*)`)
+    .eq('author_id', authorId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) {
+    throw error;
+  }
+  return ((data as Thread[]) ?? []).map((thread) => ({
+    ...thread,
+    author: asProfile(thread.author),
+    category: (thread.category as ForumCategory | null) ?? null,
+  }));
 };
 
 export const fetchThread = async (id: string): Promise<Thread | null> => {
@@ -600,6 +622,55 @@ export const fetchUnreadCount = async (userId: string): Promise<number> => {
   return unread;
 };
 
+export const fetchInboxRows = async (userId: string): Promise<InboxRow[]> => {
+  const conversations = await fetchConversations(userId);
+  if (!conversations.length) {
+    return [];
+  }
+  const ids = conversations.map((item) => item.id);
+  const otherIds = conversations.map((item) => (item.user_low === userId ? item.user_high : item.user_low));
+  const client = requireSupabase();
+  const [{ data: profiles, error: profileError }, { data: messages, error: messageError }, { data: reads, error: readError }] =
+    await Promise.all([
+      client.from('profiles').select(PROFILE_FIELDS_BASE).in('id', otherIds),
+      client
+        .from('messages')
+        .select('id, conversation_id, sender_id, body, created_at')
+        .in('conversation_id', ids)
+        .order('created_at', { ascending: false }),
+      client.from('conversation_reads').select('conversation_id, last_read_at').eq('user_id', userId).in('conversation_id', ids),
+    ]);
+  if (profileError) {
+    throw profileError;
+  }
+  if (messageError) {
+    throw messageError;
+  }
+  if (readError) {
+    throw readError;
+  }
+  const profileMap = new Map(((profiles as Profile[]) ?? []).map((profile) => [profile.id, profile]));
+  const latest = new Map<string, Message>();
+  for (const message of (messages as Message[]) ?? []) {
+    if (!latest.has(message.conversation_id)) {
+      latest.set(message.conversation_id, message);
+    }
+  }
+  const readMap = new Map((reads ?? []).map((row) => [row.conversation_id as string, row.last_read_at as string]));
+  return conversations.map((conversation) => {
+    const otherId = conversation.user_low === userId ? conversation.user_high : conversation.user_low;
+    const last = latest.get(conversation.id);
+    const since = readMap.get(conversation.id) ?? '1970-01-01T00:00:00Z';
+    const unread = Boolean(last && last.sender_id !== userId && last.created_at > since);
+    return {
+      ...conversation,
+      other: profileMap.get(otherId) ?? null,
+      preview: last?.body ?? '',
+      unread,
+    };
+  });
+};
+
 export const createReport = async (input: {
   reporterId: string;
   targetType: Report['target_type'];
@@ -772,6 +843,36 @@ export const fetchWallPosts = async (
     const fallback = await supabase
       .from('wall_posts')
       .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    return ((fallback.data as WallPost[]) ?? []).map(mapWallPost);
+  }
+  if (first.error) {
+    throw first.error;
+  }
+  return ((first.data as WallPost[]) ?? []).map(mapWallPost);
+};
+
+export const fetchWallPostsByAuthor = async (authorId: string, limit = 40): Promise<WallPost[]> => {
+  if (!supabase) {
+    return [];
+  }
+  const first = await supabase
+    .from('wall_posts')
+    .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE}), category:forum_categories(*)`)
+    .eq('author_id', authorId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (first.error && /category_id|forum_categories/i.test(first.error.message)) {
+    const fallback = await supabase
+      .from('wall_posts')
+      .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+      .eq('author_id', authorId)
       .is('deleted_at', null)
       .order('created_at', { ascending: false })
       .limit(limit);
