@@ -2720,6 +2720,13 @@ button.chip {
 
 .feed-sentinel {
   height: 1px;
+  overflow-anchor: none;
+}
+
+.wall-feed,
+.market-grid,
+.site-footer {
+  overflow-anchor: none;
 }
 
 .feed-more {
