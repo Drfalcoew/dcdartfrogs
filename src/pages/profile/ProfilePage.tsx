@@ -168,13 +168,15 @@ export const ProfilePage: React.FC = () => {
         }}
       />
       <div className="profile-identity">
-        {profile.avatar_url ? (
-          <img className="profile-hero-avatar" src={profile.avatar_url} alt="" />
-        ) : (
-          <span className="profile-hero-avatar profile-hero-fallback" aria-hidden="true">
-            {profile.display_name.slice(0, 1).toUpperCase()}
-          </span>
-        )}
+        <span className="profile-hero-avatar">
+          {profile.avatar_url ? (
+            <img src={profile.avatar_url} alt="" />
+          ) : (
+            <span className="profile-hero-fallback" aria-hidden="true">
+              {profile.display_name.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+        </span>
         <div className="profile-identity-text">
           <h1>
             {profile.display_name}

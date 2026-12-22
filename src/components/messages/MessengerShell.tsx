@@ -15,14 +15,17 @@ type MessengerShellProps = {
   children: React.ReactNode;
 };
 
-const Avatar: React.FC<{ url?: string | null; name: string }> = ({ url, name }) =>
-  url ? (
-    <img className="messenger-avatar" src={url} alt="" />
-  ) : (
-    <span className="messenger-avatar messenger-avatar-fallback" aria-hidden="true">
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
+export const MessengerAvatar: React.FC<{ url?: string | null; name: string }> = ({ url, name }) => (
+  <span className="messenger-avatar">
+    {url ? (
+      <img src={url} alt="" />
+    ) : (
+      <span className="messenger-avatar-fallback" aria-hidden="true">
+        {name.slice(0, 1).toUpperCase()}
+      </span>
+    )}
+  </span>
+);
 
 export const MessengerShell: React.FC<MessengerShellProps> = ({ conversationId, children }) => {
   const { user } = useAuth();
@@ -99,7 +102,7 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ conversationId, 
                     className={active ? 'messenger-row messenger-row-active' : 'messenger-row'}
                     onClick={() => navigate(`/messages/${row.id}`)}
                   >
-                    <Avatar url={row.other?.avatar_url} name={name} />
+                    <MessengerAvatar url={row.other?.avatar_url} name={name} />
                     <span className="messenger-row-text">
                       <span className={row.unread ? 'messenger-row-name messenger-unread' : 'messenger-row-name'}>{name}</span>
                       <span className={row.unread ? 'messenger-row-preview messenger-unread' : 'messenger-row-preview'}>
