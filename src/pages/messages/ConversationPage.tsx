@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { MessengerShell } from '../../components/messages/MessengerShell';
+import { MessengerAvatar, MessengerShell } from '../../components/messages/MessengerShell';
 import {
   fetchConversation,
   fetchMessages,
@@ -95,13 +95,7 @@ export const ConversationPage: React.FC = () => {
           <Link className="messenger-back" to="/messages" aria-label="Back to inbox">
             ←
           </Link>
-          {other?.avatar_url ? (
-            <img className="messenger-avatar" src={other.avatar_url} alt="" />
-          ) : (
-            <span className="messenger-avatar messenger-avatar-fallback" aria-hidden="true">
-              {(other?.display_name ?? 'M').slice(0, 1).toUpperCase()}
-            </span>
-          )}
+          <MessengerAvatar url={other?.avatar_url} name={other?.display_name ?? 'Member'} />
           <div className="messenger-chat-who">
             {other ? (
               <Link to={`/u/${other.username}`}>{other.display_name}</Link>
