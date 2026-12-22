@@ -88,6 +88,12 @@ export const fotwWeekStart = (date = new Date()): string => {
   return utc.toISOString().slice(0, 10);
 };
 
+export const fotwDaysLeft = (date = new Date()): number => {
+  const start = new Date(`${fotwWeekStart(date)}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() + 7);
+  return Math.max(1, Math.ceil((start.getTime() - date.getTime()) / 86400000));
+};
+
 export const listingCategoryLabel = (category: string): string => {
   switch (category) {
     case 'frogs':

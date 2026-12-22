@@ -347,8 +347,8 @@ export const Home: React.FC = () => {
       <Section className="wall-page">
         <div className="wall-layout">
           <div className="wall-main">
-            <p className="kicker">Home</p>
-            <h1>What’s happening with the frogs.</h1>
+            <p className="kicker wall-home-kicker">Home</p>
+            <h1 className="wall-home-title">What’s happening with the frogs.</h1>
             <ChipBar
               label="Wall filters"
               items={[
@@ -447,7 +447,7 @@ export const Home: React.FC = () => {
                       value={composer}
                       onChange={setComposer}
                       placeholder="What's happening in your vivarium?"
-                      rows={3}
+                      rows={2}
                       maxLength={4000}
                       required
                     />
