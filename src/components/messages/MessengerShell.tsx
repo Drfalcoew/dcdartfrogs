@@ -8,6 +8,7 @@ import { loginHref } from '../../lib/community/returnTo';
 import { InboxRow } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 import { OpeningSoon } from '../community/OpeningSoon';
+import { StaffBadge } from '../community/StaffBadge';
 import { Seo } from '../seo/Seo';
 
 type MessengerShellProps = {
@@ -104,7 +105,10 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ conversationId, 
                   >
                     <MessengerAvatar url={row.other?.avatar_url} name={name} />
                     <span className="messenger-row-text">
-                      <span className={row.unread ? 'messenger-row-name messenger-unread' : 'messenger-row-name'}>{name}</span>
+                      <span className={row.unread ? 'messenger-row-name messenger-unread' : 'messenger-row-name'}>
+                        {name}
+                        <StaffBadge profile={row.other} />
+                      </span>
                       <span className={row.unread ? 'messenger-row-preview messenger-unread' : 'messenger-row-preview'}>
                         {row.preview || 'No messages yet'}
                       </span>

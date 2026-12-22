@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { searchProfiles } from '../../lib/community/api';
 import { activeMentionQuery } from '../../lib/community/mentions';
 import { Profile } from '../../lib/community/types';
+import { StaffBadge } from './StaffBadge';
 
 type MentionFieldProps = {
   value: string;
@@ -113,7 +114,10 @@ export const MentionField: React.FC<MentionFieldProps> = ({
                   </span>
                 )}
                 <span>
-                  <strong>{profile.display_name}</strong>
+                  <strong>
+                    {profile.display_name}
+                    <StaffBadge profile={profile} />
+                  </strong>
                   <span className="fine">@{profile.username}</span>
                 </span>
               </button>

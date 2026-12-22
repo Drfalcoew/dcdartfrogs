@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { formatPrice } from '../../lib/community/format';
 import { Listing } from '../../lib/community/types';
+import { StaffBadge } from './StaffBadge';
 
 export const isJustListed = (iso: string, now = Date.now()): boolean =>
   now - new Date(iso).getTime() < 24 * 60 * 60 * 1000;
@@ -17,6 +18,12 @@ export const MarketTile: React.FC<{ listing: Listing }> = ({ listing }) => {
       <span className="market-tile-title">
         {formatPrice(listing.price_cents)} · {listing.title}
       </span>
+      {listing.seller ? (
+        <span className="market-tile-seller">
+          {listing.seller.display_name}
+          <StaffBadge profile={listing.seller} />
+        </span>
+      ) : null}
     </Link>
   );
 };

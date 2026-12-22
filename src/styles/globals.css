@@ -1583,6 +1583,53 @@ input.sr-only,
   line-height: 1;
 }
 
+.staff-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.38rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  vertical-align: middle;
+}
+
+.staff-badge-mod {
+  background: #e5f0e8;
+  color: var(--green-ink);
+}
+
+.staff-badge-admin {
+  background: #1d2a4a;
+  color: #f4efe4;
+}
+
+.market-tile-seller {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.comment-bubble strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.messenger-row-name,
+.messenger-chat-who a,
+.profile-identity h1 {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+}
+
 .member-chip-meta {
   line-height: 1.35;
 }
@@ -2978,6 +3025,13 @@ button.chip {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.messenger-row-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 100%;
 }
 
 .messenger-row-preview,
