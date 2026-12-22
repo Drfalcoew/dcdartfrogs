@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { JsonLd } from '../../components/seo/JsonLd';
@@ -58,7 +58,7 @@ import { useAuth } from '../../context/AuthContext';
 import { loginHref } from '../../lib/community/returnTo';
 import { showToast } from '../../components/community/Toast';
 
-const FEED_STEP = 8;
+const FEED_STEP = 20;
 
 export const Home: React.FC = () => {
   const { user, profile } = useAuth();
@@ -89,6 +89,10 @@ export const Home: React.FC = () => {
   const [postError, setPostError] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(isCommunityConfigured);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadGen = useRef(0);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const canObserve = typeof IntersectionObserver !== 'undefined';
   const [fotw, setFotw] = useState<FotwEntry[]>([]);
   const [winner, setWinner] = useState<FotwWinner | null>(null);
   const [myVote, setMyVote] = useState<string | null>(null);
@@ -117,6 +121,10 @@ export const Home: React.FC = () => {
     if (category && category !== 'for-sale' && categories.length === 0) {
       return;
     }
+    const gen = ++loadGen.current;
+    if (nextLimit > FEED_STEP) {
+      setLoadingMore(true);
+    }
     const categoryId = categories.find((item) => item.slug === category)?.id;
     const listingsOnly = category === 'for-sale';
     const general = category === 'general-discussion';
@@ -133,6 +141,9 @@ export const Home: React.FC = () => {
         ? Promise.resolve({ listings: [] as Listing[], count: 0 })
         : fetchListings({ status: 'active', sort: 'newest', query }, 1, nextLimit),
     ]);
+    if (gen !== loadGen.current) {
+      return;
+    }
     setPosts(wallResult);
     setThreads(threadResult.threads);
     setListings(listingResult.listings);
@@ -162,7 +173,11 @@ export const Home: React.FC = () => {
     if (user) {
       setMyVote(await fetchMyFotwVote(user.id, fotwWeekStart()).catch(() => null));
     }
+    if (gen !== loadGen.current) {
+      return;
+    }
     setLoading(false);
+    setLoadingMore(false);
   };
 
   useEffect(() => {
@@ -172,6 +187,7 @@ export const Home: React.FC = () => {
     loadFeed(limit).catch(() => {
       setLoadError('The wall could not be loaded right now. Guides and the shop still work.');
       setLoading(false);
+      setLoadingMore(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [limit, user?.id, category, query, categories]);
@@ -196,9 +212,33 @@ export const Home: React.FC = () => {
     const visiblePosts = needle
       ? posts.filter((post) => post.body.toLowerCase().includes(needle))
       : posts;
-    return mergeFeed(visiblePosts, threads, listings).slice(0, limit * 2);
-  }, [posts, threads, listings, limit, query]);
+    return mergeFeed(visiblePosts, threads, listings);
+  }, [posts, threads, listings, query]);
   const canLoadMore = posts.length >= limit || threads.length >= limit || listings.length >= limit;
+
+  useEffect(() => {
+    setLimit(FEED_STEP);
+  }, [category, query]);
+
+  useEffect(() => {
+    if (!canLoadMore || !canObserve || loading || loadingMore) {
+      return;
+    }
+    const node = sentinelRef.current;
+    if (!node) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setLimit((value) => value + FEED_STEP);
+        }
+      },
+      { rootMargin: '480px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [canLoadMore, canObserve, loading, loadingMore, feed.length]);
 
   const submitPost = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -602,11 +642,18 @@ export const Home: React.FC = () => {
               ))}
             </div>
 
-            {canLoadMore ? (
+            {loadingMore ? (
+              <div className="feed-more" aria-busy="true" aria-label="Loading more posts">
+                <FeedSkeleton />
+              </div>
+            ) : null}
+            {canLoadMore ? <div ref={sentinelRef} className="feed-sentinel" aria-hidden="true" /> : null}
+            {canLoadMore && !canObserve ? (
               <button type="button" className="btn btn-secondary" onClick={() => setLimit((value) => value + FEED_STEP)}>
                 Load more
               </button>
             ) : null}
+            {!loading && !canLoadMore && feed.length > 0 ? <p className="feed-caught-up">You’re all caught up.</p> : null}
             <Lightbox
               photos={lightbox?.photos}
               index={lightbox?.index ?? 0}

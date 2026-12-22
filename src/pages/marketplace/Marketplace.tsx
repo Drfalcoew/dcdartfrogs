@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
@@ -10,6 +10,8 @@ import { errorMessage } from '../../lib/community/errors';
 import { Listing } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 
+const PAGE_SIZE = 20;
+
 export const Marketplace: React.FC = () => {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
@@ -17,19 +19,75 @@ export const Marketplace: React.FC = () => {
   const query = params.get('q') ?? '';
   const [search, setSearch] = useState(query);
   const [listings, setListings] = useState<Listing[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(isCommunityConfigured);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const loadGen = useRef(0);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const canObserve = typeof IntersectionObserver !== 'undefined';
+
+  useEffect(() => {
+    setPage(1);
+  }, [category, query]);
 
   useEffect(() => {
     if (!isCommunityConfigured) {
       return;
     }
-    setLoading(true);
-    fetchListings({ status: 'active', sort: 'newest', category, query }, 1, 40)
-      .then((result) => setListings(result.listings))
-      .catch((err) => setError(errorMessage(err, 'Listings could not be loaded.')))
-      .finally(() => setLoading(false));
-  }, [category, query]);
+    const gen = ++loadGen.current;
+    if (page === 1) {
+      setLoading(true);
+    } else {
+      setLoadingMore(true);
+    }
+    fetchListings({ status: 'active', sort: 'newest', category, query }, page, PAGE_SIZE)
+      .then((result) => {
+        if (gen !== loadGen.current) {
+          return;
+        }
+        setListings((current) => {
+          if (page === 1) {
+            return result.listings;
+          }
+          const seen = new Set(current.map((item) => item.id));
+          return [...current, ...result.listings.filter((item) => !seen.has(item.id))];
+        });
+        setHasMore(result.listings.length >= PAGE_SIZE);
+      })
+      .catch((err) => {
+        if (gen === loadGen.current) {
+          setError(errorMessage(err, 'Listings could not be loaded.'));
+        }
+      })
+      .finally(() => {
+        if (gen === loadGen.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      });
+  }, [category, query, page]);
+
+  useEffect(() => {
+    if (!hasMore || !canObserve || loading || loadingMore) {
+      return;
+    }
+    const node = sentinelRef.current;
+    if (!node) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setPage((value) => value + 1);
+        }
+      },
+      { rootMargin: '480px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, canObserve, loading, loadingMore, listings.length]);
 
   const setType = (next: string) => {
     const copy = new URLSearchParams(params);
@@ -101,6 +159,14 @@ export const Marketplace: React.FC = () => {
             <MarketTile key={listing.id} listing={listing} />
           ))}
         </div>
+        {loadingMore ? <p className="fine">Loading more listings…</p> : null}
+        {hasMore ? <div ref={sentinelRef} className="feed-sentinel" aria-hidden="true" /> : null}
+        {hasMore && !canObserve ? (
+          <button type="button" className="btn btn-secondary" onClick={() => setPage((value) => value + 1)}>
+            Load more
+          </button>
+        ) : null}
+        {!loading && !hasMore && listings.length > 0 ? <p className="feed-caught-up">You’re all caught up.</p> : null}
       </Section>
     </>
   );

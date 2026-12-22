@@ -2718,6 +2718,21 @@ button.chip {
   }
 }
 
+.feed-sentinel {
+  height: 1px;
+}
+
+.feed-more {
+  margin-top: 0.5rem;
+}
+
+.feed-caught-up {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
