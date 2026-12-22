@@ -1,4 +1,4 @@
-import { formatPrice, formatRelative, fotwWeekStart, parsePriceToCents, shouldShowMessageTime } from './format';
+import { formatPrice, formatRelative, fotwDaysLeft, fotwWeekStart, parsePriceToCents, shouldShowMessageTime } from './format';
 import { dollarsToCentsBound, listingSortColumn } from './filters';
 import { isCommunityConfigured } from './config';
 
@@ -25,6 +25,8 @@ test('relative timestamps and frog-of-the-week Mondays', () => {
   expect(formatRelative('2026-12-21T10:00:00Z', now)).toBe('2h');
   expect(fotwWeekStart(new Date('2026-12-21T12:00:00Z'))).toBe('2026-12-21');
   expect(fotwWeekStart(new Date('2026-12-20T12:00:00Z'))).toBe('2026-12-14');
+  expect(fotwDaysLeft(new Date('2026-12-21T12:00:00Z'))).toBe(7);
+  expect(fotwDaysLeft(new Date('2026-12-27T12:00:00Z'))).toBe(1);
 });
 
 test('message time groups after a quiet gap', () => {

@@ -2711,7 +2711,6 @@ button.chip {
     color: var(--mint);
   }
 
-  .fotw-row,
   .frog-grid,
   .frog-room-forms {
     grid-template-columns: 1fr;
@@ -3178,5 +3177,222 @@ button.chip {
   .messenger-chat,
   .messenger-chat-open .messenger-pane {
     min-height: calc(100vh - var(--header));
+  }
+}
+
+.fotw-banner {
+  padding: 0.65rem 0.75rem 0.7rem;
+  margin-bottom: 0.65rem;
+}
+
+.fotw-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.45rem;
+}
+
+.fotw-strip-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.fotw-strip-ends {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.fotw-enter {
+  flex: none;
+  color: var(--green-ink);
+  font-weight: 800;
+  font-size: 0.86rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.fotw-empty-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.fotw-banner-empty {
+  padding-bottom: 0.6rem;
+}
+
+.fotw-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.1rem;
+}
+
+.fotw-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.fotw-thumb {
+  position: relative;
+  flex: 0 0 90px;
+  width: 90px;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: #1c1915;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.fotw-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.fotw-thumb-voted {
+  box-shadow: 0 0 0 3px var(--green);
+}
+
+.fotw-thumb-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.1rem 0.35rem 0.3rem;
+  background: linear-gradient(transparent, rgba(3, 7, 24, 0.78));
+  color: white;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fotw-thumb-votes {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  min-width: 1.2rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 999px;
+  background: rgba(3, 7, 24, 0.72);
+  color: white;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.fotw-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(3, 7, 24, 0.55);
+  padding: 0.75rem;
+}
+
+.fotw-sheet-card {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: min(86vh, 640px);
+  overflow: auto;
+  background: var(--paper);
+  border-radius: 18px 18px 12px 12px;
+  padding: 0.85rem 0.9rem 1rem;
+}
+
+.fotw-sheet-card img {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.fotw-sheet-card h2 {
+  margin: 0.65rem 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.fotw-sheet-close {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.55rem;
+  border: 0;
+  background: rgba(255, 252, 247, 0.9);
+  border-radius: 999px;
+  width: 32px;
+  height: 32px;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .wall-page.section {
+    padding-top: 0.4rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .wall-home-kicker,
+  .wall-home-title {
+    display: none;
+  }
+
+  .wall-page .chip-shell {
+    margin: 0.15rem 0 0.45rem;
+  }
+
+  .wall-page .wall-search {
+    margin-bottom: 0.5rem;
+  }
+
+  .wall-page .wall-search input {
+    padding: 0.4rem 0;
+  }
+
+  .wall-composer {
+    padding: 0.6rem 0.7rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .wall-composer textarea {
+    min-height: 0;
+  }
+
+  .fotw-banner {
+    max-height: 170px;
+  }
+
+  .fotw-banner-empty {
+    max-height: none;
+  }
+}
+
+@media (min-width: 861px) {
+  .fotw-sheet {
+    align-items: center;
+  }
+
+  .fotw-sheet-card {
+    border-radius: 18px;
   }
 }
