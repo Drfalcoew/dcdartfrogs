@@ -103,6 +103,12 @@ export type Message = {
   created_at: string;
 };
 
+export type InboxRow = Conversation & {
+  other: Profile | null;
+  preview: string;
+  unread: boolean;
+};
+
 export type Report = {
   id: string;
   reporter_id: string;

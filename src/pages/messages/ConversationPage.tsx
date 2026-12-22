@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Seo } from '../../components/seo/Seo';
-import { Section } from '../../components/ui/Section';
-import { OpeningSoon } from '../../components/community/OpeningSoon';
+import { MessengerShell } from '../../components/messages/MessengerShell';
 import {
   fetchConversation,
   fetchMessages,
@@ -11,7 +9,7 @@ import {
   sendMessage,
 } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
-import { formatWhen } from '../../lib/community/format';
+import { formatMessageStamp, shouldShowMessageTime } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
 import { Conversation, Message, Profile } from '../../lib/community/types';
 import { supabase } from '../../lib/supabase';
@@ -25,6 +23,8 @@ export const ConversationPage: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const endRef = useRef<HTMLDivElement | null>(null);
 
   const reload = async () => {
     if (!user) {
@@ -70,78 +70,92 @@ export const ConversationPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, user?.id]);
 
-  if (!isCommunityConfigured) {
-    return (
-      <Section className="page-intro">
-        <Seo title="Conversation — DC Dart Frogs" description="Member conversation." path={`/messages/${conversationId}`} robots="noindex,follow" />
-        <OpeningSoon />
-      </Section>
-    );
-  }
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' });
+  }, [messages.length]);
 
-  if (!user) {
-    return (
-      <Section className="page-intro">
-        <Seo title="Conversation — DC Dart Frogs" description="Member conversation." path={`/messages/${conversationId}`} robots="noindex,follow" />
-        <h1>Sign in to read messages.</h1>
-        <Link to="/login">Sign in</Link>
-      </Section>
-    );
-  }
+  const send = () => {
+    if (!user || !body.trim() || busy) {
+      return;
+    }
+    setBusy(true);
+    void sendMessage(conversationId, user.id, body.trim())
+      .then(() => {
+        setBody('');
+        return reload();
+      })
+      .catch((err) => setError(errorMessage(err, 'Could not send that message.')))
+      .finally(() => setBusy(false));
+  };
 
   return (
-    <>
-      <Seo
-        title={`Message ${other?.display_name ?? 'member'} — DC Dart Frogs`}
-        description="Member conversation."
-        path={`/messages/${conversationId}`}
-        robots="noindex,follow"
-      />
-      <Section className="page-intro">
-        <p className="crumbs">
-          <Link to="/messages">Inbox</Link>
-        </p>
-        <h1>{other ? other.display_name : 'Conversation'}</h1>
-        {other ? (
-          <p>
-            <Link to={`/u/${other.username}`}>View profile</Link>
-          </p>
-        ) : null}
-        {conversation?.listing_id ? (
-          <p>
-            About listing: <Link to={`/marketplace/${conversation.listing_id}`}>open listing</Link>
-          </p>
-        ) : null}
+    <MessengerShell conversationId={conversationId}>
+      <div className="messenger-chat">
+        <header className="messenger-chat-head">
+          <Link className="messenger-back" to="/messages" aria-label="Back to inbox">
+            ←
+          </Link>
+          {other?.avatar_url ? (
+            <img className="messenger-avatar" src={other.avatar_url} alt="" />
+          ) : (
+            <span className="messenger-avatar messenger-avatar-fallback" aria-hidden="true">
+              {(other?.display_name ?? 'M').slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <div className="messenger-chat-who">
+            {other ? (
+              <Link to={`/u/${other.username}`}>{other.display_name}</Link>
+            ) : (
+              <strong>Conversation</strong>
+            )}
+            {conversation?.listing_id ? (
+              <Link className="fine" to={`/marketplace/${conversation.listing_id}`}>
+                About this listing
+              </Link>
+            ) : (
+              <span className="fine">Direct message</span>
+            )}
+          </div>
+        </header>
         {error ? <p className="form-error">{error}</p> : null}
-        <ul className="message-list">
-          {messages.map((message) => (
-            <li key={message.id} className={message.sender_id === user.id ? 'message mine' : 'message'}>
-              <p>{message.body}</p>
-              <p className="fine">{formatWhen(message.created_at)}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="messenger-thread">
+          {messages.length === 0 ? <p className="empty-state">No messages yet. Say hello.</p> : null}
+          {messages.map((message, index) => {
+            const mine = message.sender_id === user?.id;
+            const showTime = shouldShowMessageTime(messages[index - 1]?.created_at, message.created_at);
+            return (
+              <div key={message.id} className={mine ? 'messenger-bubble-wrap mine' : 'messenger-bubble-wrap'}>
+                {showTime ? <p className="messenger-stamp">{formatMessageStamp(message.created_at)}</p> : null}
+                <p className={mine ? 'messenger-bubble mine' : 'messenger-bubble'}>{message.body}</p>
+              </div>
+            );
+          })}
+          <div ref={endRef} />
+        </div>
         <form
-          className="form"
+          className="messenger-composer"
           onSubmit={(event) => {
             event.preventDefault();
-            void sendMessage(conversationId, user.id, body.trim())
-              .then(() => {
-                setBody('');
-                return reload();
-              })
-              .catch((err) => setError(errorMessage(err, 'Could not send that message.')));
+            send();
           }}
         >
-          <label>
-            Message
-            <textarea value={body} onChange={(event) => setBody(event.target.value)} rows={3} required maxLength={4000} />
-          </label>
-          <button className="btn btn-primary" type="submit">
-            Send
-          </button>
+          <div className="comment-pill">
+            <input
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder="Message"
+              maxLength={4000}
+              enterKeyHint="send"
+              aria-label="Message"
+            />
+            <button type="submit" className="comment-send" aria-label="Send message" disabled={!body.trim() || busy}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path fill="currentColor" d="M3.4 20.6 21 12 3.4 3.4l.1 6.7L15 12 3.5 13.9z" />
+              </svg>
+            </button>
+          </div>
         </form>
-      </Section>
-    </>
+      </div>
+    </MessengerShell>
   );
 };

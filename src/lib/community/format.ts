@@ -31,6 +31,34 @@ export const formatWhen = (iso: string): string => {
   });
 };
 
+export const formatJoined = (iso: string): string => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+};
+
+export const formatMessageStamp = (iso: string, now = Date.now()): string => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  const sameDay = new Date(now).toDateString() === date.toDateString();
+  const time = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  if (sameDay) {
+    return time;
+  }
+  return `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${time}`;
+};
+
+export const shouldShowMessageTime = (previousIso: string | undefined, currentIso: string, gapMs = 15 * 60 * 1000): boolean => {
+  if (!previousIso) {
+    return true;
+  }
+  return new Date(currentIso).getTime() - new Date(previousIso).getTime() >= gapMs;
+};
+
 export const formatRelative = (iso: string, now = Date.now()): string => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {

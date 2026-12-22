@@ -43,7 +43,7 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
   ];
 
   return (
-    <section className="frog-room">
+    <section className="frog-room" id="frog-room">
       <div className="frog-room-head">
         <div>
           <p className="kicker">My Frog Room</p>
