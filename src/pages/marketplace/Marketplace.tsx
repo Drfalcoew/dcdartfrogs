@@ -9,6 +9,7 @@ import { isCommunityConfigured } from '../../lib/community/config';
 import { errorMessage } from '../../lib/community/errors';
 import { Listing } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
+import { useFeedPaging } from '../../context/FeedPagingContext';
 
 const PAGE_SIZE = 20;
 
@@ -27,6 +28,8 @@ export const Marketplace: React.FC = () => {
   const loadGen = useRef(0);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const canObserve = typeof IntersectionObserver !== 'undefined';
+  const loadArmed = useRef(true);
+  useFeedPaging(hasMore);
 
   useEffect(() => {
     setPage(1);
@@ -79,11 +82,18 @@ export const Marketplace: React.FC = () => {
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setPage((value) => value + 1);
+        const visible = Boolean(entries[0]?.isIntersecting);
+        if (!visible) {
+          loadArmed.current = true;
+          return;
         }
+        if (!loadArmed.current) {
+          return;
+        }
+        loadArmed.current = false;
+        setPage((value) => value + 1);
       },
-      { rootMargin: '480px 0px' },
+      { rootMargin: '80px 0px' },
     );
     observer.observe(node);
     return () => observer.disconnect();

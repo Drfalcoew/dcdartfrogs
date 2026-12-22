@@ -57,6 +57,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { loginHref } from '../../lib/community/returnTo';
 import { showToast } from '../../components/community/Toast';
+import { useFeedPaging } from '../../context/FeedPagingContext';
 
 const FEED_STEP = 20;
 
@@ -93,6 +94,7 @@ export const Home: React.FC = () => {
   const loadGen = useRef(0);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const canObserve = typeof IntersectionObserver !== 'undefined';
+  const loadArmed = useRef(true);
   const [fotw, setFotw] = useState<FotwEntry[]>([]);
   const [winner, setWinner] = useState<FotwWinner | null>(null);
   const [myVote, setMyVote] = useState<string | null>(null);
@@ -215,6 +217,7 @@ export const Home: React.FC = () => {
     return mergeFeed(visiblePosts, threads, listings);
   }, [posts, threads, listings, query]);
   const canLoadMore = posts.length >= limit || threads.length >= limit || listings.length >= limit;
+  useFeedPaging(canLoadMore);
 
   useEffect(() => {
     setLimit(FEED_STEP);
@@ -230,11 +233,18 @@ export const Home: React.FC = () => {
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setLimit((value) => value + FEED_STEP);
+        const visible = Boolean(entries[0]?.isIntersecting);
+        if (!visible) {
+          loadArmed.current = true;
+          return;
         }
+        if (!loadArmed.current) {
+          return;
+        }
+        loadArmed.current = false;
+        setLimit((value) => value + FEED_STEP);
       },
-      { rootMargin: '480px 0px' },
+      { rootMargin: '80px 0px' },
     );
     observer.observe(node);
     return () => observer.disconnect();
