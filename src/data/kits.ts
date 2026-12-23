@@ -12,9 +12,9 @@ export const kits: Kit[] = [
     name: 'Digital Starter',
     price: '$39',
     features: [
-      'DCDartFrogs Breeder PDF (setup, care, breeding, selling)',
+      'Frog Trading Post Breeder PDF (setup, care, breeding, selling)',
       'Business mini-guide with pricing, photography, and listing templates',
-      'Access to DCDartFrogs community Discord',
+      'Access to Frog Trading Post community Discord',
     ],
   },
   {

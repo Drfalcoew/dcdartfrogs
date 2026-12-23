@@ -25,7 +25,7 @@ export const guideArticles: GuideRecord[] = [
     category: 'VIVARIUM BUILD',
     title: 'How to Convert a 10-Gallon Aquarium for Dart Frogs',
     description:
-      'How the DC Dart Frogs front goes on a Petco Imagitarium 10-gallon. Other brands will not fit.',
+      'How the Frog Trading Post front goes on a Petco Imagitarium 10-gallon. Other brands will not fit.',
     readingTime: '8 min read',
     updated: 'July 2026',
     heroImage: '/images/products/10g-vertical-kit-main.webp',
@@ -39,7 +39,7 @@ export const guideArticles: GuideRecord[] = [
         content: (
           <>
             <p>
-              The DC Dart Frogs 10-gallon kit is made for a Petco Imagitarium 10-gallon stood on
+              The Frog Trading Post 10-gallon kit is made for a Petco Imagitarium 10-gallon stood on
               end. It will not fit Aqueon or any other brand. Standing that tank upright gives more
               height in a small footprint.
             </p>
@@ -52,7 +52,7 @@ export const guideArticles: GuideRecord[] = [
             </p>
 
             <div className="guide-callout">
-              <strong>The DC Dart Frogs kit fits Petco Imagitarium tanks only.</strong>
+              <strong>The Frog Trading Post kit fits Petco Imagitarium tanks only.</strong>
               <p>
                 It will not fit Aqueon or other brands. The kit is the printed front. The glass
                 aquarium, silicone, drainage layer, substrate, lighting, plants, and interior
@@ -68,7 +68,7 @@ export const guideArticles: GuideRecord[] = [
         content: (
           <>
             <p>
-              The DC Dart Frogs 10-gallon kit is made for the Petco Imagitarium 10-gallon. A
+              The Frog Trading Post 10-gallon kit is made for the Petco Imagitarium 10-gallon. A
               different brand with the same gallon rating will not fit.
             </p>
 
@@ -1130,7 +1130,7 @@ export const guideArticles: GuideRecord[] = [
           'No. Finish the enclosure, cure silicone, and keep fruit flies going first. Temporary housing is a last resort, not a plan.',
       },
       {
-        question: 'Does DC Dart Frogs sell beginner dart frogs?',
+        question: 'Does Frog Trading Post sell beginner dart frogs?',
         answer:
           'The kit shop sells 10-gallon and 20-gallon conversion kits, not frogs. Members may list captive-bred animals on the marketplace.',
       },
@@ -1152,7 +1152,7 @@ export const guideArticles: GuideRecord[] = [
         content: (
           <>
             <p>
-              The DC Dart Frogs kit shop sells conversion kits for Petco Imagitarium aquariums. The
+              The Frog Trading Post kit shop sells conversion kits for Petco Imagitarium aquariums. The
               frog photos on the shop pages are not listings. Members can list captive-bred animals
               on the marketplace. Those sales are between the buyer and the seller.
             </p>
@@ -1214,7 +1214,7 @@ export const guideArticles: GuideRecord[] = [
             <div className="guide-warning">
               <strong>This is not a frog catalog.</strong>
               <p>
-                If DC Dart Frogs later sells frogs, this page needs the real process: what is
+                If Frog Trading Post later sells frogs, this page needs the real process: what is
                 offered, how animals are packed, and what is guaranteed. Until then, buy animals
                 from a seller who will answer those questions.
               </p>
@@ -1225,7 +1225,7 @@ export const guideArticles: GuideRecord[] = [
     ],
     faqs: [
       {
-        question: 'Can I buy dart frogs from DC Dart Frogs?',
+        question: 'Can I buy dart frogs from Frog Trading Post?',
         answer:
           'Not from this website. The live shop is conversion kits. Frog sales are not listed.',
       },
@@ -1257,7 +1257,7 @@ export const guideArticles: GuideRecord[] = [
               culture is how most keepers stay ahead of that.
             </p>
             <p>
-              DC Dart Frogs does not currently sell fruit fly cultures or fly tools. Older URLs
+              Frog Trading Post does not currently sell fruit fly cultures or fly tools. Older URLs
               for those products now point back to the guides or the home page.
             </p>
           </>
@@ -1319,7 +1319,7 @@ export const guideArticles: GuideRecord[] = [
     ],
     faqs: [
       {
-        question: 'Does DC Dart Frogs sell fruit fly cultures?',
+        question: 'Does Frog Trading Post sell fruit fly cultures?',
         answer:
           'No. This site currently sells conversion kits only. Plan on keeping or buying cultures from a feeder supplier.',
       },
@@ -1336,7 +1336,7 @@ export const guideArticles: GuideRecord[] = [
     category: 'VIVARIUM BUILD',
     title: 'How the 20-gallon conversion kit fits',
     description:
-      'How the DC Dart Frogs 20-gallon front goes on a Petco Imagitarium 20-gallon. Other brands will not fit. The tank is not included.',
+      'How the Frog Trading Post 20-gallon front goes on a Petco Imagitarium 20-gallon. Other brands will not fit. The tank is not included.',
     readingTime: '6 min read',
     updated: 'December 2026',
     heroImage: '/images/products/20g-setup-closed.webp',

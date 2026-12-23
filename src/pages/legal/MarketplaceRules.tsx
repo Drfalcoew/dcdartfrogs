@@ -7,21 +7,21 @@ export const MarketplaceRules: React.FC = () => {
   return (
     <>
       <Seo
-        title="Marketplace rules — DC Dart Frogs"
-        description="Captive-bred only, follow local laws, and handle shipping safely. DC Dart Frogs is not a party to member sales."
+        title="Marketplace rules — Frog Trading Post"
+        description="Captive-bred only, follow local laws, and handle shipping safely. Frog Trading Post is not a party to member sales."
         path="/marketplace-rules"
       />
       <Section className="page-intro">
         <p className="kicker">Marketplace</p>
         <h1>Marketplace rules.</h1>
         <p className="lede">
-          Members buy and sell with each other. DC Dart Frogs is not a party to those sales.
+          Members buy and sell with each other. Frog Trading Post is not a party to those sales.
         </p>
       </Section>
       <Section>
         <div className="prose">
           <h2>Captive-bred only</h2>
-          <p>List captive-bred dart frogs only. Do not list wild-caught animals.</p>
+          <p>List captive-bred reptiles, amphibians, and invertebrates only. Do not list wild-caught animals.</p>
           <h2>Follow local and state laws</h2>
           <p>
             You are responsible for knowing whether a species, shipment, or sale is legal where you
@@ -36,7 +36,7 @@ export const MarketplaceRules: React.FC = () => {
           <h2>Buyer and seller responsibility</h2>
           <p>
             Payment, pickup, shipping, refunds, and the condition of animals or goods are between
-            the buyer and the seller. DC Dart Frogs does not hold funds, inspect animals, or
+            the buyer and the seller. Frog Trading Post does not hold funds, inspect animals, or
             guarantee a sale.
           </p>
           <h2>Honest listings</h2>

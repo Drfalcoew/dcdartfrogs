@@ -8,8 +8,8 @@ export const NotFound: React.FC = () => {
   return (
     <>
       <Seo
-        title="Page not found — DC Dart Frogs"
-        description="That page is not on the DC Dart Frogs site."
+        title="Page not found — Frog Trading Post"
+        description="That page is not on the Frog Trading Post site."
         path="/404"
         robots="noindex,follow"
       />

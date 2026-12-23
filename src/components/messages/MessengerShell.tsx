@@ -50,7 +50,7 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ conversationId, 
   if (!isCommunityConfigured) {
     return (
       <div className="messenger-page">
-        <Seo title="Messages — DC Dart Frogs" description="Member messages." path="/messages" robots="noindex,follow" />
+        <Seo title="Messages — Frog Trading Post" description="Member messages." path="/messages" robots="noindex,follow" />
         <OpeningSoon />
       </div>
     );
@@ -59,7 +59,7 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ conversationId, 
   if (!user) {
     return (
       <div className="messenger-page messenger-empty-page">
-        <Seo title="Messages — DC Dart Frogs" description="Member messages." path="/messages" robots="noindex,follow" />
+        <Seo title="Messages — Frog Trading Post" description="Member messages." path="/messages" robots="noindex,follow" />
         <h1>Sign in to read messages.</h1>
         <Link className="btn btn-primary" to={loginHref('/messages')}>
           Sign in
@@ -71,7 +71,7 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ conversationId, 
   return (
     <div className={conversationId ? 'messenger-page messenger-chat-open' : 'messenger-page'}>
       <Seo
-        title="Messages — DC Dart Frogs"
+        title="Messages — Frog Trading Post"
         description="Member messages."
         path={conversationId ? `/messages/${conversationId}` : '/messages'}
         robots="noindex,follow"

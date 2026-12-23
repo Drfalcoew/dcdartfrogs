@@ -14,8 +14,8 @@ export const SpeciesPage: React.FC = () => {
     return (
       <>
         <Seo
-          title="Species notes not found — DC Dart Frogs"
-          description="That species page is not on the DC Dart Frogs site."
+          title="Species notes not found — Frog Trading Post"
+          description="That species page is not on the Frog Trading Post site."
           path={`/species/${slug ?? ''}`}
           robots="noindex,follow"
         />
@@ -34,7 +34,7 @@ export const SpeciesPage: React.FC = () => {
   return (
     <>
       <Seo
-        title={`${species.title} — DC Dart Frogs`}
+        title={`${species.title} — Frog Trading Post`}
         description={species.description}
         path={path}
         image={species.image}

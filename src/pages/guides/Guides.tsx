@@ -14,7 +14,7 @@ export const Guides: React.FC = () => {
   return (
     <>
       <Seo
-        title="Dart frog care guides — DC Dart Frogs"
+        title="Dart frog care guides — Frog Trading Post"
         description="Notes on converting a 10-gallon aquarium, plants, humidity, lighting, and vivarium maintenance."
         path="/guides"
       />

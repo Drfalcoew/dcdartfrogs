@@ -50,7 +50,7 @@ export const ModQueue: React.FC = () => {
   if (!isCommunityConfigured) {
     return (
       <Section className="page-intro">
-        <Seo title="Moderation — DC Dart Frogs" description="Moderator queue." path="/mod" robots="noindex,follow" />
+        <Seo title="Moderation — Frog Trading Post" description="Moderator queue." path="/mod" robots="noindex,follow" />
         <OpeningSoon />
       </Section>
     );
@@ -59,7 +59,7 @@ export const ModQueue: React.FC = () => {
   if (!user || !isModeratorRole(profile?.role)) {
     return (
       <Section className="page-intro">
-        <Seo title="Moderation — DC Dart Frogs" description="Moderator queue." path="/mod" robots="noindex,follow" />
+        <Seo title="Moderation — Frog Trading Post" description="Moderator queue." path="/mod" robots="noindex,follow" />
         <h1>Moderator tools are for staff.</h1>
         <Link to="/">Home</Link>
       </Section>
@@ -68,7 +68,7 @@ export const ModQueue: React.FC = () => {
 
   return (
     <>
-      <Seo title="Moderation — DC Dart Frogs" description="Moderator queue." path="/mod" robots="noindex,follow" />
+      <Seo title="Moderation — Frog Trading Post" description="Moderator queue." path="/mod" robots="noindex,follow" />
       <Section className="page-intro">
         <p className="kicker">Staff</p>
         <h1>Open reports.</h1>

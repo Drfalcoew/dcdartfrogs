@@ -4,6 +4,7 @@ import { shopHomePath } from '../../data/paths';
 import { useAuth } from '../../context/AuthContext';
 import { fetchUnreadCount } from '../../lib/community/api';
 import { isModeratorRole } from '../../lib/community/username';
+import { BrandMark } from './BrandMark';
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -52,8 +53,8 @@ export const Navbar: React.FC = () => {
         Skip to content
       </a>
       <div className="site-header-inner">
-        <Link to="/" className="wordmark">
-          DCDartFrogs
+        <Link to="/" className="wordmark" aria-label="Frog Trading Post">
+          <BrandMark />
         </Link>
 
         <button

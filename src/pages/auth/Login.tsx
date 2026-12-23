@@ -29,7 +29,7 @@ export const Login: React.FC = () => {
   if (!configured) {
     return (
       <Section className="page-intro">
-        <Seo title="Sign in — DC Dart Frogs" description="Sign in to the dart frog community." path="/login" robots="noindex,follow" />
+        <Seo title="Sign in — Frog Trading Post" description="Sign in to the Frog Trading Post community." path="/login" robots="noindex,follow" />
         <OpeningSoon />
       </Section>
     );
@@ -38,7 +38,7 @@ export const Login: React.FC = () => {
   if (user) {
     return (
       <Section className="page-intro">
-        <Seo title="Signed in — DC Dart Frogs" description="You are signed in." path="/login" robots="noindex,follow" />
+        <Seo title="Signed in — Frog Trading Post" description="You are signed in." path="/login" robots="noindex,follow" />
         <h1>You are signed in.</h1>
         <p>
           <Link to="/settings">Edit your profile</Link> or <Link to="/">go home</Link>.
@@ -50,8 +50,8 @@ export const Login: React.FC = () => {
   return (
     <>
       <Seo
-        title="Sign in — DC Dart Frogs"
-        description="Join the dart frog community with a magic link or Google. Messaging is free."
+        title="Sign in — Frog Trading Post"
+        description="Join the Frog Trading Post community with a magic link or Google. Messaging is free."
         path="/login"
         robots="noindex,follow"
       />

@@ -7,8 +7,8 @@ export const Gallery: React.FC = () => {
   return (
     <>
       <Seo
-        title="Photos — DC Dart Frogs"
-        description="Frog and vivarium photos used on the DC Dart Frogs site. Captions describe what is visible."
+        title="Photos — Frog Trading Post"
+        description="Frog and vivarium photos used on the Frog Trading Post site. Captions describe what is visible."
         path="/gallery"
       />
       <Section className="page-intro">

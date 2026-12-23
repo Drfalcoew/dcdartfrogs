@@ -7,7 +7,7 @@ export const ForumIndex: React.FC = () => {
   return (
     <>
       <Seo
-        title="Forum — DC Dart Frogs community"
+        title="Forum — Frog Trading Post community"
         description="Talk dart frogs with other keepers: species, vivariums, feeders, health, and meetups."
         path="/forum"
       />

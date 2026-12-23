@@ -13,21 +13,22 @@ export const About: React.FC = () => {
   return (
     <>
       <Seo
-        title="About — DC Dart Frogs"
-        description={`Drew prints conversion kits for Petco Imagitarium aquariums only. 10-gallon ${kits[0].priceLabel}, 20-gallon ${kits[1].priceLabel}. Other brands will not fit.`}
+        title="About — Frog Trading Post"
+        description="Frog Trading Post is a trading community and marketplace for frog keepers, open to reptiles, amphibians, invertebrates, and supplies."
         path="/about"
       />
       <Section className="page-intro">
         <div className="split align-start">
           <div>
             <p className="kicker">{site.location}</p>
-            <h1>Two prototype kits, printed here.</h1>
+            <h1>A trading post for keepers.</h1>
             <p className="lede">
-              {site.owner} designs the fronts and prints them in {site.location}. They fit Petco
-              Imagitarium aquariums only. For sale: <Link to={kitPath(kits[0].slug)}>{kits[0].name}</Link> (
+              Frog Trading Post is a free community and marketplace. The name starts with frogs, and
+              the board is open to reptiles, amphibians, invertebrates, and supplies. Members list
+              captive-bred animals and gear. {site.owner} also prints conversion kits for Petco
+              Imagitarium aquariums: <Link to={kitPath(kits[0].slug)}>{kits[0].name}</Link> (
               {kits[0].priceLabel}) and <Link to={kitPath(kits[1].slug)}>{kits[1].name}</Link> (
-              {kits[1].priceLabel}). The glass tank is not included. The kit shop does not sell
-              frogs. Members can list captive-bred animals on the marketplace.
+              {kits[1].priceLabel}). The kit shop does not sell animals.
             </p>
           </div>
           <figure className="figure">

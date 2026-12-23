@@ -98,12 +98,18 @@ export const listingCategoryLabel = (category: string): string => {
   switch (category) {
     case 'frogs':
       return 'Frogs';
+    case 'reptiles':
+      return 'Reptiles';
+    case 'amphibians':
+      return 'Amphibians';
+    case 'inverts':
+      return 'Inverts';
     case 'plants':
-      return 'Plants';
     case 'feeders':
-      return 'Feeders & cultures';
     case 'supplies':
-      return 'Enclosures & supplies';
+      return 'Supplies';
+    case 'other':
+      return 'Other';
     default:
       return category;
   }

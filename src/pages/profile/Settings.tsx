@@ -39,7 +39,7 @@ export const Settings: React.FC = () => {
   if (!isCommunityConfigured) {
     return (
       <Section className="page-intro">
-        <Seo title="Settings — DC Dart Frogs" description="Edit your community profile." path="/settings" robots="noindex,follow" />
+        <Seo title="Settings — Frog Trading Post" description="Edit your community profile." path="/settings" robots="noindex,follow" />
         <OpeningSoon />
       </Section>
     );
@@ -48,7 +48,7 @@ export const Settings: React.FC = () => {
   if (!user) {
     return (
       <Section className="page-intro">
-        <Seo title="Settings — DC Dart Frogs" description="Edit your community profile." path="/settings" robots="noindex,follow" />
+        <Seo title="Settings — Frog Trading Post" description="Edit your community profile." path="/settings" robots="noindex,follow" />
         <h1>Sign in to edit your profile.</h1>
         <Link to="/login">Sign in</Link>
       </Section>
@@ -57,7 +57,7 @@ export const Settings: React.FC = () => {
 
   return (
     <>
-      <Seo title="Settings — DC Dart Frogs" description="Edit your community profile." path="/settings" robots="noindex,follow" />
+      <Seo title="Settings — Frog Trading Post" description="Edit your community profile." path="/settings" robots="noindex,follow" />
       <Section className="page-intro">
         <p className="kicker">Profile</p>
         <h1>{firstSetup ? 'Finish your keeper profile.' : 'Your keeper profile.'}</h1>

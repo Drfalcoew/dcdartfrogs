@@ -56,7 +56,7 @@ export type Listing = {
   seller_id: string;
   title: string;
   description: string;
-  category: 'frogs' | 'plants' | 'feeders' | 'supplies';
+  category: 'frogs' | 'reptiles' | 'amphibians' | 'inverts' | 'supplies' | 'other' | 'plants' | 'feeders';
   species: string | null;
   morph: string | null;
   sex: string | null;

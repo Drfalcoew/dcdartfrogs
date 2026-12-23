@@ -15,8 +15,8 @@ export const GuidePage: React.FC = () => {
     return (
       <>
         <Seo
-          title="Guide not found — DC Dart Frogs"
-          description="That guide is not on the DC Dart Frogs site."
+          title="Guide not found — Frog Trading Post"
+          description="That guide is not on the Frog Trading Post site."
           path={`/guides/${slug ?? ''}`}
           robots="noindex,follow"
         />
@@ -53,7 +53,7 @@ export const GuidePage: React.FC = () => {
   return (
     <>
       <Seo
-        title={`${guide.title} — DC Dart Frogs`}
+        title={`${guide.title} — Frog Trading Post`}
         description={guide.description}
         path={path}
         image={guide.heroImage}

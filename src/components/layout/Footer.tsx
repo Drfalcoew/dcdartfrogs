@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { kits, site } from '../../data/site';
 import { kitPath, shopHomePath } from '../../data/paths';
+import { BrandMark } from './BrandMark';
 
 export const Footer: React.FC = () => {
   const year = new Date().getFullYear();
@@ -10,9 +11,11 @@ export const Footer: React.FC = () => {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div>
-          <p className="wordmark">DC Dart Frogs</p>
+          <p className="wordmark">
+            <BrandMark />
+          </p>
           <p>
-            A keeper community from {site.location}. Kits printed by {site.owner}.
+            A trading community for frog keepers, open to reptiles, amphibians, invertebrates, and supplies.
           </p>
         </div>
         <div>

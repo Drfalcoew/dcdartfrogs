@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { formatPrice } from '../../lib/community/format';
+import { formatPrice, listingCategoryLabel } from '../../lib/community/format';
 import { Listing } from '../../lib/community/types';
 import { StaffBadge } from './StaffBadge';
 
@@ -14,6 +14,7 @@ export const MarketTile: React.FC<{ listing: Listing }> = ({ listing }) => {
       <span className="market-tile-photo">
         {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="market-tile-empty">No photo</span>}
         {isJustListed(listing.created_at) ? <span className="market-badge">Just listed</span> : null}
+        <span className="market-badge market-badge-category">{listingCategoryLabel(listing.category)}</span>
       </span>
       <span className="market-tile-title">
         {formatPrice(listing.price_cents)} · {listing.title}

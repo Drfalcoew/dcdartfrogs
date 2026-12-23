@@ -114,7 +114,7 @@ export const ProfilePage: React.FC = () => {
   if (!isCommunityConfigured) {
     return (
       <div className="profile-page">
-        <Seo title="Member — DC Dart Frogs" description="Community member profile." path={`/u/${username}`} robots="noindex,follow" />
+        <Seo title="Member — Frog Trading Post" description="Community member profile." path={`/u/${username}`} robots="noindex,follow" />
         <OpeningSoon />
       </div>
     );
@@ -123,7 +123,7 @@ export const ProfilePage: React.FC = () => {
   if (!profile && !error) {
     return (
       <div className="profile-page">
-        <Seo title="Member — DC Dart Frogs" description="Community member profile." path={`/u/${username}`} />
+        <Seo title="Member — Frog Trading Post" description="Community member profile." path={`/u/${username}`} />
         <p className="empty-state">Loading profile…</p>
       </div>
     );
@@ -132,7 +132,7 @@ export const ProfilePage: React.FC = () => {
   if (!profile) {
     return (
       <div className="profile-page">
-        <Seo title="Member not found — DC Dart Frogs" description="That member is not here." path={`/u/${username}`} robots="noindex,follow" />
+        <Seo title="Member not found — Frog Trading Post" description="That member is not here." path={`/u/${username}`} robots="noindex,follow" />
         <h1>That member is not here.</h1>
       </div>
     );
@@ -155,8 +155,8 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="profile-page">
       <Seo
-        title={`${profile.display_name} — DC Dart Frogs`}
-        description={profile.bio || `${profile.display_name} on the DC Dart Frogs community.`}
+        title={`${profile.display_name} — Frog Trading Post`}
+        description={profile.bio || `${profile.display_name} on the Frog Trading Post community.`}
         path={`/u/${profile.username}`}
         image={profile.avatar_url ?? undefined}
       />

@@ -37,7 +37,7 @@ export const ThankYou: React.FC = () => {
   return (
     <>
       <Seo
-        title="Order received — DC Dart Frogs"
+        title="Order received — Frog Trading Post"
         description="Your kit payment was received."
         path="/thank-you"
         robots="noindex,follow"

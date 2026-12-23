@@ -1,10 +1,10 @@
-# DC Dart Frogs
+# Frog Trading Post
 
-Dart frog community hub at [dcdartfrogs.com](https://dcdartfrogs.com): the home wall is the feed for posts, discussions, and for-sale listings. Guides, species notes, and the kit shop stay on their own pages.
+Dart frog community hub at [frogtradingpost.com](https://frogtradingpost.com): the home wall is the feed for posts, discussions, and for-sale listings. Guides, species notes, and the kit shop stay on their own pages.
 
 The kit shop lives at `/shop`. Old kit URLs `/10-gallon` and `/20-gallon` redirect there. The shop still does not sell frogs. Member marketplace sales are between the buyer and the seller.
 
-Canonical host: `https://dcdartfrogs.com` (no `www`).
+Canonical host: `https://frogtradingpost.com` (no `www`).
 
 Merging to `main` auto-deploys to S3/CloudFront. If the Supabase env vars are missing, the shop and guides still build, and community pages show an opening-soon state.
 
@@ -37,8 +37,8 @@ Use the **free** Supabase plan only. No Edge Functions, no paid add-ons.
    The frog room migration adds My Frog Room, Frog of the Week entries and votes, and computes the weekly winner on read. Apply it before merging the matching site deploy.
 3. In **Authentication → Providers**, keep Email enabled. Turn on **Google** after you create a Google OAuth client. Authorized redirect URI in Google is the Supabase callback shown on that provider page (`https://<project-ref>.supabase.co/auth/v1/callback`).
 4. In **Authentication → URL configuration**:
-   - Site URL: `https://dcdartfrogs.com`
-   - Redirect URLs: `https://dcdartfrogs.com/auth/callback`, `https://dcdartfrogs.com/**`, and `http://localhost:3000/auth/callback` for local work.
+   - Site URL: `https://frogtradingpost.com`
+   - Redirect URLs: `https://frogtradingpost.com/auth/callback`, `https://frogtradingpost.com/**`, and `http://localhost:3000/auth/callback` for local work.
 5. In **Project Settings → API**, copy the Project URL and the `anon` `public` key. Do **not** put the `service_role` key in this site or in GitHub.
 6. In the GitHub repo, add secrets:
    - `REACT_APP_SUPABASE_URL`

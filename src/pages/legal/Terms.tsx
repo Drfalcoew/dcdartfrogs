@@ -8,14 +8,14 @@ export const Terms: React.FC = () => {
   return (
     <>
       <Seo
-        title="Terms — DC Dart Frogs"
-        description="Terms for using the DC Dart Frogs site, kit shop, forum, and member marketplace."
+        title="Terms — Frog Trading Post"
+        description="Terms for using the Frog Trading Post site, kit shop, forum, and member marketplace."
         path="/terms"
       />
       <Section className="page-intro">
         <p className="kicker">Legal</p>
         <h1>Terms of use.</h1>
-        <p className="lede">These terms cover dcdartfrogs.com, including the kit shop and the community.</p>
+        <p className="lede">These terms cover frogtradingpost.com, including the kit shop and the community.</p>
       </Section>
       <Section>
         <div className="prose">
