@@ -7,6 +7,7 @@ import { FrogRoom } from '../../components/community/FrogRoom';
 import { MarketTile } from '../../components/community/MarketTile';
 import { ProfileFeed } from '../../components/community/ProfileFeed';
 import { StaffBadge } from '../../components/community/StaffBadge';
+import { EmptyState } from '../../components/ui/EmptyState';
 import {
   blockUser,
   fetchBlockedIds,
@@ -283,12 +284,12 @@ export const ProfilePage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="empty-state">No listings yet.</p>
+            <EmptyState title="No listings yet" body="When this keeper lists something for sale, it will show up here." />
           )
         ) : null}
         {tab === 'about' ? (
           <div className="profile-about">
-            {profile.bio ? <p>{profile.bio}</p> : <p className="empty-state">No bio yet.</p>}
+            {profile.bio ? <p>{profile.bio}</p> : <EmptyState title="No bio yet" body="This keeper has not added a bio." />}
             <p className="fine">
               {positives} positive · {feedback.length} total feedback
             </p>

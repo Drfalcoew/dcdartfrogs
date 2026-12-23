@@ -7,6 +7,9 @@ import { StaffBadge } from './StaffBadge';
 export const isJustListed = (iso: string, now = Date.now()): boolean =>
   now - new Date(iso).getTime() < 24 * 60 * 60 * 1000;
 
+const listingPlace = (listing: Listing): string =>
+  listing.city ? `${listing.city}, ${listing.state}` : listing.state;
+
 export const MarketTile: React.FC<{ listing: Listing }> = ({ listing }) => {
   const photo = listing.photo_urls[0];
   return (
@@ -16,9 +19,9 @@ export const MarketTile: React.FC<{ listing: Listing }> = ({ listing }) => {
         {isJustListed(listing.created_at) ? <span className="market-badge">Just listed</span> : null}
         <span className="market-badge market-badge-category">{listingCategoryLabel(listing.category)}</span>
       </span>
-      <span className="market-tile-title">
-        {formatPrice(listing.price_cents)} · {listing.title}
-      </span>
+      <span className="market-tile-price">{formatPrice(listing.price_cents)}</span>
+      <span className="market-tile-title">{listing.title}</span>
+      <span className="market-tile-meta">{listingPlace(listing)}</span>
       {listing.seller ? (
         <span className="market-tile-seller">
           {listing.seller.display_name}

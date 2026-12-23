@@ -4,6 +4,7 @@ import { consumeReturnTo, rememberReturnTo } from '../../lib/community/returnTo'
 import { Seo } from '../../components/seo/Seo';
 import { Section } from '../../components/ui/Section';
 import { OpeningSoon } from '../../components/community/OpeningSoon';
+import { BrandMark } from '../../components/layout/BrandMark';
 import { useAuth } from '../../context/AuthContext';
 import { errorMessage } from '../../lib/community/errors';
 
@@ -57,6 +58,9 @@ export const Login: React.FC = () => {
       />
       <Section className="page-intro">
         <p className="kicker">Account</p>
+        <p className="login-brand">
+          <BrandMark />
+        </p>
         <h1>Join the community.</h1>
         <p className="lede">Free accounts. Free messages. No paid inbox.</p>
         <form
