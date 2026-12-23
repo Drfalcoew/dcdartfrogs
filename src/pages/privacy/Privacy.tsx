@@ -8,8 +8,8 @@ export const Privacy: React.FC = () => {
   return (
     <>
       <Seo
-        title="Privacy — DC Dart Frogs"
-        description="How DC Dart Frogs uses Google Analytics, Stripe checkout, and community accounts, posts, listings, and messages."
+        title="Privacy — Frog Trading Post"
+        description="How Frog Trading Post uses Google Analytics, Stripe checkout, and community accounts, posts, listings, and messages."
         path="/privacy"
       />
       <Section className="page-intro">
@@ -37,7 +37,7 @@ export const Privacy: React.FC = () => {
           <h2>Stripe</h2>
           <p>
             Kit checkout happens on Stripe’s payment pages. Card details are entered there, not on
-            dcdartfrogs.com. Shipping is calculated on Stripe.
+            frogtradingpost.com. Shipping is calculated on Stripe.
           </p>
           <h2>Community accounts</h2>
           <p>

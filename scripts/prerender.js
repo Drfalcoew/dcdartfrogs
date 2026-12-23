@@ -100,7 +100,7 @@ function assertPage(routePath, html) {
   if (!html.includes('rel="canonical"')) {
     throw new Error(`${routePath} is missing a canonical tag`);
   }
-  if (!html.includes('https://dcdartfrogs.com')) {
+  if (!html.includes('https://frogtradingpost.com')) {
     throw new Error(`${routePath} is missing the apex canonical host`);
   }
   if (!html.includes('G-GSKVMN9VP2')) {

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /thank-you
 
-Sitemap: https://dcdartfrogs.com/sitemap.xml
+Sitemap: https://frogtradingpost.com/sitemap.xml

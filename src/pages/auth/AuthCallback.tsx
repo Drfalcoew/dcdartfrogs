@@ -27,7 +27,7 @@ export const AuthCallback: React.FC = () => {
 
   return (
     <Section className="page-intro">
-      <Seo title="Signing in — DC Dart Frogs" description="Finishing sign-in." path="/auth/callback" robots="noindex,follow" />
+      <Seo title="Signing in — Frog Trading Post" description="Finishing sign-in." path="/auth/callback" robots="noindex,follow" />
       <h1>Finishing sign-in…</h1>
       {!loading && !user ? (
         <p>

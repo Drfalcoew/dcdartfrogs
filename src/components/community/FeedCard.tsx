@@ -7,7 +7,7 @@ import { PhotoGrid } from './PhotoGrid';
 import { FeedActions } from './FeedActions';
 import { CommentBubble, CommentComposer } from './CommentBubble';
 import { MentionText } from './MentionText';
-import { formatPrice, formatRelative } from '../../lib/community/format';
+import { formatPrice, formatRelative, listingCategoryLabel } from '../../lib/community/format';
 import { FeedItem, WallComment } from '../../lib/community/types';
 
 export type FeedCardProps = {
@@ -89,6 +89,7 @@ export const FeedCard: React.FC<FeedCardProps> = ({
             meta={[
               formatRelative(listing.created_at),
               'For sale',
+              listingCategoryLabel(listing.category),
               [listing.city, listing.state].filter(Boolean).join(', '),
             ]
               .filter(Boolean)

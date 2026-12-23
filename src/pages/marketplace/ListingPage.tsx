@@ -10,7 +10,7 @@ import { Lightbox } from '../../components/community/Lightbox';
 import { ReportForm } from '../../components/community/ReportForm';
 import { CardMenu } from '../../components/community/CardMenu';
 import { FeedActions } from '../../components/community/FeedActions';
-import { formatRelative } from '../../lib/community/format';
+import { formatRelative, listingCategoryLabel } from '../../lib/community/format';
 import { fetchListing, leaveFeedback, startConversation, updateListing } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
 import { formatPrice } from '../../lib/community/format';
@@ -46,7 +46,7 @@ export const ListingPage: React.FC = () => {
   if (!isCommunityConfigured) {
     return (
       <Section className="page-intro">
-        <Seo title="Listing — DC Dart Frogs" description="Marketplace listing." path={`/marketplace/${listingId}`} robots="noindex,follow" />
+        <Seo title="Listing — Frog Trading Post" description="Marketplace listing." path={`/marketplace/${listingId}`} robots="noindex,follow" />
         <OpeningSoon />
       </Section>
     );
@@ -55,7 +55,7 @@ export const ListingPage: React.FC = () => {
   if (!listing && !error) {
     return (
       <Section className="page-intro">
-        <Seo title="Listing — DC Dart Frogs" description="Marketplace listing." path={`/marketplace/${listingId}`} />
+        <Seo title="Listing — Frog Trading Post" description="Marketplace listing." path={`/marketplace/${listingId}`} />
         <h1>Loading listing…</h1>
       </Section>
     );
@@ -64,7 +64,7 @@ export const ListingPage: React.FC = () => {
   if (!listing) {
     return (
       <Section className="page-intro">
-        <Seo title="Listing not found — DC Dart Frogs" description="That listing is not available." path={`/marketplace/${listingId}`} robots="noindex,follow" />
+        <Seo title="Listing not found — Frog Trading Post" description="That listing is not available." path={`/marketplace/${listingId}`} robots="noindex,follow" />
         <h1>That listing is not here.</h1>
         <Link to="/?c=for-sale">Back to for sale</Link>
       </Section>
@@ -90,7 +90,7 @@ export const ListingPage: React.FC = () => {
   return (
     <>
       <Seo
-        title={`${listing.title} — DC Dart Frogs marketplace`}
+        title={`${listing.title} — Frog Trading Post marketplace`}
         description={listing.description.slice(0, 150)}
         path={`/marketplace/${listing.id}`}
         image={listing.photo_urls[0]}
@@ -103,6 +103,7 @@ export const ListingPage: React.FC = () => {
             meta={[
               formatRelative(listing.created_at),
               'For sale',
+              listingCategoryLabel(listing.category),
               [listing.city, listing.state].filter(Boolean).join(', '),
             ]
               .filter(Boolean)
@@ -194,7 +195,7 @@ export const ListingPage: React.FC = () => {
           </div>
         </dl>
         <p className="notice">
-          DC Dart Frogs is not a party to this sale. Buyer and seller are responsible for the
+          Frog Trading Post is not a party to this sale. Buyer and seller are responsible for the
           transaction, shipping, and following local laws. Captive-bred animals only.
         </p>
         {error ? <p className="form-error">{error}</p> : null}

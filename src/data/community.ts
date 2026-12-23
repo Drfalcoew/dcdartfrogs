@@ -40,10 +40,14 @@ export type ForumCategorySlug = (typeof forumCategories)[number]['slug'];
 
 export const listingCategories = [
   { id: 'frogs', label: 'Frogs' },
-  { id: 'plants', label: 'Plants' },
-  { id: 'feeders', label: 'Feeders & cultures' },
-  { id: 'supplies', label: 'Enclosures & supplies' },
+  { id: 'reptiles', label: 'Reptiles' },
+  { id: 'amphibians', label: 'Amphibians' },
+  { id: 'inverts', label: 'Inverts' },
+  { id: 'supplies', label: 'Supplies' },
+  { id: 'other', label: 'Other' },
 ] as const;
+
+export const legacyListingCategories = ['plants', 'feeders'] as const;
 
 export type ListingCategory = (typeof listingCategories)[number]['id'];
 

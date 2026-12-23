@@ -1,7 +1,7 @@
 /**
  * CloudFront Function (viewer request).
  *
- * Attach this to distribution E7V4MAWDY211L, which serves dcdartfrogs.com.
+ * Attach this to distribution E7V4MAWDY211L, which serves frogtradingpost.com.
  * Prerendered routes load /<path>/index.html. Dynamic community URLs
  * (threads, listings, profiles, messages) fall back to /index.html so a
  * refresh still opens the React app.

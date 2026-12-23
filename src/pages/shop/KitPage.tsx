@@ -34,7 +34,7 @@ export const KitPage: React.FC<KitPageProps> = ({ kit }) => {
   return (
     <>
       <Seo
-        title={`${kit.name} — ${kit.priceLabel} | DC Dart Frogs`}
+        title={`${kit.name} — ${kit.priceLabel} | Frog Trading Post`}
         description={`${kit.summary} ${kit.priceLabel}, printed to order in ${site.location}.`}
         path={kitPath(kit.slug)}
       />

@@ -45,7 +45,7 @@ export const ThreadPage: React.FC = () => {
   if (!isCommunityConfigured) {
     return (
       <Section className="page-intro">
-        <Seo title="Post — DC Dart Frogs" description="Community post." path={`/forum/t/${threadId}`} robots="noindex,follow" />
+        <Seo title="Post — Frog Trading Post" description="Community post." path={`/forum/t/${threadId}`} robots="noindex,follow" />
         <OpeningSoon />
       </Section>
     );
@@ -54,7 +54,7 @@ export const ThreadPage: React.FC = () => {
   if (!thread && !error) {
     return (
       <Section className="wall-page">
-        <Seo title="Post — DC Dart Frogs" description="Community post." path={`/forum/t/${threadId}`} />
+        <Seo title="Post — Frog Trading Post" description="Community post." path={`/forum/t/${threadId}`} />
         <p>Loading post…</p>
       </Section>
     );
@@ -63,7 +63,7 @@ export const ThreadPage: React.FC = () => {
   if (!thread) {
     return (
       <Section className="page-intro">
-        <Seo title="Post not found — DC Dart Frogs" description="That post is not available." path={`/forum/t/${threadId}`} robots="noindex,follow" />
+        <Seo title="Post not found — Frog Trading Post" description="That post is not available." path={`/forum/t/${threadId}`} robots="noindex,follow" />
         <h1>That post is not here.</h1>
         {error ? <p className="form-error">{error}</p> : null}
         <Link to="/">Back to the wall</Link>
@@ -73,7 +73,7 @@ export const ThreadPage: React.FC = () => {
 
   return (
     <>
-      <Seo title={`${thread.title} — DC Dart Frogs`} description={thread.body.slice(0, 150)} path={`/forum/t/${thread.id}`} />
+      <Seo title={`${thread.title} — Frog Trading Post`} description={thread.body.slice(0, 150)} path={`/forum/t/${thread.id}`} />
       <Section className="wall-page">
         <article className="wall-card post-view">
           <div className="wall-card-head">

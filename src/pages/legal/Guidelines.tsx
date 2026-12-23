@@ -7,8 +7,8 @@ export const Guidelines: React.FC = () => {
   return (
     <>
       <Seo
-        title="Community guidelines — DC Dart Frogs"
-        description="Rules for posting, photos, and behavior on the DC Dart Frogs community."
+        title="Community guidelines — Frog Trading Post"
+        description="Rules for posting, photos, and behavior on the Frog Trading Post community."
         path="/guidelines"
       />
       <Section className="page-intro">
@@ -22,12 +22,12 @@ export const Guidelines: React.FC = () => {
           <p>No harassment, hate, or dogpiling. Disagree about husbandry without attacking people.</p>
           <h2>Animals come first</h2>
           <p>
-            Do not post advice that treats dart frogs as disposable. Health threads are keeper notes,
+            Do not post advice that treats animals as disposable. Health threads are keeper notes,
             not a substitute for a qualified veterinarian.
           </p>
           <h2>Captive-bred only</h2>
           <p>
-            Do not advertise wild-caught dart frogs. Marketplace rules live on the{' '}
+            Do not advertise wild-caught reptiles or amphibians. Marketplace rules live on the{' '}
             <Link to="/marketplace-rules">marketplace rules</Link> page.
           </p>
           <h2>Photos and privacy</h2>

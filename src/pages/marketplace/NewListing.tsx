@@ -35,7 +35,7 @@ export const NewListing: React.FC = () => {
   if (!isCommunityConfigured) {
     return (
       <Section className="page-intro">
-        <Seo title="New listing — DC Dart Frogs" description="Post a marketplace listing." path="/marketplace/new" robots="noindex,follow" />
+        <Seo title="New listing — Frog Trading Post" description="Post a marketplace listing." path="/marketplace/new" robots="noindex,follow" />
         <OpeningSoon />
       </Section>
     );
@@ -44,7 +44,7 @@ export const NewListing: React.FC = () => {
   if (!user) {
     return (
       <Section className="page-intro">
-        <Seo title="New listing — DC Dart Frogs" description="Post a marketplace listing." path="/marketplace/new" robots="noindex,follow" />
+        <Seo title="New listing — Frog Trading Post" description="Post a marketplace listing." path="/marketplace/new" robots="noindex,follow" />
         <h1>Sign in to post a listing.</h1>
         <Link to="/login">Sign in</Link>
       </Section>
@@ -92,7 +92,7 @@ export const NewListing: React.FC = () => {
 
   return (
     <>
-      <Seo title="New listing — DC Dart Frogs" description="Post a marketplace listing." path="/marketplace/new" robots="noindex,follow" />
+      <Seo title="New listing — Frog Trading Post" description="Post a marketplace listing." path="/marketplace/new" robots="noindex,follow" />
       <Section className="page-intro">
         <p className="kicker">Marketplace</p>
         <h1>Post a listing.</h1>

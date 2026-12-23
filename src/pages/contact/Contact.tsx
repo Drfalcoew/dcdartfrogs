@@ -31,7 +31,7 @@ export const Contact: React.FC = () => {
         ? `\nKit: ${getKit(topicId as KitId).name} (${getKit(topicId as KitId).priceLabel})`
         : '';
     trackLead(topicId);
-    const subject = encodeURIComponent(`DC Dart Frogs — ${topic}`);
+    const subject = encodeURIComponent(`Frog Trading Post — ${topic}`);
     const body = encodeURIComponent(`Name: ${name}\nReply to: ${replyTo}${kitNote}\n\n${message}`);
     window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
     setNotice('If your email app did not open, try again from a device that has one.');
@@ -40,7 +40,7 @@ export const Contact: React.FC = () => {
   return (
     <>
       <Seo
-        title="Order a kit — DC Dart Frogs"
+        title="Order a kit — Frog Trading Post"
         description={`Order a 10-gallon prototype kit for ${kits[0].priceLabel} or a 20-gallon prototype kit for ${kits[1].priceLabel}.`}
         path="/contact"
       />

@@ -64,7 +64,7 @@ export const GuideArticle: React.FC<GuideArticleProps> = ({
         <p className="fine">
           {readingTime}
           {updated ? ` · Updated ${updated}` : ''}
-          {' · DC Dart Frogs'}
+          {' · Frog Trading Post'}
         </p>
       </Section>
 

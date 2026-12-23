@@ -11,8 +11,8 @@ export type Kit = {
 };
 
 export const site = {
-  name: 'DC Dart Frogs',
-  url: 'https://dcdartfrogs.com',
+  name: 'Frog Trading Post',
+  url: 'https://frogtradingpost.com',
   /** GA4 measurement ID already used on the live site. Property DCDARTFROGS 545975147. Leave empty to turn tracking off. */
   gaMeasurementId: 'G-GSKVMN9VP2',
   gaPropertyId: '545975147',
@@ -24,7 +24,7 @@ export const site = {
   /** TODO: no public phone number is listed in the repo or on the live site. */
   phoneTodo: 'TODO',
   description:
-    'A free dart frog community with discussion, a buy-and-sell marketplace, care notes, and conversion kits for Petco Imagitarium aquariums.',
+    'A free trading community and marketplace for frog keepers, open to reptiles, amphibians, invertebrates, and supplies.',
 };
 
 export const kits: Kit[] = [

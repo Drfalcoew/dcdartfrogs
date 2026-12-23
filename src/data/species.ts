@@ -36,7 +36,7 @@ export const speciesArticles: SpeciesRecord[] = [
         title: 'Who this frog is',
         paragraphs: [
           'Keepers still use the old name Dendrobates azureus. Current labels usually place the same blue animal under Dendrobates tinctorius “azureus.” Either way, you are looking at a larger dart frog with a blue body and darker spots, not a thumbnail species.',
-          'The photo on this page is a blue dart frog from the files on this site. DC Dart Frogs currently sells conversion kits, not frogs. Use these notes as a starting point, then confirm husbandry with the breeder who actually sells the animals.',
+          'The photo on this page is a blue dart frog from the files on this site. Frog Trading Post currently sells conversion kits, not frogs. Use these notes as a starting point, then confirm husbandry with the breeder who actually sells the animals.',
         ],
       },
       {
@@ -72,9 +72,9 @@ export const speciesArticles: SpeciesRecord[] = [
     ],
     faqs: [
       {
-        question: 'Does DC Dart Frogs sell azure dart frogs?',
+        question: 'Does Frog Trading Post sell azure dart frogs?',
         answer:
-          'The kit shop sells 10-gallon and 20-gallon conversion kits for Petco Imagitarium aquariums. It does not sell frogs. Members may list captive-bred animals on the marketplace. DC Dart Frogs is not a party to those sales.',
+          'The kit shop sells 10-gallon and 20-gallon conversion kits for Petco Imagitarium aquariums. It does not sell frogs. Members may list captive-bred animals on the marketplace. Frog Trading Post is not a party to those sales.',
       },
       {
         question: 'Are azure dart frogs a beginner species?',
@@ -147,7 +147,7 @@ export const speciesArticles: SpeciesRecord[] = [
           'Yes. Males of Dendrobates leucomelas call, and the call is noticeable in a quiet room. Plan the tank location with that in mind.',
       },
       {
-        question: 'Does DC Dart Frogs sell bumblebee dart frogs?',
+        question: 'Does Frog Trading Post sell bumblebee dart frogs?',
         answer:
           'No. The current products are conversion kits for Petco Imagitarium aquariums. Frogs are not for sale on this site.',
       },
@@ -206,13 +206,13 @@ export const speciesArticles: SpeciesRecord[] = [
         title: 'Why this page says intermediate',
         paragraphs: [
           'The frogs listed on this site mark mint terribilis as intermediate. The extra size, the longer commitment, and the cost of feeding a larger animal are the practical reasons. A first dart frog project is usually easier with a smaller, well-started species and a tank that is already working.',
-          'DC Dart Frogs does not sell mint terribilis or any other frog. If you buy animals, buy captive-bred frogs from a seller who will answer questions about age, food, and origin.',
+          'Frog Trading Post does not sell mint terribilis or any other frog. If you buy animals, buy captive-bred frogs from a seller who will answer questions about age, food, and origin.',
         ],
       },
     ],
     faqs: [
       {
-        question: 'Does DC Dart Frogs sell mint terribilis?',
+        question: 'Does Frog Trading Post sell mint terribilis?',
         answer:
           'No. The mint-colored frogs in the gallery are photos, not a sales listing. This site sells conversion kits.',
       },

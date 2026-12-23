@@ -112,8 +112,8 @@ export const Marketplace: React.FC = () => {
   return (
     <>
       <Seo
-        title="Marketplace — DC Dart Frogs"
-        description="Dart frogs, plants, feeders, and supplies listed by keepers."
+        title="Marketplace — Frog Trading Post"
+        description="Frogs, reptiles, amphibians, invertebrates, and supplies listed by keepers."
         path="/marketplace"
       />
       <Section className="market-page">
@@ -157,7 +157,7 @@ export const Marketplace: React.FC = () => {
               className={category === item.id ? 'chip chip-active' : 'chip'}
               onClick={() => setType(item.id)}
             >
-              {item.id === 'supplies' ? 'Supplies' : item.id === 'plants' ? 'Plants' : item.label}
+              {item.label}
             </button>
           ))}
         </div>

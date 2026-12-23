@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { publicRoutes } = require('./public-routes');
 
-const SITE_URL = 'https://dcdartfrogs.com';
+const SITE_URL = 'https://frogtradingpost.com';
 const root = path.join(__dirname, '..');
 
 function locFor(routePath) {

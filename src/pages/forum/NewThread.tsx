@@ -43,7 +43,7 @@ export const NewThread: React.FC = () => {
   if (!isCommunityConfigured) {
     return (
       <Section className="page-intro">
-        <Seo title="New thread — DC Dart Frogs" description="Start a forum thread." path="/forum/new" robots="noindex,follow" />
+        <Seo title="New thread — Frog Trading Post" description="Start a forum thread." path="/forum/new" robots="noindex,follow" />
         <OpeningSoon />
       </Section>
     );
@@ -52,7 +52,7 @@ export const NewThread: React.FC = () => {
   if (!user) {
     return (
       <Section className="page-intro">
-        <Seo title="New thread — DC Dart Frogs" description="Start a forum thread." path="/forum/new" robots="noindex,follow" />
+        <Seo title="New thread — Frog Trading Post" description="Start a forum thread." path="/forum/new" robots="noindex,follow" />
         <h1>Sign in to start a thread.</h1>
         <Link to="/login">Sign in</Link>
       </Section>
@@ -81,7 +81,7 @@ export const NewThread: React.FC = () => {
 
   return (
     <>
-      <Seo title="New thread — DC Dart Frogs" description="Start a forum thread." path="/forum/new" robots="noindex,follow" />
+      <Seo title="New thread — Frog Trading Post" description="Start a forum thread." path="/forum/new" robots="noindex,follow" />
       <Section className="page-intro">
         <p className="kicker">Forum</p>
         <h1>Start a thread.</h1>

@@ -159,12 +159,33 @@ select:focus-visible {
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-family: var(--sans);
-  font-size: 1.15rem;
+  font-size: 1.02rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: white;
   text-decoration: none;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.brand-frog {
+  flex: none;
+  color: #35e3a8;
+}
+
+.market-badge-category {
+  left: auto;
+  right: 0.45rem;
 }
 
 .nav {

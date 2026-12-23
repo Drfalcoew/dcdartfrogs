@@ -10,7 +10,7 @@ export const SpeciesIndex: React.FC = () => {
   return (
     <>
       <Seo
-        title="Dart frog species notes — DC Dart Frogs"
+        title="Dart frog species notes — Frog Trading Post"
         description="Care notes for azure, bumblebee, and mint terribilis dart frogs. The kit shop does not sell frogs."
         path="/species"
         image="/images/business_photo.jpg"
@@ -30,7 +30,7 @@ export const SpeciesIndex: React.FC = () => {
         <p className="kicker">Species</p>
         <h1>Three frogs named on this site.</h1>
         <p className="lede">
-          These pages are care notes for the species already listed in the DC Dart Frogs files.
+          These pages are care notes for the species already listed in the Frog Trading Post files.
           They are not a catalog. The kit shop does not sell frogs. Member listings live on the
           marketplace.
         </p>

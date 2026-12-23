@@ -319,8 +319,8 @@ export const Home: React.FC = () => {
   return (
     <>
       <Seo
-        title="DC Dart Frogs — dart frog community wall, marketplace, and care notes"
-        description="A free home for dart frog keepers: a community wall, discussion, buy-and-sell listings, care guides, and conversion kits."
+        title="Frog Trading Post — trading community and marketplace for keepers"
+        description="A free trading community and marketplace for frog keepers, open to reptiles, amphibians, invertebrates, and supplies."
         path="/"
       />
       <JsonLd
@@ -348,7 +348,7 @@ export const Home: React.FC = () => {
         <div className="wall-layout">
           <div className="wall-main">
             <p className="kicker wall-home-kicker">Home</p>
-            <h1 className="wall-home-title">What’s happening with the frogs.</h1>
+            <h1 className="wall-home-title">Trade frogs, reptiles, and supplies.</h1>
             <ChipBar
               label="Wall filters"
               items={[

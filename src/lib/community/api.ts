@@ -412,7 +412,9 @@ export const fetchListings = async (
   if (status !== 'all') {
     request = request.eq('status', status);
   }
-  if (filters.category) {
+  if (filters.category === 'supplies') {
+    request = request.in('category', ['supplies', 'plants', 'feeders']);
+  } else if (filters.category) {
     request = request.eq('category', filters.category);
   }
   if (filters.state) {

@@ -15,7 +15,7 @@ export const Shop: React.FC = () => {
   return (
     <>
       <Seo
-        title="DC Dart Frogs shop — 10-gallon and 20-gallon conversion kits"
+        title="Frog Trading Post shop — 10-gallon and 20-gallon conversion kits"
         description={site.description}
         path={shopHomePath}
       />

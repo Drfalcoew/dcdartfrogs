@@ -12,7 +12,7 @@ export const ForumCategory: React.FC = () => {
   return (
     <>
       <Seo
-        title={`${fallback?.name ?? 'Forum'} — DC Dart Frogs`}
+        title={`${fallback?.name ?? 'Forum'} — Frog Trading Post`}
         description={fallback?.description ?? 'Dart frog discussion.'}
         path={`/forum/c/${slug}`}
       />
