@@ -52,8 +52,16 @@ import { loginHref } from '../../lib/community/returnTo';
 import { showToast } from '../../components/community/Toast';
 import { useFeedPaging } from '../../context/FeedPagingContext';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { HomeHero } from '../../components/layout/HomeHero';
 
 const FEED_STEP = 20;
+const wallListingFilters = [
+  { id: 'reptiles', label: 'Reptiles' },
+  { id: 'inverts', label: 'Inverts' },
+] as const;
+
+const isListingWallFilter = (value: string): value is (typeof wallListingFilters)[number]['id'] =>
+  wallListingFilters.some((item) => item.id === value);
 
 export const Home: React.FC = () => {
   const { user, profile } = useAuth();
@@ -114,7 +122,8 @@ export const Home: React.FC = () => {
   }, [category, navigate]);
 
   const loadFeed = async (nextLimit: number) => {
-    if (category && category !== 'for-sale' && categories.length === 0) {
+    const listingFilter = isListingWallFilter(category);
+    if (category && category !== 'for-sale' && !listingFilter && categories.length === 0) {
       return;
     }
     const gen = ++loadGen.current;
@@ -122,7 +131,7 @@ export const Home: React.FC = () => {
       setLoadingMore(true);
     }
     const categoryId = categories.find((item) => item.slug === category)?.id;
-    const listingsOnly = category === 'for-sale';
+    const listingsOnly = category === 'for-sale' || listingFilter;
     const general = category === 'general-discussion';
     const [wallResult, threadResult, listingResult] = await Promise.all([
       listingsOnly
@@ -133,9 +142,13 @@ export const Home: React.FC = () => {
       listingsOnly
         ? Promise.resolve({ threads: [] as Thread[], count: 0 })
         : fetchThreads({ page: 1, limit: nextLimit, categoryId, query }),
-      category && category !== 'for-sale'
+      category && !listingsOnly
         ? Promise.resolve({ listings: [] as Listing[], count: 0 })
-        : fetchListings({ status: 'active', sort: 'newest', query }, 1, nextLimit),
+        : fetchListings(
+            { status: 'active', sort: 'newest', query, category: listingFilter ? category : '' },
+            1,
+            nextLimit,
+          ),
     ]);
     if (gen !== loadGen.current) {
       return;
@@ -345,11 +358,16 @@ export const Home: React.FC = () => {
         }}
       />
 
+      {!user ? <HomeHero /> : null}
       <Section className="wall-page">
         <div className="wall-layout">
           <div className="wall-main">
-            <p className="kicker wall-home-kicker">Home</p>
-            <h1 className="wall-home-title">Trade frogs, reptiles, and supplies.</h1>
+            {user ? (
+              <>
+                <p className="kicker wall-home-kicker">Home</p>
+                <h1 className="wall-home-title">Trade frogs, reptiles, and supplies.</h1>
+              </>
+            ) : null}
             <ChipBar
               label="Wall filters"
               items={[
@@ -360,6 +378,12 @@ export const Home: React.FC = () => {
                   to: '/marketplace',
                   active: category === 'for-sale',
                 },
+                ...wallListingFilters.map((item) => ({
+                  key: item.id,
+                  label: item.label,
+                  to: query ? `/?c=${item.id}&q=${encodeURIComponent(query)}` : `/?c=${item.id}`,
+                  active: category === item.id,
+                })),
                 ...(categories.length
                   ? categories
                   : forumCategories.map((item, index) => ({ ...item, id: item.slug, sort_order: index }))
@@ -525,9 +549,13 @@ export const Home: React.FC = () => {
                   </div>
                 </form>
               ) : (
-                <p>
-                  <Link to="/login">Sign in</Link> to post on the wall. You can still read along.
-                </p>
+                <Link className="guest-composer" to="/login">
+                  <span className="guest-composer-avatar" aria-hidden="true">
+                    ?
+                  </span>
+                  <span className="guest-composer-input">Share a frog, ask a question, or post a sale</span>
+                  <span className="btn btn-primary">Sign in</span>
+                </Link>
               )}
             </div>
 
@@ -535,8 +563,12 @@ export const Home: React.FC = () => {
             {loading ? <FeedSkeleton /> : null}
             {isCommunityConfigured && !loading && feed.length === 0 && !loadError ? (
               <EmptyState
-                title="The wall is quiet"
-                body="Post a photo, start a thread, or list something for sale."
+                title={isListingWallFilter(category) ? `No ${category} listings yet` : 'The wall is quiet'}
+                body={
+                  isListingWallFilter(category)
+                    ? 'When keepers list this category, those sales will show up here.'
+                    : 'Post a photo, start a thread, or list something for sale.'
+                }
               />
             ) : null}
 
