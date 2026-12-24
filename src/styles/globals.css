@@ -3515,3 +3515,131 @@ button.chip {
     border-radius: 18px;
   }
 }
+
+.settings-page,
+.settings-page .section-inner,
+.settings-page .form,
+.settings-page .form label,
+.settings-page .image-picker,
+.settings-page .file-picker,
+.settings-page .hero-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-page h1 {
+  scroll-margin-top: calc(var(--header) + 0.85rem);
+}
+
+.settings-page .form input:not(.sr-only),
+.settings-page .form textarea,
+.settings-page .form select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.settings-page .form .btn,
+.settings-page .hero-actions .btn {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.settings-page .file-picker-btn,
+.image-picker-avatar .image-picker-list .btn {
+  width: auto;
+}
+
+.image-picker-heading {
+  margin: 0 0 0.35rem;
+  font-size: 0.92rem;
+}
+
+.file-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.file-picker-btn {
+  width: auto;
+  flex: none;
+  box-shadow: none;
+}
+
+.file-picker-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+.file-picker-name {
+  min-width: 0;
+  flex: 1 1 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.image-picker-avatar .image-picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.35rem 0 0;
+  grid-template-columns: none;
+}
+
+.image-picker-avatar .image-picker-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.75rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.image-picker-avatar .image-picker-list img {
+  width: 112px;
+  height: 112px;
+  max-width: 112px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 16px;
+  flex: none;
+}
+
+.image-picker-avatar .image-picker-list .btn {
+  width: auto;
+}
+
+@media (max-width: 860px) {
+  .settings-page.section {
+    padding-top: calc(var(--header) + 0.75rem);
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .settings-page .form {
+    width: 100%;
+    padding: 1rem 0.9rem;
+  }
+
+  .settings-page .form > .btn,
+  .settings-page .hero-actions,
+  .settings-page .hero-actions .btn {
+    width: 100%;
+  }
+
+  .settings-page .file-picker-btn,
+  .image-picker-avatar .image-picker-list .btn {
+    width: auto;
+    max-width: 100%;
+  }
+}
