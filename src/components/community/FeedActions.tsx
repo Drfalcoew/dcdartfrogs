@@ -3,15 +3,18 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   createListingComment,
   createPost,
+  deleteListingComment,
   fetchLikedListingIds,
   fetchLikedThreadIds,
   fetchListingComments,
   fetchPosts,
   fetchSavedListingIds,
+  moderatePost,
   toggleListingLike,
   toggleListingSave,
   toggleThreadLike,
 } from '../../lib/community/api';
+import { isModeratorRole } from '../../lib/community/username';
 import { errorMessage } from '../../lib/community/errors';
 import { ListingComment, Post } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
@@ -45,7 +48,8 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
   defaultOpen,
   onChanged,
 }: FeedActionsProps) => {
-  const { profile } = useAuth();
+  const { profile, user } = useAuth();
+  const mod = isModeratorRole(profile?.role);
   const navigate = useNavigate();
   const goSignIn = () => navigate(loginHref());
   const [open, setOpen] = useState(Boolean(defaultOpen));
@@ -57,7 +61,12 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
   const [localLiked, setLocalLiked] = useState(liked);
   const [localLikes, setLocalLikes] = useState(likeCount);
   const [localSaved, setLocalSaved] = useState(Boolean(saved));
+  const [localComments, setLocalComments] = useState(commentCount);
   const [posting, setPosting] = useState(false);
+
+  useEffect(() => {
+    setLocalComments(commentCount);
+  }, [commentCount]);
 
   useEffect(() => {
     if (!defaultOpen) {
@@ -117,12 +126,12 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
 
   return (
     <div className="feed-actions-block">
-      {likeCount > 0 || commentCount > 0 ? (
+      {likeCount > 0 || localComments > 0 ? (
         <p className="wall-summary">
           {localLikes > 0 ? <span>{localLikes} {localLikes === 1 ? 'like' : 'likes'}</span> : null}
-          {commentCount > 0 ? (
+          {localComments > 0 ? (
             <span>
-              {commentCount} {commentCount === 1 ? 'comment' : 'comments'}
+              {localComments} {localComments === 1 ? 'comment' : 'comments'}
             </span>
           ) : null}
         </p>
@@ -161,7 +170,7 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
         <button type="button" className="wall-action" onClick={() => void toggleComments()}>
           <CommentIcon />
           <span className="wall-action-word">Comment</span>
-          {commentCount ? <span className="wall-action-count">{commentCount}</span> : null}
+          {localComments ? <span className="wall-action-count">{localComments}</span> : null}
         </button>
         {kind === 'listing' ? (
           <button
@@ -201,6 +210,21 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
                   createdAt={post.created_at}
                   reportType={userId ? 'post' : undefined}
                   reportId={post.id}
+                  canManage={Boolean(user && (user.id === post.author_id || mod))}
+                  onDelete={() => {
+                    void moderatePost(post.id, new Date().toISOString())
+                      .then(async () => {
+                        const result = await fetchPosts(targetId, 1);
+                        setPosts(result.posts);
+                        setLocalComments(result.posts.length);
+                        onChanged();
+                      })
+                      .catch((err) => {
+                        const message = errorMessage(err, 'Could not delete that reply.');
+                        setError(message);
+                        showToast(message);
+                      });
+                  }}
                   onReply={() => setDraft(post.author ? `@${post.author.display_name} ` : '')}
                 />
               ))
@@ -212,6 +236,21 @@ export const FeedActions: React.FC<FeedActionsProps> = ({
                   createdAt={comment.created_at}
                   reportType={userId ? 'listing_comment' : undefined}
                   reportId={comment.id}
+                  canManage={Boolean(user && (user.id === comment.author_id || mod))}
+                  onDelete={() => {
+                    void deleteListingComment(comment.id)
+                      .then(async () => {
+                        const next = [...(await fetchListingComments(targetId, 50))].reverse();
+                        setComments(next);
+                        setLocalComments(next.length);
+                        onChanged();
+                      })
+                      .catch((err) => {
+                        const message = errorMessage(err, 'Could not delete that comment.');
+                        setError(message);
+                        showToast(message);
+                      });
+                  }}
                   onReply={() => setDraft(comment.author ? `@${comment.author.display_name} ` : '')}
                 />
               ))}
