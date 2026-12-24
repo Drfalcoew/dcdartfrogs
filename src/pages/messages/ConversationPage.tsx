@@ -15,6 +15,7 @@ import { errorMessage } from '../../lib/community/errors';
 import { Conversation, Message, Profile } from '../../lib/community/types';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
+import { EmptyState } from '../../components/ui/EmptyState';
 
 export const ConversationPage: React.FC = () => {
   const { conversationId = '' } = useParams();
@@ -117,7 +118,7 @@ export const ConversationPage: React.FC = () => {
         </header>
         {error ? <p className="form-error">{error}</p> : null}
         <div className="messenger-thread">
-          {messages.length === 0 ? <p className="empty-state">No messages yet. Say hello.</p> : null}
+          {messages.length === 0 ? <EmptyState title="No messages yet" body="Say hello and start the conversation." /> : null}
           {messages.map((message, index) => {
             const mine = message.sender_id === user?.id;
             const showTime = shouldShowMessageTime(messages[index - 1]?.created_at, message.created_at);

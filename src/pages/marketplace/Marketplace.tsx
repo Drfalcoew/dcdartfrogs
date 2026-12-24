@@ -10,6 +10,7 @@ import { errorMessage } from '../../lib/community/errors';
 import { Listing } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 import { useFeedPaging } from '../../context/FeedPagingContext';
+import { EmptyState } from '../../components/ui/EmptyState';
 
 const PAGE_SIZE = 20;
 
@@ -163,7 +164,16 @@ export const Marketplace: React.FC = () => {
         </div>
         {error ? <p className="form-error">{error}</p> : null}
         {loading ? <p className="fine">Loading listings…</p> : null}
-        {!loading && listings.length === 0 ? <p className="empty-state">Nothing for sale right now.</p> : null}
+        {!loading && listings.length === 0 ? (
+          <EmptyState
+            title={category || query ? 'No listings match this filter' : 'Nothing for sale right now'}
+            body={
+              category || query
+                ? 'Try another category or clear the search to see more of the marketplace.'
+                : 'When keepers list frogs, reptiles, amphibians, inverts, or supplies, they will show up here.'
+            }
+          />
+        ) : null}
         <div className="market-grid">
           {listings.map((listing) => (
             <MarketTile key={listing.id} listing={listing} />

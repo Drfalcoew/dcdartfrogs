@@ -6,6 +6,7 @@ import { FrogRoomFrog, FrogRoomVivarium } from '../../lib/community/types';
 import { ImagePicker } from './ImagePicker';
 import { ReportForm } from './ReportForm';
 import { Lightbox } from './Lightbox';
+import { EmptyState } from '../ui/EmptyState';
 
 type FrogRoomProps = {
   ownerId: string;
@@ -56,7 +57,7 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
       </div>
 
       {frogs.length === 0 && vivariums.length === 0 ? (
-        <p className="empty-state">No frogs or vivariums on display yet.</p>
+        <EmptyState title="Frog Room is empty" body="Add a frog or vivarium to show off the collection." />
       ) : null}
 
       <div className="frog-grid">

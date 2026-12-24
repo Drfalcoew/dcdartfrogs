@@ -51,6 +51,7 @@ import { useAuth } from '../../context/AuthContext';
 import { loginHref } from '../../lib/community/returnTo';
 import { showToast } from '../../components/community/Toast';
 import { useFeedPaging } from '../../context/FeedPagingContext';
+import { EmptyState } from '../../components/ui/EmptyState';
 
 const FEED_STEP = 20;
 
@@ -533,7 +534,10 @@ export const Home: React.FC = () => {
             {loadError ? <p className="form-error">{loadError}</p> : null}
             {loading ? <FeedSkeleton /> : null}
             {isCommunityConfigured && !loading && feed.length === 0 && !loadError ? (
-              <p className="empty-state">The wall is quiet. Post a photo, start a thread, or list something for sale.</p>
+              <EmptyState
+                title="The wall is quiet"
+                body="Post a photo, start a thread, or list something for sale."
+              />
             ) : null}
 
             <div className="wall-feed" hidden={loading}>

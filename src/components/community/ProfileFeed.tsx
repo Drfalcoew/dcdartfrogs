@@ -18,6 +18,7 @@ import { errorMessage } from '../../lib/community/errors';
 import { isModeratorRole } from '../../lib/community/username';
 import { loginHref } from '../../lib/community/returnTo';
 import { FeedItem, Thread, WallComment, WallPost } from '../../lib/community/types';
+import { EmptyState } from '../ui/EmptyState';
 import { useAuth } from '../../context/AuthContext';
 
 type ProfileFeedProps = {
@@ -78,7 +79,7 @@ export const ProfileFeed: React.FC<ProfileFeedProps> = ({ authorId }) => {
     return <p className="form-error">{error}</p>;
   }
   if (!feed.length) {
-    return <p className="empty-state">No posts yet.</p>;
+    return <EmptyState title="No posts yet" body="Wall posts from this keeper will land here." />;
   }
 
   return (

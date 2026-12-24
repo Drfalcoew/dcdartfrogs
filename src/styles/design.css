@@ -1,0 +1,264 @@
+body {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(62, 224, 160, 0.08), transparent 28%),
+    radial-gradient(circle at 100% 8%, rgba(240, 180, 41, 0.07), transparent 24%),
+    var(--bg);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+h1 {
+  font-size: clamp(2.15rem, 4.6vw, 3.7rem);
+}
+
+.kicker {
+  color: var(--green);
+  letter-spacing: 0.16em;
+}
+
+.site-header-inner {
+  min-height: var(--header);
+}
+
+.nav a {
+  font-weight: 700;
+}
+
+.nav a:hover,
+.nav a.active {
+  color: var(--cta);
+}
+
+.header-buy.btn {
+  padding: 0.55rem 0.95rem;
+  font-size: 0.92rem;
+}
+
+.wall-composer,
+.wall-card,
+.wall-side-card,
+.fotw-banner,
+.market-tile,
+.listing-card,
+.category-card {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.wall-composer,
+.wall-card,
+.wall-side-card,
+.fotw-banner {
+  border-color: #d7e4d8;
+  background: var(--paper);
+}
+
+.wall-card:hover,
+.market-tile:hover .market-tile-photo {
+  box-shadow: 0 14px 32px rgba(16, 32, 24, 0.12);
+}
+
+.chip {
+  background: var(--paper);
+  border-color: #c9d8cb;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.chip:hover {
+  border-color: var(--green);
+}
+
+.chip-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #f7fff8;
+}
+
+.wall-search,
+.market-page input,
+.form input,
+.form textarea,
+.form select,
+.wall-composer input:not(.sr-only),
+.wall-composer select,
+.wall-composer textarea,
+.wall-comment-form input {
+  border-color: #c5d4c7;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.wall-search:focus-within,
+.form input:focus,
+.form textarea:focus,
+.form select:focus,
+.wall-composer input:not(.sr-only):focus,
+.wall-composer textarea:focus,
+.wall-comment-form input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(20, 107, 69, 0.16);
+}
+
+.staff-badge-mod {
+  background: #dcefe3;
+  color: #0f3d28;
+}
+
+.staff-badge-admin {
+  background: #12324f;
+  color: #f4fbff;
+}
+
+.market-tile {
+  display: grid;
+  gap: 0.28rem;
+  padding: 0.45rem;
+  background: var(--paper);
+  border: 1px solid #d7e4d8;
+}
+
+.market-tile-photo {
+  border-radius: 12px;
+  background: #e4eee4;
+}
+
+.market-tile-price {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--green-ink);
+}
+
+.market-tile-title {
+  font-weight: 800;
+}
+
+.market-tile-meta,
+.market-tile-seller {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.market-badge {
+  background: var(--cta);
+  color: var(--cta-ink);
+}
+
+.market-badge-category {
+  left: auto;
+  right: 0.45rem;
+  width: max-content;
+  background: #e8f4ff;
+  color: #0b4f9c;
+}
+
+.fotw-banner {
+  background:
+    linear-gradient(180deg, rgba(62, 224, 160, 0.08), transparent 70%),
+    var(--paper);
+}
+
+.fotw-thumb {
+  border-radius: 14px;
+}
+
+.fotw-thumb-voted {
+  box-shadow: 0 0 0 2px var(--cta);
+}
+
+.profile-tabs {
+  background: rgba(251, 252, 248, 0.94);
+  backdrop-filter: blur(8px);
+}
+
+.profile-tab-active {
+  color: var(--green-ink);
+  box-shadow: inset 0 -3px 0 var(--cta);
+}
+
+.profile-cover {
+  background:
+    linear-gradient(180deg, rgba(11, 31, 22, 0.08), rgba(11, 31, 22, 0.28)),
+    #146b45 center / cover no-repeat;
+}
+
+.empty-state-rich {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.4rem 1.1rem 1.3rem;
+  text-align: center;
+  border-style: solid;
+  border-color: #d7e4d8;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(62, 224, 160, 0.12), transparent 46%),
+    var(--paper);
+}
+
+.empty-art {
+  display: inline-flex;
+  color: var(--green);
+}
+
+.empty-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.empty-copy {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--muted);
+}
+
+.wall-guest {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.wall-guest p {
+  margin: 0;
+}
+
+.page-intro {
+  max-width: 36rem;
+}
+
+.login-brand {
+  margin: 0 0 0.8rem;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+.login-brand .brand-frog {
+  color: var(--green);
+}
+
+.site-footer .brand-frog {
+  color: var(--mint);
+}
+
+.bottom-nav a.active {
+  color: var(--cta);
+}
+
+@media (max-width: 860px) {
+  .brand-word {
+    font-size: 1rem;
+  }
+
+  .wall-main h1 {
+    font-size: 1.55rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .wordmark {
+    max-width: calc(100% - 3.2rem);
+  }
+}

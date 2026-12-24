@@ -9,6 +9,7 @@ import { InboxRow } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 import { OpeningSoon } from '../community/OpeningSoon';
 import { StaffBadge } from '../community/StaffBadge';
+import { EmptyState } from '../ui/EmptyState';
 import { Seo } from '../seo/Seo';
 
 type MessengerShellProps = {
@@ -84,13 +85,11 @@ export const MessengerShell: React.FC<MessengerShellProps> = ({ conversationId, 
           {error ? <p className="form-error">{error}</p> : null}
           {loading ? <p className="empty-state">Loading conversations…</p> : null}
           {!loading && rows.length === 0 ? (
-            <div className="messenger-empty">
-              <p>No conversations yet.</p>
-              <p className="fine">Message a seller or a member from their profile.</p>
+            <EmptyState title="No conversations yet" body="Message a seller or a member from their profile.">
               <Link className="btn btn-secondary" to="/marketplace">
                 Browse Marketplace
               </Link>
-            </div>
+            </EmptyState>
           ) : null}
           <ul className="messenger-rows">
             {rows.map((row) => {
