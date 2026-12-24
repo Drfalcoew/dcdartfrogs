@@ -97,8 +97,9 @@ export const NewListing: React.FC = () => {
         <p className="kicker">Marketplace</p>
         <h1>Post a listing.</h1>
         <p>
-          Captive-bred animals only. Follow local and state laws. Read the{' '}
-          <Link to="/marketplace-rules">marketplace rules</Link>.
+          Captive-bred animals only. No illegal, prohibited wild-caught, or CITES-protected species
+          without permits. Follow your state and local laws. Frog Trading Post is not a party to the
+          sale. Read the <Link to="/marketplace-rules">marketplace rules</Link>.
         </p>
         <form className="form" onSubmit={(event) => void submit(event)}>
           <label>

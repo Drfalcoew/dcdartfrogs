@@ -37,8 +37,9 @@ export const Terms: React.FC = () => {
           </p>
           <h2>Member sales</h2>
           <p>
-            Marketplace listings are between members. {site.name} is not the buyer, seller, or
-            escrow service. See the <Link to="/marketplace-rules">marketplace rules</Link>.
+            Buyers and sellers deal directly. {site.name} is not a party to any sale and does not
+            guarantee animals, payments, or shipping. See the{' '}
+            <Link to="/marketplace-rules">marketplace rules</Link>.
           </p>
           <h2>Content</h2>
           <p>
