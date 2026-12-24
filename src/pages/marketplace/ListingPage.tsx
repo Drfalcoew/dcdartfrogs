@@ -195,8 +195,9 @@ export const ListingPage: React.FC = () => {
           </div>
         </dl>
         <p className="notice">
-          Frog Trading Post is not a party to this sale. Buyer and seller are responsible for the
-          transaction, shipping, and following local laws. Captive-bred animals only.
+          Frog Trading Post is not a party to this sale and does not guarantee animals, payments, or
+          shipping. Buyer and seller deal directly. Use a protected payment method, check seller
+          history, and follow local laws and carrier rules for live animals.
         </p>
         {error ? <p className="form-error">{error}</p> : null}
         {notice ? <p className="fine">{notice}</p> : null}

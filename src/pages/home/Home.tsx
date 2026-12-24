@@ -483,6 +483,11 @@ export const Home: React.FC = () => {
                     </button>
                   </div>
                   {forSale ? (
+                    <>
+                    <p className="fine">
+                      Captive-bred only. Follow state and local laws. Frog Trading Post is not a party
+                      to the sale. See the <Link to="/marketplace-rules">marketplace rules</Link>.
+                    </p>
                     <div className="composer-sale">
                       <input
                         value={salePrice}
@@ -507,6 +512,7 @@ export const Home: React.FC = () => {
                         ))}
                       </select>
                     </div>
+                    </>
                   ) : null}
                   {postError ? <p className="form-error">{postError}</p> : null}
                   <div className="composer-bar">
