@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { IMAGE_LIMITS } from '../../data/community';
 import { compressImage } from '../../lib/community/images';
 import { errorMessage } from '../../lib/community/errors';
@@ -31,8 +31,10 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
   variant = 'default',
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileInputId = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [fileName, setFileName] = useState('');
   const limits =
     bucket === 'avatars' ? IMAGE_LIMITS.avatar : bucket === 'forum' ? IMAGE_LIMITS.forum : IMAGE_LIMITS.listing;
 
@@ -69,7 +71,12 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
             type="button"
             className={variant === 'composer' ? 'thumb-remove' : 'btn btn-text'}
             aria-label="Remove photo"
-            onClick={() => onChange(urls.filter((item) => item !== url))}
+            onClick={() => {
+              onChange(urls.filter((item) => item !== url));
+              if (bucket === 'avatars') {
+                setFileName('');
+              }
+            }}
           >
             {variant === 'composer' ? '×' : 'Remove'}
           </button>
@@ -108,6 +115,46 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
             {urls.length}/{maxFiles}
           </span>
         ) : null}
+        {thumbs}
+        {error ? <p className="form-error">{error}</p> : null}
+      </div>
+    );
+  }
+
+  if (bucket === 'avatars') {
+    const atLimit = urls.length >= maxFiles;
+    return (
+      <div className="image-picker image-picker-avatar">
+        <p className="image-picker-heading" id={`${fileInputId}-label`}>
+          Photos
+        </p>
+        <div className="file-picker">
+          <input
+            ref={inputRef}
+            id={fileInputId}
+            className="sr-only"
+            type="file"
+            accept="image/*"
+            disabled={busy || atLimit}
+            aria-labelledby={`${fileInputId}-label`}
+            onChange={(event) => {
+              const files = event.target.files;
+              setFileName(files?.[0]?.name ?? '');
+              void onFiles(files);
+              event.target.value = '';
+            }}
+          />
+          <button
+            type="button"
+            className="btn btn-secondary file-picker-btn"
+            disabled={busy || atLimit}
+            onClick={() => inputRef.current?.click()}
+          >
+            {busy ? 'Uploading…' : 'Choose photo'}
+          </button>
+          <span className="file-picker-name">{fileName || (urls.length ? 'Photo added' : 'No file chosen')}</span>
+        </div>
+        <p className="fine">Photos are resized in the browser before upload. Up to {maxFiles}.</p>
         {thumbs}
         {error ? <p className="form-error">{error}</p> : null}
       </div>
