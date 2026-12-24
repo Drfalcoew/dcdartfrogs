@@ -41,8 +41,8 @@ export const Privacy: React.FC = () => {
           </p>
           <h2>Community accounts</h2>
           <p>
-            If you join the community, sign-in is handled by Supabase. You can use an email magic
-            link or Google. The site stores a profile with a username, display name, optional
+            If you join the community, sign-in is handled by Supabase. You use an email and
+            password. The site stores a profile with a username, display name, optional
             avatar, state or region, bio, join date, and staff or verified-breeder flags.
           </p>
           <h2>Posts, listings, photos, and messages</h2>
