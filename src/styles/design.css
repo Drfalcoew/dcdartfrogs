@@ -226,17 +226,78 @@ h1 {
 
 .page-intro {
   max-width: 36rem;
+  margin-inline: auto;
 }
 
-.login-brand {
-  margin: 0 0 0.8rem;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-weight: 700;
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding: 2.4rem 1.25rem 3rem;
 }
 
-.login-brand .brand-frog {
-  color: var(--green);
+.auth-card {
+  width: min(460px, 100%);
+  padding: 1.5rem 1.35rem 1.35rem;
+  background: var(--paper);
+  border: 1px solid #c5d6c6;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.auth-card h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.8rem, 4vw, 2.3rem);
+}
+
+.auth-card .lede {
+  margin-bottom: 1.1rem;
+}
+
+.auth-form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth-form .btn,
+.auth-google {
+  width: 100%;
+}
+
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.95rem 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.auth-terms {
+  margin: 1rem 0 0;
+}
+
+@media (max-width: 520px) {
+  .auth-page {
+    padding: 1.4rem 1rem 2.2rem;
+  }
+
+  .auth-card {
+    padding: 1.2rem 1rem 1.15rem;
+  }
 }
 
 .site-footer .brand-frog {

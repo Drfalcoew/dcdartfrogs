@@ -26,6 +26,12 @@ const PROFILE_FIELDS =
 const PROFILE_FIELDS_BASE =
   'id, username, display_name, avatar_url, region, bio, joined_at, role, verified_breeder';
 
+const assertDeleted = (rows: { id: string }[] | null, message: string) => {
+  if (!rows?.length) {
+    throw new Error(message);
+  }
+};
+
 const asProfile = (value: unknown): Profile | null => {
   if (!value || typeof value !== 'object') {
     return null;
@@ -384,10 +390,11 @@ export const moderateThread = async (
 
 export const moderatePost = async (postId: string, deletedAt: string): Promise<void> => {
   const client = requireSupabase();
-  const { error } = await client.from('posts').update({ deleted_at: deletedAt }).eq('id', postId);
+  const { data, error } = await client.from('posts').update({ deleted_at: deletedAt }).eq('id', postId).select('id');
   if (error) {
     throw error;
   }
+  assertDeleted(data, 'Could not delete that reply.');
 };
 
 export const fetchListings = async (
@@ -934,10 +941,15 @@ export const createWallPost = async (input: {
 
 export const deleteWallPost = async (postId: string): Promise<void> => {
   const client = requireSupabase();
-  const { error } = await client.from('wall_posts').update({ deleted_at: new Date().toISOString() }).eq('id', postId);
+  const { data, error } = await client
+    .from('wall_posts')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', postId)
+    .select('id');
   if (error) {
     throw error;
   }
+  assertDeleted(data, 'Could not delete that post.');
 };
 
 export const fetchWallComments = async (postId: string): Promise<WallComment[]> => {
@@ -978,13 +990,15 @@ export const createWallComment = async (input: {
 
 export const deleteWallComment = async (commentId: string): Promise<void> => {
   const client = requireSupabase();
-  const { error } = await client
+  const { data, error } = await client
     .from('wall_comments')
     .update({ deleted_at: new Date().toISOString() })
-    .eq('id', commentId);
+    .eq('id', commentId)
+    .select('id');
   if (error) {
     throw error;
   }
+  assertDeleted(data, 'Could not delete that comment.');
 };
 
 export const toggleWallLike = async (postId: string, userId: string, liked: boolean): Promise<void> => {
@@ -1072,21 +1086,28 @@ export const createVivarium = async (
 
 export const softDeleteFrog = async (id: string): Promise<void> => {
   const client = requireSupabase();
-  const { error } = await client.from('frog_room_frogs').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+  const { data, error } = await client
+    .from('frog_room_frogs')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', id)
+    .select('id');
   if (error) {
     throw error;
   }
+  assertDeleted(data, 'Could not remove that frog.');
 };
 
 export const softDeleteVivarium = async (id: string): Promise<void> => {
   const client = requireSupabase();
-  const { error } = await client
+  const { data, error } = await client
     .from('frog_room_vivariums')
     .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     throw error;
   }
+  assertDeleted(data, 'Could not remove that vivarium.');
 };
 
 export const fetchFotwEntries = async (): Promise<FotwEntry[]> => {
@@ -1195,13 +1216,15 @@ export const createListingComment = async (input: {
 
 export const deleteListingComment = async (id: string): Promise<void> => {
   const client = requireSupabase();
-  const { error } = await client
+  const { data, error } = await client
     .from('listing_comments')
     .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id);
+    .eq('id', id)
+    .select('id');
   if (error) {
     throw error;
   }
+  assertDeleted(data, 'Could not delete that comment.');
 };
 
 export const toggleListingLike = async (listingId: string, userId: string, liked: boolean): Promise<void> => {

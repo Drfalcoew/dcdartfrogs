@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Seo } from '../../components/seo/Seo';
-import { Section } from '../../components/ui/Section';
 import { needsOnboarding } from '../../lib/community/feed';
 import { consumeReturnTo } from '../../lib/community/returnTo';
 import { useAuth } from '../../context/AuthContext';
@@ -26,14 +25,17 @@ export const AuthCallback: React.FC = () => {
   }, [loading, user, profile, navigate]);
 
   return (
-    <Section className="page-intro">
-      <Seo title="Signing in — Frog Trading Post" description="Finishing sign-in." path="/auth/callback" robots="noindex,follow" />
-      <h1>Finishing sign-in…</h1>
-      {!loading && !user ? (
-        <p>
-          That sign-in link did not complete. <Link to="/login">Try again</Link>.
-        </p>
-      ) : null}
-    </Section>
+    <section className="auth-page">
+      <div className="auth-card">
+        <Seo title="Signing in — Frog Trading Post" description="Finishing sign-in." path="/auth/callback" robots="noindex,follow" />
+        <p className="kicker">Account</p>
+        <h1>Finishing sign-in…</h1>
+        {!loading && !user ? (
+          <p>
+            That sign-in link did not complete. <Link to="/login">Try again</Link>.
+          </p>
+        ) : null}
+      </div>
+    </section>
   );
 };

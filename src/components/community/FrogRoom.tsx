@@ -7,6 +7,8 @@ import { ImagePicker } from './ImagePicker';
 import { ReportForm } from './ReportForm';
 import { Lightbox } from './Lightbox';
 import { EmptyState } from '../ui/EmptyState';
+import { useAuth } from '../../context/AuthContext';
+import { isModeratorRole } from '../../lib/community/username';
 
 type FrogRoomProps = {
   ownerId: string;
@@ -37,6 +39,8 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
   const [vivNotes, setVivNotes] = useState('');
   const [vivPhotos, setVivPhotos] = useState<string[]>([]);
   const [error, setError] = useState('');
+  const { profile } = useAuth();
+  const canRemove = isOwner || isModeratorRole(profile?.role);
 
   const speciesOptions = [
     ...speciesArticles.map((item) => item.name),
@@ -74,9 +78,9 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
             <p className="species-badge">{frog.species}</p>
             {frog.morph ? <p className="fine">{frog.morph}</p> : null}
             {frog.breeder ? <p className="fine">Breeder: {frog.breeder}</p> : null}
-            {isOwner ? (
+            {isOwner || canRemove ? (
               <div className="frog-card-actions">
-                {frog.photo_url ? (
+                {isOwner && frog.photo_url ? (
                   <button
                     type="button"
                     className="text-action"
@@ -89,13 +93,22 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
                     Enter Frog of the Week
                   </button>
                 ) : null}
-                <button
-                  type="button"
-                  className="text-action"
-                  onClick={() => void softDeleteFrog(frog.id).then(onChange)}
-                >
-                  Remove
-                </button>
+                {canRemove ? (
+                  <button
+                    type="button"
+                    className="text-action"
+                    onClick={() => {
+                      if (!window.confirm('Remove this frog from the Frog Room?')) {
+                        return;
+                      }
+                      void softDeleteFrog(frog.id)
+                        .then(onChange)
+                        .catch((err) => setError(errorMessage(err)));
+                    }}
+                  >
+                    Remove
+                  </button>
+                ) : null}
               </div>
             ) : (
               <ReportForm targetType="frog" targetId={frog.id} />
@@ -114,8 +127,19 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
             <h3>{viv.name}</h3>
             {viv.size_label ? <p className="species-badge">{viv.size_label}</p> : null}
             {viv.notes ? <p className="fine">{viv.notes}</p> : null}
-            {isOwner ? (
-              <button type="button" className="text-action" onClick={() => void softDeleteVivarium(viv.id).then(onChange)}>
+            {canRemove ? (
+              <button
+                type="button"
+                className="text-action"
+                onClick={() => {
+                  if (!window.confirm('Remove this vivarium from the Frog Room?')) {
+                    return;
+                  }
+                  void softDeleteVivarium(viv.id)
+                    .then(onChange)
+                    .catch((err) => setError(errorMessage(err)));
+                }}
+              >
                 Remove
               </button>
             ) : (

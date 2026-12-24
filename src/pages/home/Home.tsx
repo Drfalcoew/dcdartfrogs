@@ -300,6 +300,9 @@ export const Home: React.FC = () => {
     try {
       const comments = await fetchWallComments(postId);
       setOpenComments((current) => ({ ...current, [postId]: comments }));
+      setPosts((current) =>
+        current.map((post) => (post.id === postId ? { ...post, comment_count: comments.length } : post)),
+      );
     } catch (err) {
       setLoadError(errorMessage(err));
     }
@@ -631,7 +634,9 @@ export const Home: React.FC = () => {
                     item.kind === 'wall'
                       ? (comment) =>
                           user && (user.id === comment.author_id || mod)
-                            ? void deleteWallComment(comment.id).then(() => loadComments(item.post.id))
+                            ? void deleteWallComment(comment.id)
+                                .then(() => loadComments(item.post.id))
+                                .catch((err) => showToast(errorMessage(err, 'Could not delete that comment.')))
                             : undefined
                       : undefined
                   }

@@ -45,7 +45,15 @@ export const CommentBubble: React.FC<CommentBubbleProps> = ({
             <div className="comment-menu">
               <CardMenu>
                 {canManage && onDelete ? (
-                  <button type="button" className="card-menu-item" onClick={onDelete}>
+                  <button
+                    type="button"
+                    className="card-menu-item"
+                    onClick={() => {
+                      if (window.confirm('Delete this comment?')) {
+                        onDelete();
+                      }
+                    }}
+                  >
                     Delete
                   </button>
                 ) : null}
