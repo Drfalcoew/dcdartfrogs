@@ -9,7 +9,6 @@ import { CommentBubble, CommentComposer } from './CommentBubble';
 import { MentionText } from './MentionText';
 import { formatPrice, formatRelative, listingCategoryLabel } from '../../lib/community/format';
 import { FeedItem, WallComment } from '../../lib/community/types';
-import { CategoryChip } from './CategoryChip';
 
 export type FeedCardProps = {
   item: FeedItem;
@@ -53,8 +52,10 @@ export const FeedCard: React.FC<FeedCardProps> = ({
     return (
       <article className="wall-card">
         <div className="wall-card-head">
-          <MemberChip profile={thread.author} meta={formatRelative(thread.created_at)} />
-          {thread.category?.name ? <CategoryChip label={thread.category.name} tone={thread.category.slug} /> : null}
+          <MemberChip
+            profile={thread.author}
+            meta={[formatRelative(thread.created_at), thread.category?.name].filter(Boolean).join(' · ')}
+          />
         </div>
         <h2>
           <Link to={`/forum/t/${thread.id}`}>{thread.title}</Link>
@@ -85,11 +86,15 @@ export const FeedCard: React.FC<FeedCardProps> = ({
         <div className="wall-card-head">
           <MemberChip
             profile={listing.seller}
-            meta={[formatRelative(listing.created_at), [listing.city, listing.state].filter(Boolean).join(', ')]
+            meta={[
+              formatRelative(listing.created_at),
+              'For sale',
+              listingCategoryLabel(listing.category),
+              [listing.city, listing.state].filter(Boolean).join(', '),
+            ]
               .filter(Boolean)
               .join(' · ')}
           />
-          <CategoryChip label={listingCategoryLabel(listing.category)} tone={listing.category} />
         </div>
         <h2>
           <Link to={`/marketplace/${listing.id}`}>{listing.title}</Link>
@@ -129,10 +134,9 @@ export const FeedCard: React.FC<FeedCardProps> = ({
         <div>
           <MemberChip
             profile={post.author}
-            meta={formatRelative(post.created_at)}
+            meta={[formatRelative(post.created_at), post.category?.name].filter(Boolean).join(' · ')}
             badge={crowned ? <span className="crown-badge">Frog of the Week</span> : null}
           />
-          {post.category?.name ? <CategoryChip label={post.category.name} tone={post.category.slug} /> : null}
         </div>
         {canManagePost ? (
           <CardMenu>

@@ -31,15 +31,6 @@ export const Shop: React.FC = () => {
         }}
       />
 
-      <section className="page-hero page-hero-shop">
-        <div className="wrap page-hero-inner">
-          <div>
-            <p className="kicker">Kit shop</p>
-            <h2>Conversion kits from the same keeper community.</h2>
-            <p className="page-hero-sub">Printed fronts for Imagitarium tanks, sold alongside the marketplace and wall.</p>
-          </div>
-        </div>
-      </section>
       <Section className="hero">
         <div className="hero-grid">
           <div className="hero-copy">

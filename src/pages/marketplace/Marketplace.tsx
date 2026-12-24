@@ -117,24 +117,15 @@ export const Marketplace: React.FC = () => {
         description="Frogs, reptiles, amphibians, invertebrates, and supplies listed by keepers."
         path="/marketplace"
       />
-      <section className="page-hero">
-        <div className="wrap page-hero-inner">
+      <Section className="market-page">
+        <div className="market-head">
           <div>
             <p className="kicker">Marketplace</p>
-            <h1>Frogs, reptiles, inverts, and supplies.</h1>
-            <p className="page-hero-sub">Keeper listings with price, category, and location up front.</p>
+            <h1>For sale</h1>
           </div>
           <Link className="btn btn-primary" to={user ? '/?sell=1' : '/login'}>
             Sell
           </Link>
-        </div>
-      </section>
-      <Section className="market-page">
-        <div className="market-head">
-          <div>
-            <p className="kicker">Browse</p>
-            <h2>For sale</h2>
-          </div>
         </div>
         <form
           className="wall-search"

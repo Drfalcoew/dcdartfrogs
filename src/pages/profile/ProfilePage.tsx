@@ -169,7 +169,7 @@ export const ProfilePage: React.FC = () => {
             "linear-gradient(180deg, rgba(3, 7, 24, 0.08), rgba(3, 7, 24, 0.42)), url('/images/gallery_0.webp')",
         }}
       />
-      <div className="profile-identity profile-identity-polished">
+      <div className="profile-identity">
         <span className="profile-hero-avatar">
           {profile.avatar_url ? (
             <img src={profile.avatar_url} alt="" />

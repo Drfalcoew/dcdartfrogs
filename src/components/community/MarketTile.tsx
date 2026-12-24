@@ -17,9 +17,7 @@ export const MarketTile: React.FC<{ listing: Listing }> = ({ listing }) => {
       <span className="market-tile-photo">
         {photo ? <img src={photo} alt="" loading="lazy" /> : <span className="market-tile-empty">No photo</span>}
         {isJustListed(listing.created_at) ? <span className="market-badge">Just listed</span> : null}
-        <span className={`market-badge market-badge-category cat-${listing.category === 'plants' || listing.category === 'feeders' ? 'supplies' : listing.category}`}>
-          {listingCategoryLabel(listing.category)}
-        </span>
+        <span className="market-badge market-badge-category">{listingCategoryLabel(listing.category)}</span>
       </span>
       <span className="market-tile-price">{formatPrice(listing.price_cents)}</span>
       <span className="market-tile-title">{listing.title}</span>
