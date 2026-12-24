@@ -32,7 +32,7 @@ export const AuthCallback: React.FC = () => {
         <h1>Finishing sign-in…</h1>
         {!loading && !user ? (
           <p>
-            That sign-in link did not complete. <Link to="/login">Try again</Link>.
+            That sign-in did not complete. <Link to="/login">Try again</Link>.
           </p>
         ) : null}
       </div>

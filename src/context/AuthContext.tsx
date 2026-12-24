@@ -12,8 +12,10 @@ type AuthContextValue = {
   user: User | null;
   profile: Profile | null;
   refreshProfile: () => Promise<void>;
-  signInWithEmail: (email: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  signUpWithPassword: (email: string, password: string) => Promise<{ needsEmailConfirm: boolean }>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -71,28 +73,48 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await loadProfile(session?.user.id);
   }, [loadProfile, session?.user.id]);
 
-  const signInWithEmail = useCallback(async (email: string) => {
+  const signInWithPassword = useCallback(async (email: string, password: string) => {
     if (!supabase) {
       throw new Error('Community is not configured yet.');
     }
-    const redirectTo = `${window.location.origin}/auth/callback`;
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      throw error;
+    }
+  }, []);
+
+  const signUpWithPassword = useCallback(async (email: string, password: string) => {
+    if (!supabase) {
+      throw new Error('Community is not configured yet.');
+    }
+    const { data, error } = await supabase.auth.signUp({
       email,
-      options: { emailRedirectTo: redirectTo },
+      password,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error) {
+      throw error;
+    }
+    return { needsEmailConfirm: !data.session };
+  }, []);
+
+  const requestPasswordReset = useCallback(async (email: string) => {
+    if (!supabase) {
+      throw new Error('Community is not configured yet.');
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
     });
     if (error) {
       throw error;
     }
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
+  const updatePassword = useCallback(async (password: string) => {
     if (!supabase) {
       throw new Error('Community is not configured yet.');
     }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
+    const { error } = await supabase.auth.updateUser({ password });
     if (error) {
       throw error;
     }
@@ -114,11 +136,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       user: session?.user ?? null,
       profile,
       refreshProfile,
-      signInWithEmail,
-      signInWithGoogle,
+      signInWithPassword,
+      signUpWithPassword,
+      requestPasswordReset,
+      updatePassword,
       signOut,
     }),
-    [loading, session, profile, refreshProfile, signInWithEmail, signInWithGoogle, signOut],
+    [
+      loading,
+      session,
+      profile,
+      refreshProfile,
+      signInWithPassword,
+      signUpWithPassword,
+      requestPasswordReset,
+      updatePassword,
+      signOut,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

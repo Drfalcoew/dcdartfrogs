@@ -53,6 +53,8 @@ const prerenderRoutes = [
   '/community',
   '/thank-you',
   '/login',
+  '/forgot-password',
+  '/reset-password',
 ];
 
 module.exports = {

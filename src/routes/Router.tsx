@@ -21,6 +21,8 @@ import { ListingPage } from '../pages/marketplace/ListingPage';
 import { Marketplace } from '../pages/marketplace/Marketplace';
 import { Login } from '../pages/auth/Login';
 import { AuthCallback } from '../pages/auth/AuthCallback';
+import { ForgotPassword } from '../pages/auth/ForgotPassword';
+import { ResetPassword } from '../pages/auth/ResetPassword';
 import { Settings } from '../pages/profile/Settings';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { Inbox } from '../pages/messages/Inbox';
@@ -55,6 +57,8 @@ const AppRoutes: React.FC = () => {
         <Route path="/marketplace/new" element={<NewListing />} />
         <Route path="/marketplace/:listingId" element={<ListingPage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/messages" element={<Inbox />} />
