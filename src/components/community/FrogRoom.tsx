@@ -29,7 +29,8 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
 }) => {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [nickname, setNickname] = useState('');
-  const [species, setSpecies] = useState(speciesArticles[0]?.name ?? '');
+  const [speciesChoice, setSpeciesChoice] = useState(speciesArticles[0]?.name ?? '');
+  const [customSpecies, setCustomSpecies] = useState('');
   const [morph, setMorph] = useState('');
   const [acquired, setAcquired] = useState('');
   const [breeder, setBreeder] = useState('');
@@ -42,10 +43,10 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
   const { profile } = useAuth();
   const canRemove = isOwner || isModeratorRole(profile?.role);
 
-  const speciesOptions = [
-    ...speciesArticles.map((item) => item.name),
-    'Other / free text',
-  ];
+  const otherSpecies = 'Other / free text';
+  const speciesOptions = [...speciesArticles.map((item) => item.name), otherSpecies];
+  const usingCustomSpecies = speciesChoice === otherSpecies;
+  const speciesName = usingCustomSpecies ? customSpecies : speciesChoice;
 
   return (
     <section className="frog-room" id="frog-room">
@@ -159,7 +160,7 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
               void createFrog({
                 owner_id: ownerId,
                 nickname: nickname.trim(),
-                species: species.trim(),
+                species: speciesName.trim(),
                 morph: morph.trim() || null,
                 photo_url: frogPhotos[0] ?? null,
                 acquired_on: acquired || null,
@@ -182,23 +183,32 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
             </label>
             <label>
               Species
-              <select value={species} onChange={(event) => setSpecies(event.target.value)}>
+              <select value={speciesChoice} onChange={(event) => setSpeciesChoice(event.target.value)}>
                 {speciesOptions.map((item) => (
-                  <option key={item} value={item === 'Other / free text' ? '' : item}>
+                  <option key={item} value={item}>
                     {item}
                   </option>
                 ))}
               </select>
             </label>
-            {species === '' ? (
+            {usingCustomSpecies ? (
               <label>
                 Species name
-                <input onChange={(event) => setSpecies(event.target.value)} required />
+                <input
+                  value={customSpecies}
+                  onChange={(event) => setCustomSpecies(event.target.value)}
+                  required
+                  autoComplete="off"
+                />
               </label>
             ) : null}
             <label>
               Morph
-              <input value={morph} onChange={(event) => setMorph(event.target.value)} />
+              <input
+                value={morph}
+                onChange={(event) => setMorph(event.target.value)}
+                autoComplete="off"
+              />
             </label>
             <label>
               Acquired
