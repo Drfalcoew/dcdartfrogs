@@ -37,6 +37,7 @@ import { isCommunityConfigured } from '../../lib/community/config';
 import { mergeFeed } from '../../lib/community/feed';
 import { fotwWeekStart, parsePriceToCents } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
+import { assertMaxLength, POST_MAX_LENGTH } from '../../lib/community/limits';
 import { isModeratorRole } from '../../lib/community/username';
 import {
   ForumCategory,
@@ -252,12 +253,13 @@ export const Home: React.FC = () => {
     setBusy(true);
     setPostError('');
     try {
+      const body = composer.trim();
+      assertMaxLength(body, POST_MAX_LENGTH, 'Post');
       if (forSale) {
         const price = parsePriceToCents(salePrice);
         if (price === null) {
           throw new Error('Add a price for this listing.');
         }
-        const body = composer.trim();
         const title = body.split('\n')[0].slice(0, 80);
         await createListing({
           seller_id: user.id,
@@ -279,7 +281,7 @@ export const Home: React.FC = () => {
       } else {
         await createWallPost({
           authorId: user.id,
-          body: composer.trim(),
+          body,
           imageUrls: photos,
           categoryId: postCategory || null,
         });
@@ -452,7 +454,7 @@ export const Home: React.FC = () => {
                       onChange={setComposer}
                       placeholder="What's happening in your vivarium?"
                       rows={2}
-                      maxLength={4000}
+                      maxLength={POST_MAX_LENGTH}
                       required
                     />
                   </label>
@@ -524,6 +526,9 @@ export const Home: React.FC = () => {
                       onChange={setPhotos}
                       variant="composer"
                     />
+                    <span className="char-count" aria-live="polite">
+                      {composer.length}/{POST_MAX_LENGTH}
+                    </span>
                     <button
                       className="btn btn-primary"
                       type="submit"

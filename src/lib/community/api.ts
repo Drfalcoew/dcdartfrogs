@@ -1,5 +1,6 @@
 import { PAGE_SIZE } from '../../data/community';
 import { requireSupabase, supabase } from '../supabase';
+import { assertMaxLength, COMMENT_MAX_LENGTH, POST_MAX_LENGTH } from './limits';
 import { dollarsToCentsBound, ListingFilters, listingSortColumn } from './filters';
 import {
   Conversation,
@@ -278,6 +279,7 @@ export const createThread = async (input: {
   body: string;
   imageUrls: string[];
 }): Promise<Thread> => {
+  assertMaxLength(input.body, POST_MAX_LENGTH, 'Post');
   const client = requireSupabase();
   const { data, error } = await client
     .from('threads')
@@ -302,6 +304,7 @@ export const createPost = async (input: {
   body: string;
   imageUrls: string[];
 }): Promise<Post> => {
+  assertMaxLength(input.body, COMMENT_MAX_LENGTH, 'Reply');
   const client = requireSupabase();
   const { data, error } = await client
     .from('posts')
@@ -902,6 +905,7 @@ export const createWallPost = async (input: {
   imageUrls: string[];
   categoryId?: string | null;
 }): Promise<WallPost> => {
+  assertMaxLength(input.body, POST_MAX_LENGTH, 'Post');
   const client = requireSupabase();
   const payload: Record<string, unknown> = {
     author_id: input.authorId,
@@ -971,6 +975,7 @@ export const createWallComment = async (input: {
   authorId: string;
   body: string;
 }): Promise<WallComment> => {
+  assertMaxLength(input.body, COMMENT_MAX_LENGTH, 'Comment');
   const client = requireSupabase();
   const { data, error } = await client
     .from('wall_comments')
@@ -1197,6 +1202,7 @@ export const createListingComment = async (input: {
   authorId: string;
   body: string;
 }): Promise<ListingComment> => {
+  assertMaxLength(input.body, COMMENT_MAX_LENGTH, 'Comment');
   const client = requireSupabase();
   const { data, error } = await client
     .from('listing_comments')

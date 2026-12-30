@@ -9,6 +9,7 @@ import { forumCategories, IMAGE_LIMITS } from '../../data/community';
 import { createThread, fetchCategories } from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
 import { errorMessage } from '../../lib/community/errors';
+import { assertMaxLength, POST_MAX_LENGTH } from '../../lib/community/limits';
 import { ForumCategory } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 
@@ -64,11 +65,13 @@ export const NewThread: React.FC = () => {
     setBusy(true);
     setError('');
     try {
+      const nextBody = body.trim();
+      assertMaxLength(nextBody, POST_MAX_LENGTH, 'Post');
       const thread = await createThread({
         categoryId,
         authorId: user.id,
         title: title.trim(),
-        body: body.trim(),
+        body: nextBody,
         imageUrls: images,
       });
       navigate(`/forum/t/${thread.id}`);
@@ -109,7 +112,7 @@ export const NewThread: React.FC = () => {
           </label>
           <label>
             Post
-            <MentionField multiline value={body} onChange={setBody} rows={8} maxLength={12000} required />
+            <MentionField multiline value={body} onChange={setBody} rows={8} maxLength={POST_MAX_LENGTH} required />
           </label>
           <ImagePicker
             userId={user.id}
@@ -119,9 +122,14 @@ export const NewThread: React.FC = () => {
             onChange={setImages}
           />
           {error ? <p className="form-error">{error}</p> : null}
-          <button className="btn btn-primary" type="submit" disabled={busy || !categoryId}>
-            Post thread
-          </button>
+          <div className="composer-bar">
+            <span className="char-count" aria-live="polite">
+              {body.length}/{POST_MAX_LENGTH}
+            </span>
+            <button className="btn btn-primary" type="submit" disabled={busy || !categoryId}>
+              Post thread
+            </button>
+          </div>
         </form>
       </Section>
     </>

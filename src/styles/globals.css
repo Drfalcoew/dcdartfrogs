@@ -108,6 +108,17 @@ select:focus-visible {
   box-shadow: 0 0 0 1px #c5cdd6;
 }
 
+textarea {
+  resize: vertical;
+  width: 100%;
+  max-width: 100%;
+  min-width: 100%;
+  min-height: 4.5rem;
+  max-height: 400px;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
 [id] {
   scroll-margin-top: calc(var(--header) + 0.75rem);
 }
@@ -1951,6 +1962,21 @@ input.sr-only,
   padding: 0.55rem 1.1rem;
 }
 
+.char-count {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.composer-bar .char-count {
+  margin-left: auto;
+}
+
+.composer-bar .char-count + .btn-primary {
+  margin-left: 0;
+}
+
 .wall-card-head {
   display: flex;
   justify-content: space-between;
@@ -2411,9 +2437,19 @@ button.chip {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   gap: 0.5rem;
-  align-items: center;
+  align-items: start;
   margin-top: 0.5rem;
   max-width: 100%;
+}
+
+.comment-composer-main {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.comment-composer-main .char-count {
+  justify-self: end;
 }
 
 .comment-pill {
@@ -3494,7 +3530,11 @@ button.chip {
   }
 
   .wall-composer textarea {
-    min-height: 0;
+    min-height: 4.5rem;
+  }
+
+  .composer-bar {
+    flex-wrap: wrap;
   }
 
   .fotw-banner {
