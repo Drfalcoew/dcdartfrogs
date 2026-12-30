@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { speciesArticles } from '../../data/species';
 import { createFrog, createVivarium, enterFotw, softDeleteFrog, softDeleteVivarium } from '../../lib/community/api';
 import { errorMessage } from '../../lib/community/errors';
 import { FrogRoomFrog, FrogRoomVivarium } from '../../lib/community/types';
@@ -29,8 +28,7 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
 }) => {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [nickname, setNickname] = useState('');
-  const [speciesChoice, setSpeciesChoice] = useState(speciesArticles[0]?.name ?? '');
-  const [customSpecies, setCustomSpecies] = useState('');
+  const [species, setSpecies] = useState('');
   const [morph, setMorph] = useState('');
   const [acquired, setAcquired] = useState('');
   const [breeder, setBreeder] = useState('');
@@ -42,11 +40,6 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
   const [error, setError] = useState('');
   const { profile } = useAuth();
   const canRemove = isOwner || isModeratorRole(profile?.role);
-
-  const otherSpecies = 'Other / free text';
-  const speciesOptions = [...speciesArticles.map((item) => item.name), otherSpecies];
-  const usingCustomSpecies = speciesChoice === otherSpecies;
-  const speciesName = usingCustomSpecies ? customSpecies : speciesChoice;
 
   return (
     <section className="frog-room" id="frog-room">
@@ -160,7 +153,7 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
               void createFrog({
                 owner_id: ownerId,
                 nickname: nickname.trim(),
-                species: speciesName.trim(),
+                species: species.trim(),
                 morph: morph.trim() || null,
                 photo_url: frogPhotos[0] ?? null,
                 acquired_on: acquired || null,
@@ -169,6 +162,7 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
               })
                 .then(() => {
                   setNickname('');
+                  setSpecies('');
                   setMorph('');
                   setFrogPhotos([]);
                   onChange();
@@ -183,30 +177,20 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
             </label>
             <label>
               Species
-              <select value={speciesChoice} onChange={(event) => setSpeciesChoice(event.target.value)}>
-                {speciesOptions.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+              <input
+                value={species}
+                onChange={(event) => setSpecies(event.target.value)}
+                required
+                maxLength={80}
+                autoComplete="off"
+              />
             </label>
-            {usingCustomSpecies ? (
-              <label>
-                Species name
-                <input
-                  value={customSpecies}
-                  onChange={(event) => setCustomSpecies(event.target.value)}
-                  required
-                  autoComplete="off"
-                />
-              </label>
-            ) : null}
             <label>
               Morph
               <input
                 value={morph}
                 onChange={(event) => setMorph(event.target.value)}
+                maxLength={80}
                 autoComplete="off"
               />
             </label>
