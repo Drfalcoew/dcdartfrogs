@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { searchProfiles } from '../../lib/community/api';
+import { clipToMaxLength } from '../../lib/community/limits';
 import { activeMentionQuery } from '../../lib/community/mentions';
 import { Profile } from '../../lib/community/types';
 import { StaffBadge } from './StaffBadge';
@@ -62,7 +63,10 @@ export const MentionField: React.FC<MentionFieldProps> = ({
       return;
     }
     const cursor = fieldRef.current?.selectionStart ?? value.length;
-    const next = `${value.slice(0, active.start)}@${profile.username} ${value.slice(cursor)}`;
+    const next = clipToMaxLength(
+      `${value.slice(0, active.start)}@${profile.username} ${value.slice(cursor)}`,
+      maxLength,
+    );
     onChange(next);
     setOpen(false);
     window.setTimeout(() => {
@@ -80,7 +84,8 @@ export const MentionField: React.FC<MentionFieldProps> = ({
     enterKeyHint,
     className,
     autoComplete: 'off' as const,
-    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(event.target.value),
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      onChange(clipToMaxLength(event.target.value, maxLength)),
   };
 
   return (

@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatRelative } from '../../lib/community/format';
+import { COMMENT_MAX_LENGTH } from '../../lib/community/limits';
 import { Profile } from '../../lib/community/types';
 import { CardMenu } from './CardMenu';
 import { MemberChip } from './MemberChip';
@@ -84,7 +85,7 @@ export const CommentComposer: React.FC<{
   onChange: (value: string) => void;
   onSubmit: () => void;
 }> = ({ avatarUrl, name = 'You', value, placeholder, busy, onChange, onSubmit }) => {
-  const canSend = Boolean(value.trim()) && !busy;
+  const canSend = Boolean(value.trim()) && value.length <= COMMENT_MAX_LENGTH && !busy;
   return (
     <form
       className="comment-composer"
@@ -102,19 +103,24 @@ export const CommentComposer: React.FC<{
           {name.slice(0, 1).toUpperCase()}
         </span>
       )}
-      <div className="comment-pill">
-        <MentionField
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          maxLength={2000}
-          enterKeyHint="send"
-        />
-        <button type="submit" className="comment-send" aria-label="Send comment" disabled={!canSend}>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <path fill="currentColor" d="M3.4 20.6 21 12 3.4 3.4l.1 6.7L15 12 3.5 13.9z" />
-          </svg>
-        </button>
+      <div className="comment-composer-main">
+        <div className="comment-pill">
+          <MentionField
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
+            maxLength={COMMENT_MAX_LENGTH}
+            enterKeyHint="send"
+          />
+          <button type="submit" className="comment-send" aria-label="Send comment" disabled={!canSend}>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path fill="currentColor" d="M3.4 20.6 21 12 3.4 3.4l.1 6.7L15 12 3.5 13.9z" />
+            </svg>
+          </button>
+        </div>
+        <span className="char-count" aria-live="polite">
+          {value.length}/{COMMENT_MAX_LENGTH}
+        </span>
       </div>
     </form>
   );

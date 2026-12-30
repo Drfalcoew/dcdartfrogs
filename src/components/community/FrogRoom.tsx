@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { speciesArticles } from '../../data/species';
 import { createFrog, createVivarium, enterFotw, softDeleteFrog, softDeleteVivarium } from '../../lib/community/api';
 import { errorMessage } from '../../lib/community/errors';
 import { FrogRoomFrog, FrogRoomVivarium } from '../../lib/community/types';
@@ -29,7 +28,7 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
 }) => {
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [nickname, setNickname] = useState('');
-  const [species, setSpecies] = useState(speciesArticles[0]?.name ?? '');
+  const [species, setSpecies] = useState('');
   const [morph, setMorph] = useState('');
   const [acquired, setAcquired] = useState('');
   const [breeder, setBreeder] = useState('');
@@ -41,11 +40,6 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
   const [error, setError] = useState('');
   const { profile } = useAuth();
   const canRemove = isOwner || isModeratorRole(profile?.role);
-
-  const speciesOptions = [
-    ...speciesArticles.map((item) => item.name),
-    'Other / free text',
-  ];
 
   return (
     <section className="frog-room" id="frog-room">
@@ -168,6 +162,7 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
               })
                 .then(() => {
                   setNickname('');
+                  setSpecies('');
                   setMorph('');
                   setFrogPhotos([]);
                   onChange();
@@ -182,23 +177,22 @@ export const FrogRoom: React.FC<FrogRoomProps> = ({
             </label>
             <label>
               Species
-              <select value={species} onChange={(event) => setSpecies(event.target.value)}>
-                {speciesOptions.map((item) => (
-                  <option key={item} value={item === 'Other / free text' ? '' : item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+              <input
+                value={species}
+                onChange={(event) => setSpecies(event.target.value)}
+                required
+                maxLength={80}
+                autoComplete="off"
+              />
             </label>
-            {species === '' ? (
-              <label>
-                Species name
-                <input onChange={(event) => setSpecies(event.target.value)} required />
-              </label>
-            ) : null}
             <label>
               Morph
-              <input value={morph} onChange={(event) => setMorph(event.target.value)} />
+              <input
+                value={morph}
+                onChange={(event) => setMorph(event.target.value)}
+                maxLength={80}
+                autoComplete="off"
+              />
             </label>
             <label>
               Acquired
