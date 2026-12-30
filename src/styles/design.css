@@ -76,7 +76,7 @@ h1 {
 
 .wall-search,
 .market-page input,
-.form input,
+.form input:not([type='checkbox']),
 .form textarea,
 .form select,
 .wall-composer input:not(.sr-only),
@@ -89,7 +89,7 @@ h1 {
 }
 
 .wall-search:focus-within,
-.form input:focus,
+.form input:not([type='checkbox']):focus,
 .form textarea:focus,
 .form select:focus,
 .wall-composer input:not(.sr-only):focus,

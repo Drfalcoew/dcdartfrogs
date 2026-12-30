@@ -22,6 +22,7 @@ export const Settings: React.FC = () => {
   const [region, setRegion] = useState('');
   const [bio, setBio] = useState('');
   const [avatar, setAvatar] = useState<string[]>([]);
+  const [emailNotifications, setEmailNotifications] = useState(true);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
@@ -34,6 +35,7 @@ export const Settings: React.FC = () => {
     setRegion(profile.region ?? '');
     setBio(profile.bio ?? '');
     setAvatar(profile.avatar_url ? [profile.avatar_url] : []);
+    setEmailNotifications(profile.email_notifications !== false);
   }, [profile]);
 
   if (!isCommunityConfigured) {
@@ -86,6 +88,7 @@ export const Settings: React.FC = () => {
               region: region || null,
               bio: bio.trim() || null,
               avatar_url: avatar[0] ?? null,
+              email_notifications: emailNotifications,
               ...(completingSetup ? { onboarded_at: new Date().toISOString() } : {}),
             })
               .then(() => refreshProfile())
@@ -123,6 +126,17 @@ export const Settings: React.FC = () => {
             <textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={4} maxLength={600} />
           </label>
           <ImagePicker userId={user.id} bucket="avatars" maxFiles={1} urls={avatar} onChange={setAvatar} />
+          <label className="settings-toggle">
+            <input
+              type="checkbox"
+              checked={emailNotifications}
+              onChange={(event) => setEmailNotifications(event.target.checked)}
+            />
+            <span>
+              Email me when someone replies to my posts
+              <span className="fine">At most one reply email every 3 hours. Welcome mail is sent once when you join.</span>
+            </span>
+          </label>
           {notice ? <p className="fine">{notice}</p> : null}
           {error ? <p className="form-error">{error}</p> : null}
           <button className="btn btn-primary" type="submit">

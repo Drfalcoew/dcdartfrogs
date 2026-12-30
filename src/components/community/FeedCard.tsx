@@ -129,7 +129,7 @@ export const FeedCard: React.FC<FeedCardProps> = ({
   const canManagePost = Boolean(onDeletePost || userId);
 
   return (
-    <article className="wall-card">
+    <article className="wall-card" id={`post-${post.id}`}>
       <div className="wall-card-head">
         <div>
           <MemberChip
