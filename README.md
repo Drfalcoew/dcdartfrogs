@@ -35,6 +35,8 @@ Use the **free** Supabase plan only. No paid add-ons. Transactional email uses o
    - `supabase/migrations/20261221120000_community_wall.sql`
    - `supabase/migrations/20261221140000_frog_room.sql`
    - later files in `supabase/migrations/`, in filename order
+   - `supabase/migrations/20261230210000_dm_message_email.sql` then redeploy the `send-email` Edge Function
+   - `supabase/migrations/20261230211000_two_way_sale_feedback.sql`
    The frog room migration adds My Frog Room, Frog of the Week entries and votes, and computes the weekly winner on read. Apply it before merging the matching site deploy.
    After `20261230180000_transactional_email.sql`, deploy the `send-email` function with JWT verification off, set Edge Function secrets `RESEND_API_KEY` and `EMAIL_HOOK_SECRET`, and store the same hook secret in Vault as `email_hook_secret`. Also store the project anon/publishable key in Vault as `email_anon_key` so `pg_net` can call the function. Seed members use `@seed.dcdartfrogs.invalid` and are never emailed.
 3. In **Authentication → Providers**, keep Email enabled. Turn on **Google** after you create a Google OAuth client. Authorized redirect URI in Google is the Supabase callback shown on that provider page (`https://<project-ref>.supabase.co/auth/v1/callback`).

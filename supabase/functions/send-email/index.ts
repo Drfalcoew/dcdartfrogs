@@ -16,7 +16,15 @@ type ReplyPayload = {
   actor_name?: string;
 };
 
-type EmailPayload = WelcomePayload | ReplyPayload;
+type MessagePayload = {
+  type: 'message';
+  recipient_id: string;
+  conversation_url?: string;
+  snippet?: string;
+  actor_name?: string;
+};
+
+type EmailPayload = WelcomePayload | ReplyPayload | MessagePayload;
 
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), {
@@ -129,6 +137,34 @@ const welcomeContent = (displayName: string) => {
      <p style="margin:0;">Post your first frog on the community wall, set up your keeper profile, and check the marketplace.</p>`,
     'Open Frog Trading Post',
     SITE_URL,
+  );
+  return { subject, text, html };
+};
+
+const messageContent = (actorName: string, snippet: string, conversationUrl: string) => {
+  const subject = 'You have a new message on Frog Trading Post';
+  const safeActor = actorName.trim() || 'Someone';
+  const safeSnippet = clip(snippet, 140);
+  const text = [
+    `${safeActor} sent you a message.`,
+    safeSnippet ? `\n"${safeSnippet}"\n` : '',
+    conversationUrl,
+    '',
+    `Turn off message emails: ${SETTINGS_URL}`,
+  ]
+    .filter((line, index, lines) => line !== '' || lines[index - 1] !== '')
+    .join('\n');
+  const html = wrapHtml(
+    'You have a new message.',
+    `<p style="margin:0 0 12px;">${escapeHtml(safeActor)} sent you a message.</p>
+     ${
+       safeSnippet
+         ? `<p style="margin:0;padding:12px 14px;background:#0b1f16;border-radius:12px;color:#f7fff8;">${escapeHtml(safeSnippet)}</p>`
+         : ''
+     }`,
+    'Open the conversation',
+    conversationUrl,
+    `You can turn these emails off in <a href="${SETTINGS_URL}" style="color:#3ee0a0;">Settings</a>.`,
   );
   return { subject, text, html };
 };
@@ -268,7 +304,11 @@ Deno.serve(async (req) => {
     return json({ error: 'Invalid JSON' }, 400);
   }
 
-  if (!payload || (payload.type !== 'welcome' && payload.type !== 'reply') || !payload.recipient_id) {
+  if (
+    !payload ||
+    (payload.type !== 'welcome' && payload.type !== 'reply' && payload.type !== 'message') ||
+    !payload.recipient_id
+  ) {
     return json({ error: 'Invalid payload' }, 400);
   }
 
@@ -286,6 +326,16 @@ Deno.serve(async (req) => {
 
     if (!recipient.email_notifications) {
       return json({ ok: true, skipped: 'opted_out' });
+    }
+
+    if (payload.type === 'message') {
+      const conversationUrl =
+        typeof payload.conversation_url === 'string' && payload.conversation_url.startsWith(SITE_URL)
+          ? payload.conversation_url
+          : `${SITE_URL}/messages`;
+      const content = messageContent(payload.actor_name ?? 'Someone', payload.snippet ?? '', conversationUrl);
+      await sendResend(resendKey, recipient.email, content.subject, content.html, content.text);
+      return json({ ok: true, sent: 'message' });
     }
 
     const postUrl =

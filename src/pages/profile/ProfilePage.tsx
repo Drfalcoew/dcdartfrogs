@@ -26,6 +26,8 @@ import { isCommunityConfigured } from '../../lib/community/config';
 import { formatJoined, formatWhen } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
 import { loginHref } from '../../lib/community/returnTo';
+import { StarRating } from '../../components/community/StarRating';
+import { averageStars, formatStarAverage, starsFromRating } from '../../lib/community/feedback';
 import { Feedback, FrogRoomFrog, FrogRoomVivarium, Listing, Profile, Thread, WallPost } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 
@@ -110,7 +112,20 @@ export const ProfilePage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [tab, profile, frogs.length, location.hash]);
 
-  const positives = useMemo(() => feedback.filter((item) => item.rating === 'positive').length, [feedback]);
+  const sellerFeedback = useMemo(
+    () =>
+      feedback.filter((item) => {
+        if (item.listing?.seller_id) {
+          return item.listing.seller_id === profile?.id;
+        }
+        return item.to_id === profile?.id;
+      }),
+    [feedback, profile?.id],
+  );
+  const buyerFeedback = useMemo(
+    () => feedback.filter((item) => item.listing?.buyer_id && item.listing.buyer_id === profile?.id),
+    [feedback, profile?.id],
+  );
 
   if (!isCommunityConfigured) {
     return (
@@ -290,24 +305,44 @@ export const ProfilePage: React.FC = () => {
         {tab === 'about' ? (
           <div className="profile-about">
             {profile.bio ? <p>{profile.bio}</p> : <EmptyState title="No bio yet" body="This keeper has not added a bio." />}
-            <p className="fine">
-              {positives} positive · {feedback.length} total feedback
-            </p>
-            <ul className="stack-list">
-              {feedback.map((item) => (
-                <li key={item.id}>
-                  <strong>{item.rating}</strong>
-                  {item.from_profile ? (
-                    <>
-                      {' '}
-                      from <Link to={`/u/${item.from_profile.username}`}>{item.from_profile.display_name}</Link>
-                    </>
-                  ) : null}
-                  {item.comment ? <p>{item.comment}</p> : null}
-                  <p className="fine">{formatWhen(item.created_at)}</p>
-                </li>
-              ))}
-            </ul>
+            <section className="profile-feedback">
+              <h2>Feedback as a seller</h2>
+              <p className="fine">{formatStarAverage(averageStars(sellerFeedback), sellerFeedback.length)}</p>
+              <ul className="stack-list">
+                {sellerFeedback.map((item) => (
+                  <li key={item.id}>
+                    <StarRating value={starsFromRating(item.rating, item.stars)} />
+                    {item.from_profile ? (
+                      <>
+                        {' '}
+                        from <Link to={`/u/${item.from_profile.username}`}>{item.from_profile.display_name}</Link>
+                      </>
+                    ) : null}
+                    {item.comment ? <p>{item.comment}</p> : null}
+                    <p className="fine">{formatWhen(item.created_at)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="profile-feedback">
+              <h2>Feedback as a buyer</h2>
+              <p className="fine">{formatStarAverage(averageStars(buyerFeedback), buyerFeedback.length)}</p>
+              <ul className="stack-list">
+                {buyerFeedback.map((item) => (
+                  <li key={item.id}>
+                    <StarRating value={starsFromRating(item.rating, item.stars)} />
+                    {item.from_profile ? (
+                      <>
+                        {' '}
+                        from <Link to={`/u/${item.from_profile.username}`}>{item.from_profile.display_name}</Link>
+                      </>
+                    ) : null}
+                    {item.comment ? <p>{item.comment}</p> : null}
+                    <p className="fine">{formatWhen(item.created_at)}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
             {user && !isOwner ? <ReportForm targetType="user" targetId={profile.id} /> : null}
             {me?.role === 'admin' ? (
               <button

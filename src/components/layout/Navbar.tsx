@@ -4,6 +4,7 @@ import { shopHomePath } from '../../data/paths';
 import { useAuth } from '../../context/AuthContext';
 import { fetchUnreadCount } from '../../lib/community/api';
 import { isModeratorRole } from '../../lib/community/username';
+import { ownProfilePath } from '../../lib/community/profilePath';
 import { BrandMark } from './BrandMark';
 
 const links = [
@@ -79,7 +80,7 @@ export const Navbar: React.FC = () => {
           {configured && user ? (
             <>
               <NavLink to="/messages">Inbox{unread ? ` (${unread})` : ''}</NavLink>
-              <NavLink to="/settings">Profile</NavLink>
+              <NavLink to={ownProfilePath(profile)}>Profile</NavLink>
               {isModeratorRole(profile?.role) ? <NavLink to="/mod">Mod</NavLink> : null}
             </>
           ) : (

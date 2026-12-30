@@ -70,11 +70,13 @@ export type Listing = {
   shipping: boolean;
   local_pickup: boolean;
   status: 'active' | 'pending' | 'sold';
+  buyer_id?: string | null;
   deleted_at: string | null;
   created_at: string;
   like_count?: number;
   comment_count?: number;
   seller?: Profile | null;
+  buyer?: Profile | null;
 };
 
 export type ListingComment = {
@@ -215,7 +217,9 @@ export type Feedback = {
   to_id: string;
   listing_id: string;
   rating: 'positive' | 'neutral' | 'negative';
+  stars?: number | null;
   comment: string | null;
   created_at: string;
   from_profile?: Profile | null;
+  listing?: Pick<Listing, 'id' | 'seller_id' | 'buyer_id' | 'title'> | null;
 };

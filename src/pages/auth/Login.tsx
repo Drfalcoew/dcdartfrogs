@@ -67,7 +67,8 @@ export const Login: React.FC = () => {
           <h1>{profile ? 'You are signed in.' : 'Setting up your account…'}</h1>
           {profile ? (
             <p>
-              <Link to="/settings">Edit your profile</Link> or <Link to="/">go home</Link>.
+              <Link to={profile ? `/u/${profile.username}` : '/settings'}>View your profile</Link> or{' '}
+              <Link to="/">go home</Link>.
             </p>
           ) : null}
         </div>
