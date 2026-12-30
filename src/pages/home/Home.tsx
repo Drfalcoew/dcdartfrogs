@@ -26,6 +26,7 @@ import {
   fetchListings,
   fetchThreads,
   fetchWallComments,
+  fetchWallPostById,
   fetchWallPosts,
   fetchFotwEntries,
   fetchFotwWinner,
@@ -62,6 +63,7 @@ export const Home: React.FC = () => {
   const category = params.get('c') ?? '';
   const sellIntent = params.get('sell') === '1';
   const query = params.get('q') ?? '';
+  const focusPostId = params.get('post') ?? '';
   const [search, setSearch] = useState(query);
   const [categories, setCategories] = useState<ForumCategory[]>([]);
   const [postCategory, setPostCategory] = useState('');
@@ -140,7 +142,17 @@ export const Home: React.FC = () => {
     if (gen !== loadGen.current) {
       return;
     }
-    setPosts(wallResult);
+    let nextPosts = wallResult;
+    if (focusPostId && !nextPosts.some((post) => post.id === focusPostId)) {
+      const focused = await fetchWallPostById(focusPostId).catch(() => null);
+      if (focused) {
+        nextPosts = [focused, ...nextPosts];
+      }
+    }
+    if (gen !== loadGen.current) {
+      return;
+    }
+    setPosts(nextPosts);
     setThreads(threadResult.threads);
     setListings(listingResult.listings);
     if (!category) {
@@ -156,7 +168,7 @@ export const Home: React.FC = () => {
       setLiked(
         await fetchLikedWallPostIds(
           user.id,
-          wallResult.map((post) => post.id),
+          nextPosts.map((post) => post.id),
         ).catch(() => new Set<string>()),
       );
     }
@@ -186,7 +198,7 @@ export const Home: React.FC = () => {
       setLoadingMore(false);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [limit, user?.id, category, query, categories]);
+  }, [limit, user?.id, category, query, categories, focusPostId]);
 
   useEffect(() => {
     if (!isCommunityConfigured) {
@@ -216,6 +228,22 @@ export const Home: React.FC = () => {
   useEffect(() => {
     setLimit(FEED_STEP);
   }, [category, query]);
+
+  useEffect(() => {
+    if (!focusPostId || loading) {
+      return;
+    }
+    const node = document.getElementById(`post-${focusPostId}`);
+    if (!node) {
+      return;
+    }
+    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (user && !openComments[focusPostId]) {
+      void loadComments(focusPostId);
+    }
+    // Open the linked post once it is on the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusPostId, loading, posts, user?.id]);
 
   useEffect(() => {
     if (!canLoadMore || !canObserve || loading || loadingMore) {

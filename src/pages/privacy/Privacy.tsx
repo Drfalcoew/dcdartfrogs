@@ -43,7 +43,9 @@ export const Privacy: React.FC = () => {
           <p>
             If you join the community, sign-in is handled by Supabase. You use an email and
             password. The site stores a profile with a username, display name, optional
-            avatar, state or region, bio, join date, and staff or verified-breeder flags.
+            avatar, state or region, bio, join date, email notification preference, and staff or verified-breeder flags.
+            Frog Trading Post sends a welcome email when you join, and can email you when someone
+            replies to your post. Reply emails can be turned off in Settings.
           </p>
           <h2>Posts, listings, photos, and messages</h2>
           <p>

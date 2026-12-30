@@ -817,7 +817,7 @@ figcaption,
   font-size: 0.92rem;
 }
 
-.form input,
+.form input:not([type='checkbox']),
 .form textarea,
 .form select {
   font: inherit;
@@ -3531,13 +3531,49 @@ button.chip {
   scroll-margin-top: calc(var(--header) + 0.85rem);
 }
 
-.settings-page .form input:not(.sr-only),
+.settings-page .form input:not(.sr-only):not([type='checkbox']),
 .settings-page .form textarea,
 .settings-page .form select {
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
+}
+
+.settings-page .form .settings-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.75rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+.settings-page .form .settings-toggle input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.15rem 0 0;
+  flex: none;
+  padding: 0;
+  accent-color: var(--green);
+}
+
+.settings-toggle span {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.settings-toggle .fine {
+  display: block;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 400;
 }
 
 .settings-page .form .btn,

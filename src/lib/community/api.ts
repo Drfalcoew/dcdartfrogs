@@ -22,6 +22,8 @@ import {
 } from './types';
 
 const PROFILE_FIELDS =
+  'id, username, display_name, avatar_url, region, bio, joined_at, role, verified_breeder, onboarded_at, email_notifications';
+const PROFILE_FIELDS_ONBOARDED =
   'id, username, display_name, avatar_url, region, bio, joined_at, role, verified_breeder, onboarded_at';
 const PROFILE_FIELDS_BASE =
   'id, username, display_name, avatar_url, region, bio, joined_at, role, verified_breeder';
@@ -42,9 +44,29 @@ const asProfile = (value: unknown): Profile | null => {
 const missingOnboardedColumn = (error: { message?: string } | null): boolean =>
   Boolean(error?.message && error.message.includes('onboarded_at'));
 
+const missingEmailNotificationsColumn = (error: { message?: string } | null): boolean =>
+  Boolean(error?.message && error.message.includes('email_notifications'));
+
+const missingProfileColumn = (error: { message?: string } | null): boolean =>
+  missingOnboardedColumn(error) || missingEmailNotificationsColumn(error);
+
 export const fetchProfileById = async (id: string): Promise<Profile | null> => {
   const client = requireSupabase();
   const first = await client.from('profiles').select(PROFILE_FIELDS).eq('id', id).maybeSingle();
+  if (first.error && missingEmailNotificationsColumn(first.error)) {
+    const onboarded = await client.from('profiles').select(PROFILE_FIELDS_ONBOARDED).eq('id', id).maybeSingle();
+    if (onboarded.error && missingOnboardedColumn(onboarded.error)) {
+      const fallback = await client.from('profiles').select(PROFILE_FIELDS_BASE).eq('id', id).maybeSingle();
+      if (fallback.error) {
+        throw fallback.error;
+      }
+      return (fallback.data as Profile | null) ?? null;
+    }
+    if (onboarded.error) {
+      throw onboarded.error;
+    }
+    return (onboarded.data as Profile | null) ?? null;
+  }
   if (first.error && missingOnboardedColumn(first.error)) {
     const fallback = await client.from('profiles').select(PROFILE_FIELDS_BASE).eq('id', id).maybeSingle();
     if (fallback.error) {
@@ -95,7 +117,7 @@ export const fetchProfileByUsername = async (username: string): Promise<Profile 
     .select(PROFILE_FIELDS)
     .eq('username', username.toLowerCase())
     .maybeSingle();
-  if (first.error && missingOnboardedColumn(first.error)) {
+  if (first.error && missingProfileColumn(first.error)) {
     const fallback = await client
       .from('profiles')
       .select(PROFILE_FIELDS_BASE)
@@ -114,10 +136,28 @@ export const fetchProfileByUsername = async (username: string): Promise<Profile 
 
 export const updateOwnProfile = async (
   id: string,
-  patch: Partial<Pick<Profile, 'username' | 'display_name' | 'avatar_url' | 'region' | 'bio' | 'onboarded_at'>>,
+  patch: Partial<
+    Pick<Profile, 'username' | 'display_name' | 'avatar_url' | 'region' | 'bio' | 'onboarded_at' | 'email_notifications'>
+  >,
 ): Promise<Profile> => {
   const client = requireSupabase();
   const first = await client.from('profiles').update(patch).eq('id', id).select(PROFILE_FIELDS).single();
+  if (first.error && missingEmailNotificationsColumn(first.error)) {
+    const { email_notifications: _ignoredEmail, ...withoutEmail } = patch;
+    const retry = await client.from('profiles').update(withoutEmail).eq('id', id).select(PROFILE_FIELDS_ONBOARDED).single();
+    if (retry.error && missingOnboardedColumn(retry.error)) {
+      const { onboarded_at: _ignored, ...rest } = withoutEmail;
+      const fallback = await client.from('profiles').update(rest).eq('id', id).select(PROFILE_FIELDS_BASE).single();
+      if (fallback.error) {
+        throw fallback.error;
+      }
+      return fallback.data as Profile;
+    }
+    if (retry.error) {
+      throw retry.error;
+    }
+    return retry.data as Profile;
+  }
   if (first.error && missingOnboardedColumn(first.error)) {
     const { onboarded_at: _ignored, ...rest } = patch;
     const fallback = await client.from('profiles').update(rest).eq('id', id).select(PROFILE_FIELDS_BASE).single();
@@ -864,6 +904,34 @@ export const fetchWallPosts = async (
     throw first.error;
   }
   return ((first.data as WallPost[]) ?? []).map(mapWallPost);
+};
+
+export const fetchWallPostById = async (postId: string): Promise<WallPost | null> => {
+  if (!supabase) {
+    return null;
+  }
+  const first = await supabase
+    .from('wall_posts')
+    .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE}), category:forum_categories(*)`)
+    .eq('id', postId)
+    .is('deleted_at', null)
+    .maybeSingle();
+  if (first.error && /category_id|forum_categories/i.test(first.error.message)) {
+    const fallback = await supabase
+      .from('wall_posts')
+      .select(`*, author:profiles!wall_posts_author_id_fkey(${PROFILE_FIELDS_BASE})`)
+      .eq('id', postId)
+      .is('deleted_at', null)
+      .maybeSingle();
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    return fallback.data ? mapWallPost(fallback.data as WallPost) : null;
+  }
+  if (first.error) {
+    throw first.error;
+  }
+  return first.data ? mapWallPost(first.data as WallPost) : null;
 };
 
 export const fetchWallPostsByAuthor = async (authorId: string, limit = 40): Promise<WallPost[]> => {

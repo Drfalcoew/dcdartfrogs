@@ -11,6 +11,7 @@ export type Profile = {
   role: ProfileRole;
   verified_breeder: boolean;
   onboarded_at?: string | null;
+  email_notifications?: boolean;
 };
 
 export type ForumCategory = {

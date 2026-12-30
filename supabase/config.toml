@@ -1,0 +1,6 @@
+# Edge Function config for Frog Trading Post.
+# send-email is invoked by database triggers with a shared secret header,
+# so JWT verification stays off and the function checks EMAIL_HOOK_SECRET.
+
+[functions.send-email]
+verify_jwt = false
