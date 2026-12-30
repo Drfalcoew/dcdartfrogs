@@ -45,7 +45,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
     setBusy(true);
     setError('');
     try {
-      const next = [...urls];
+      const next = bucket === 'avatars' ? [] : [...urls];
       for (const file of Array.from(files)) {
         if (next.length >= maxFiles) {
           break;
@@ -122,11 +122,10 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
   }
 
   if (bucket === 'avatars') {
-    const atLimit = urls.length >= maxFiles;
     return (
       <div className="image-picker image-picker-avatar">
         <p className="image-picker-heading" id={`${fileInputId}-label`}>
-          Photos
+          Profile photo
         </p>
         <div className="file-picker">
           <input
@@ -135,7 +134,7 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
             className="sr-only"
             type="file"
             accept="image/*"
-            disabled={busy || atLimit}
+            disabled={busy}
             aria-labelledby={`${fileInputId}-label`}
             onChange={(event) => {
               const files = event.target.files;
@@ -147,15 +146,35 @@ export const ImagePicker: React.FC<ImagePickerProps> = ({
           <button
             type="button"
             className="btn btn-secondary file-picker-btn"
-            disabled={busy || atLimit}
+            disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            {busy ? 'Uploading…' : 'Choose photo'}
+            {busy ? 'Uploading…' : urls.length ? 'Change photo' : 'Choose photo'}
           </button>
           <span className="file-picker-name">{fileName || (urls.length ? 'Photo added' : 'No file chosen')}</span>
         </div>
-        <p className="fine">Photos are resized in the browser before upload. Up to {maxFiles}.</p>
-        {thumbs}
+        <p className="fine">A square photo works best. It is resized in the browser before upload.</p>
+        {urls.length ? (
+          <div className="avatar-preview-row">
+            <img className="avatar-preview" src={urls[0]} alt="" />
+            <button
+              type="button"
+              className="btn btn-text"
+              onClick={() => {
+                onChange([]);
+                setFileName('');
+              }}
+            >
+              Remove
+            </button>
+          </div>
+        ) : (
+          <div className="avatar-preview-row">
+            <span className="avatar-preview avatar-preview-empty" aria-hidden="true">
+              +
+            </span>
+          </div>
+        )}
         {error ? <p className="form-error">{error}</p> : null}
       </div>
     );

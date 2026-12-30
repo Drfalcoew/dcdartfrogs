@@ -10,13 +10,22 @@ import { Lightbox } from '../../components/community/Lightbox';
 import { ReportForm } from '../../components/community/ReportForm';
 import { CardMenu } from '../../components/community/CardMenu';
 import { FeedActions } from '../../components/community/FeedActions';
+import { StarRating } from '../../components/community/StarRating';
 import { formatRelative, listingCategoryLabel } from '../../lib/community/format';
-import { fetchListing, leaveFeedback, startConversation, updateListing } from '../../lib/community/api';
+import {
+  fetchFeedbackForListing,
+  fetchListing,
+  fetchListingBuyerCandidates,
+  leaveFeedback,
+  startConversation,
+  updateListing,
+} from '../../lib/community/api';
 import { isCommunityConfigured } from '../../lib/community/config';
 import { formatPrice } from '../../lib/community/format';
 import { errorMessage } from '../../lib/community/errors';
+import { FEEDBACK_COMMENT_MAX, FeedbackStars, starsFromRating } from '../../lib/community/feedback';
 import { isModeratorRole } from '../../lib/community/username';
-import { Listing } from '../../lib/community/types';
+import { Feedback, Listing, Profile } from '../../lib/community/types';
 import { useAuth } from '../../context/AuthContext';
 
 export const ListingPage: React.FC = () => {
@@ -25,14 +34,26 @@ export const ListingPage: React.FC = () => {
   const navigate = useNavigate();
   const [listing, setListing] = useState<Listing | null>(null);
   const [error, setError] = useState('');
-  const [feedbackRating, setFeedbackRating] = useState<'positive' | 'neutral' | 'negative'>('positive');
+  const [feedbackStars, setFeedbackStars] = useState<FeedbackStars>(5);
   const [feedbackComment, setFeedbackComment] = useState('');
   const [notice, setNotice] = useState('');
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const [saleOpen, setSaleOpen] = useState(false);
+  const [candidates, setCandidates] = useState<Profile[]>([]);
+  const [buyerChoice, setBuyerChoice] = useState('');
+  const [saleBusy, setSaleBusy] = useState(false);
+  const [existingFeedback, setExistingFeedback] = useState<Feedback[]>([]);
 
   const reload = () =>
     fetchListing(listingId)
-      .then(setListing)
+      .then(async (next) => {
+        setListing(next);
+        if (next?.status === 'sold') {
+          setExistingFeedback(await fetchFeedbackForListing(next.id).catch(() => [] as Feedback[]));
+        } else {
+          setExistingFeedback([]);
+        }
+      })
       .catch((err) => setError(errorMessage(err)));
 
   useEffect(() => {
@@ -73,6 +94,33 @@ export const ListingPage: React.FC = () => {
 
   const owner = user?.id === listing.seller_id;
   const mod = isModeratorRole(profile?.role);
+  const recordedBuyer = Boolean(listing.buyer_id);
+  const isBuyer = Boolean(user && listing.buyer_id && user.id === listing.buyer_id);
+  const alreadyRated = Boolean(user && existingFeedback.some((item) => item.from_id === user.id));
+  const canRateSeller = Boolean(user && listing.status === 'sold' && isBuyer && !alreadyRated);
+  const canRateBuyer = Boolean(user && listing.status === 'sold' && owner && recordedBuyer && !alreadyRated);
+
+  const openSalePicker = () => {
+    setError('');
+    setBuyerChoice(listing.buyer_id ?? '');
+    setSaleOpen(true);
+    void fetchListingBuyerCandidates(listing.id)
+      .then(setCandidates)
+      .catch((err) => setError(errorMessage(err, 'Could not load people who messaged about this listing.')));
+  };
+
+  const markSold = () => {
+    setSaleBusy(true);
+    const buyerId = buyerChoice || null;
+    void updateListing(listing.id, { status: 'sold', buyer_id: buyerId })
+      .then(() => {
+        setSaleOpen(false);
+        setNotice(buyerId ? 'Listing marked sold.' : 'Listing marked sold. Feedback stays closed until a buyer is recorded.');
+        return reload();
+      })
+      .catch((err) => setError(errorMessage(err, 'Could not mark that listing sold.')))
+      .finally(() => setSaleBusy(false));
+  };
 
   const messageSeller = async () => {
     if (!user || !listing.seller_id) {
@@ -116,7 +164,13 @@ export const ListingPage: React.FC = () => {
                     key={status}
                     type="button"
                     className="card-menu-item"
-                    onClick={() => void updateListing(listing.id, { status }).then(() => reload())}
+                    onClick={() => {
+                      if (status === 'sold') {
+                        openSalePicker();
+                        return;
+                      }
+                      void updateListing(listing.id, { status }).then(() => reload());
+                    }}
                   >
                     Mark {status}
                   </button>
@@ -225,42 +279,101 @@ export const ListingPage: React.FC = () => {
           onChanged={() => void reload()}
         />
         </article>
-        {user && listing.status === 'sold' && listing.seller && user.id !== listing.seller_id ? (
+        {listing.status === 'sold' && listing.buyer ? (
+          <p className="fine">
+            Buyer:{' '}
+            <Link to={`/u/${listing.buyer.username}`}>{listing.buyer.display_name}</Link>
+          </p>
+        ) : null}
+        {owner && listing.status === 'sold' && !listing.buyer_id ? (
+          <p>
+            <button type="button" className="btn btn-secondary" onClick={openSalePicker}>
+              Record the buyer
+            </button>
+          </p>
+        ) : null}
+        {existingFeedback.length ? (
+          <ul className="stack-list sale-feedback-list">
+            {existingFeedback.map((item) => (
+              <li key={item.id}>
+                <StarRating value={starsFromRating(item.rating, item.stars)} />
+                {item.from_profile ? (
+                  <>
+                    {' '}
+                    from <Link to={`/u/${item.from_profile.username}`}>{item.from_profile.display_name}</Link>
+                  </>
+                ) : null}
+                {item.comment ? <p>{item.comment}</p> : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {user && (canRateSeller || canRateBuyer) ? (
           <form
             className="form"
             onSubmit={(event) => {
               event.preventDefault();
+              const toId = canRateSeller ? listing.seller_id : listing.buyer_id;
+              if (!toId) {
+                return;
+              }
               void leaveFeedback({
                 fromId: user.id,
-                toId: listing.seller_id,
+                toId,
                 listingId: listing.id,
-                rating: feedbackRating,
+                stars: feedbackStars,
                 comment: feedbackComment,
               })
-                .then(() => setNotice('Feedback saved on the seller profile.'))
+                .then(() => {
+                  setNotice(canRateSeller ? 'Feedback saved on the seller profile.' : 'Feedback saved on the buyer profile.');
+                  setFeedbackComment('');
+                  return reload();
+                })
                 .catch((err) => setError(errorMessage(err, 'Could not save feedback.')));
             }}
           >
-            <h2>Leave feedback</h2>
+            <h2>{canRateSeller ? 'Rate the seller' : 'Rate the buyer'}</h2>
+            <StarRating value={feedbackStars} onChange={setFeedbackStars} label={canRateSeller ? 'Seller rating' : 'Buyer rating'} />
             <label>
-              Rating
-              <select
-                value={feedbackRating}
-                onChange={(event) => setFeedbackRating(event.target.value as typeof feedbackRating)}
-              >
-                <option value="positive">Positive</option>
-                <option value="neutral">Neutral</option>
-                <option value="negative">Negative</option>
-              </select>
-            </label>
-            <label>
-              Comment
-              <textarea value={feedbackComment} onChange={(event) => setFeedbackComment(event.target.value)} rows={3} />
+              Comment (optional)
+              <textarea
+                value={feedbackComment}
+                onChange={(event) => setFeedbackComment(event.target.value)}
+                rows={3}
+                maxLength={FEEDBACK_COMMENT_MAX}
+              />
             </label>
             <button className="btn btn-primary" type="submit">
               Submit feedback
             </button>
           </form>
+        ) : null}
+        {saleOpen ? (
+          <div className="sale-picker" role="dialog" aria-modal="true" aria-labelledby="sale-picker-title">
+            <div className="sale-picker-card">
+              <h2 id="sale-picker-title">Who bought this?</h2>
+              <p className="fine">Pick the member who messaged you, or someone else if they are not on the site.</p>
+              <label>
+                Buyer
+                <select value={buyerChoice} onChange={(event) => setBuyerChoice(event.target.value)}>
+                  <option value="">Someone else / not on site</option>
+                  {candidates.map((person) => (
+                    <option key={person.id} value={person.id}>
+                      {person.display_name} (@{person.username})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="hero-actions">
+                <button type="button" className="btn btn-secondary" onClick={() => setSaleOpen(false)} disabled={saleBusy}>
+                  Cancel
+                </button>
+                <button type="button" className="btn btn-primary" onClick={markSold} disabled={saleBusy}>
+                  {saleBusy ? 'Saving…' : 'Mark sold'}
+                </button>
+              </div>
+            </div>
+          </div>
         ) : null}
       </Section>
     </>

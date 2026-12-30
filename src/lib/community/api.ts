@@ -498,19 +498,36 @@ export const fetchListings = async (
 
 export const fetchListing = async (id: string): Promise<Listing | null> => {
   const client = requireSupabase();
-  const { data, error } = await client
+  const first = await client
     .from('listings')
-    .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS_BASE})`)
+    .select(
+      `*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS_BASE}), buyer:profiles!listings_buyer_id_fkey(${PROFILE_FIELDS_BASE})`,
+    )
     .eq('id', id)
     .maybeSingle();
-  if (error) {
-    throw error;
+  if (first.error && (first.error.message.includes('buyer_id') || first.error.message.includes('listings_buyer_id_fkey'))) {
+    const fallback = await client
+      .from('listings')
+      .select(`*, seller:profiles!listings_seller_id_fkey(${PROFILE_FIELDS_BASE})`)
+      .eq('id', id)
+      .maybeSingle();
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    if (!fallback.data) {
+      return null;
+    }
+    const listing = fallback.data as Listing;
+    return { ...listing, seller: asProfile(listing.seller) };
   }
-  if (!data) {
+  if (first.error) {
+    throw first.error;
+  }
+  if (!first.data) {
     return null;
   }
-  const listing = data as Listing;
-  return { ...listing, seller: asProfile(listing.seller) };
+  const listing = first.data as Listing;
+  return { ...listing, seller: asProfile(listing.seller), buyer: asProfile(listing.buyer) };
 };
 
 export const fetchSellerListings = async (sellerId: string): Promise<Listing[]> => {
@@ -798,10 +815,43 @@ export const fetchBlockedIds = async (userId: string): Promise<Set<string>> => {
 
 export const fetchFeedbackForUser = async (userId: string): Promise<Feedback[]> => {
   const client = requireSupabase();
+  const first = await client
+    .from('feedback')
+    .select(
+      `*, from_profile:profiles!feedback_from_id_fkey(${PROFILE_FIELDS_BASE}), listing:listings!feedback_listing_id_fkey(id, seller_id, buyer_id, title)`,
+    )
+    .eq('to_id', userId)
+    .order('created_at', { ascending: false });
+  if (first.error && first.error.message.includes('buyer_id')) {
+    const fallback = await client
+      .from('feedback')
+      .select(`*, from_profile:profiles!feedback_from_id_fkey(${PROFILE_FIELDS_BASE})`)
+      .eq('to_id', userId)
+      .order('created_at', { ascending: false });
+    if (fallback.error) {
+      throw fallback.error;
+    }
+    return ((fallback.data as Feedback[]) ?? []).map((item) => ({
+      ...item,
+      from_profile: asProfile(item.from_profile),
+    }));
+  }
+  if (first.error) {
+    throw first.error;
+  }
+  return ((first.data as Feedback[]) ?? []).map((item) => ({
+    ...item,
+    from_profile: asProfile(item.from_profile),
+    listing: item.listing ?? null,
+  }));
+};
+
+export const fetchFeedbackForListing = async (listingId: string): Promise<Feedback[]> => {
+  const client = requireSupabase();
   const { data, error } = await client
     .from('feedback')
     .select(`*, from_profile:profiles!feedback_from_id_fkey(${PROFILE_FIELDS_BASE})`)
-    .eq('to_id', userId)
+    .eq('listing_id', listingId)
     .order('created_at', { ascending: false });
   if (error) {
     throw error;
@@ -812,23 +862,45 @@ export const fetchFeedbackForUser = async (userId: string): Promise<Feedback[]> 
   }));
 };
 
+export const fetchListingBuyerCandidates = async (listingId: string): Promise<Profile[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client.rpc('listing_buyer_candidates', { p_listing_id: listingId });
+  if (error) {
+    throw error;
+  }
+  return (data as Profile[]) ?? [];
+};
+
 export const leaveFeedback = async (input: {
   fromId: string;
   toId: string;
   listingId: string;
-  rating: Feedback['rating'];
+  stars: number;
+  rating?: Feedback['rating'];
   comment?: string;
 }): Promise<void> => {
   const client = requireSupabase();
-  const { error } = await client.from('feedback').insert({
+  const stars = Math.min(5, Math.max(1, Math.round(input.stars)));
+  const rating = input.rating ?? (stars >= 4 ? 'positive' : stars === 3 ? 'neutral' : 'negative');
+  const payload = {
     from_id: input.fromId,
     to_id: input.toId,
     listing_id: input.listingId,
-    rating: input.rating,
-    comment: input.comment ?? null,
-  });
-  if (error) {
-    throw error;
+    rating,
+    stars,
+    comment: input.comment?.trim() ? input.comment.trim() : null,
+  };
+  const first = await client.from('feedback').insert(payload);
+  if (first.error && first.error.message.includes('stars')) {
+    const { stars: _stars, ...legacy } = payload;
+    const retry = await client.from('feedback').insert(legacy);
+    if (retry.error) {
+      throw retry.error;
+    }
+    return;
+  }
+  if (first.error) {
+    throw first.error;
   }
 };
 

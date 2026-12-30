@@ -201,4 +201,116 @@ end;
 $$;
 
 reset role;
+
+-- Two-way sale feedback: record a buyer, then each party may rate the other once.
+insert into public.listings (
+  id, seller_id, title, description, category, price_cents, state, shipping, local_pickup, status
+) values (
+  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  '11111111-1111-1111-1111-111111111111',
+  'Azureus pair listing',
+  'Healthy pair ready for a new home.',
+  'frogs',
+  12000,
+  'CA',
+  false,
+  true,
+  'active'
+);
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+select public.start_conversation('11111111-1111-1111-1111-111111111111', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+insert into public.messages (conversation_id, sender_id, body)
+select id, '22222222-2222-2222-2222-222222222222', 'Is this pair still available?'
+from public.conversations
+where listing_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+update public.listings
+set status = 'sold', buyer_id = '22222222-2222-2222-2222-222222222222'
+where id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+
+-- Cara cannot rate the seller.
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false);
+do $$
+begin
+  begin
+    insert into public.feedback (from_id, to_id, listing_id, rating, stars, comment)
+    values (
+      '44444444-4444-4444-4444-444444444444',
+      '11111111-1111-1111-1111-111111111111',
+      'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      'positive',
+      5,
+      'Nope'
+    );
+    raise exception 'outsider feedback should have failed';
+  exception
+    when others then
+      if sqlerrm like 'outsider feedback should have failed' then
+        raise;
+      end if;
+  end;
+end;
+$$;
+
+-- Buyer can rate the seller.
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+insert into public.feedback (from_id, to_id, listing_id, rating, stars, comment)
+values (
+  '22222222-2222-2222-2222-222222222222',
+  '11111111-1111-1111-1111-111111111111',
+  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  'positive',
+  5,
+  'Smooth pickup'
+);
+
+-- Seller can rate the buyer.
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+insert into public.feedback (from_id, to_id, listing_id, rating, stars, comment)
+values (
+  '11111111-1111-1111-1111-111111111111',
+  '22222222-2222-2222-2222-222222222222',
+  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+  'positive',
+  4,
+  'Easy buyer'
+);
+
+-- A second rating from the buyer is rejected.
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$
+begin
+  begin
+    insert into public.feedback (from_id, to_id, listing_id, rating, stars)
+    values (
+      '22222222-2222-2222-2222-222222222222',
+      '11111111-1111-1111-1111-111111111111',
+      'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+      'neutral',
+      3
+    );
+    raise exception 'second buyer rating should have failed';
+  exception
+    when others then
+      if sqlerrm like 'second buyer rating should have failed' then
+        raise;
+      end if;
+  end;
+end;
+$$;
+
+reset role;
 select 'RLS policy checks passed' as result;
